@@ -10,6 +10,11 @@
  * page-change tracking is switched off (fbq.disablePushState), and MetaPixelPageViews sends
  * exactly one PageView per page the visitor opens, the first included, each with its own
  * event ID, so the Conversions API can later send the same event without it counting twice.
+ *
+ * Privacy (owner, the same day, with their tracking consultant): Meta's automatic events
+ * (button clicks with their text, page titles, form details) are off (autoConfig false), so
+ * Meta receives only the events the shop sends itself. See meta-events.ts for the pages
+ * that send nothing.
  */
 
 /** A Meta Pixel ID, as Events Manager shows it: digits only. */
@@ -29,7 +34,7 @@ export function metaPixelScript(id: string): string {
     "s.parentNode.insertBefore(t,s)}" +
     "if(b.readyState==='complete')go();else f.addEventListener('load',go,{once:true})" +
     "}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');" +
-    `fbq('init','${id}');`
+    `fbq('set','autoConfig',false,'${id}');fbq('init','${id}');`
   );
 }
 

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { metaPixelNoscriptSrc, metaPixelScript } from "@/lib/analytics/meta-pixel";
 import {
+  isPrivatePage,
   newEventId,
   resetPageViewsForTests,
   trackMetaEvent,
@@ -22,7 +23,9 @@ describe("Meta Pixel (owner, 2026-11-30)", () => {
   it("uses Meta's snippet: the pixel started at once, the library fetched after load", () => {
     const script = metaPixelScript("1606731131211091");
     expect(script).toContain("https://connect.facebook.net/en_US/fbevents.js");
-    expect(script).toContain("fbq('init','1606731131211091');");
+    expect(script).toContain(
+      "fbq('set','autoConfig',false,'1606731131211091');fbq('init','1606731131211091');",
+    );
     // PageViews come from MetaPixelPageViews (with event IDs), not from the snippet or from
     // Meta's own page-change tracking.
     expect(script).not.toContain("PageView");
@@ -50,7 +53,10 @@ describe("Meta Pixel (owner, 2026-11-30)", () => {
       metaPixelScript("1606731131211091").replace(/fbq\(/g, "window.fbq("),
     )(win, doc);
     const fbq = win.fbq as { queue: unknown[][]; disablePushState: boolean };
-    expect(fbq.queue.map((args) => [...args])).toEqual([["init", "1606731131211091"]]);
+    expect(fbq.queue.map((args) => [...args])).toEqual([
+      ["set", "autoConfig", false, "1606731131211091"],
+      ["init", "1606731131211091"],
+    ]);
     expect(fbq.disablePushState).toBe(true);
     expect(inserted).toEqual([]);
   });
@@ -94,5 +100,46 @@ describe("Meta Pixel page views with event IDs (owner, 2026-11-30)", () => {
     trackPageView("/product/a");
     trackPageView("/shop");
     expect(fbq).toHaveBeenCalledTimes(3);
+  });
+
+  it("sends nothing on hair-concern, hair-loss and search pages", () => {
+    const fbq = vi.fn();
+    vi.stubGlobal("fbq", fbq);
+    for (const page of [
+      "/concern/baldness",
+      "/concern/hair-line-thining",
+      "/concern/styling",
+      "/guides/hair-toppers-for-thinning-hair",
+      "/search?q=bald+patch",
+      "/search",
+      "/shop?q=topper",
+    ]) {
+      expect(isPrivatePage(page)).toBe(true);
+      expect(trackPageView(page)).toBeNull();
+    }
+    expect(fbq).not.toHaveBeenCalled();
+  });
+
+  it("still counts ordinary pages", () => {
+    for (const page of [
+      "/",
+      "/shop",
+      "/shop/crown-hair-topper?page=2",
+      "/product/silk-base-topper-fringe-9x13",
+      "/product/male-hair-patch",
+      "/guides/wedding-hair-length-and-volume",
+      "/something-new",
+    ])
+      expect(isPrivatePage(page)).toBe(false);
+  });
+
+  it("sends no other event while the visitor is on a private page", () => {
+    const fbq = vi.fn();
+    vi.stubGlobal("fbq", fbq);
+    vi.stubGlobal("location", { pathname: "/concern/baldness", search: "" });
+    expect(trackMetaEvent("AddToCart", { value: 399, currency: "INR" })).toBeNull();
+    vi.stubGlobal("location", { pathname: "/product/a", search: "" });
+    expect(trackMetaEvent("AddToCart", { value: 399, currency: "INR" })).not.toBeNull();
+    expect(fbq).toHaveBeenCalledTimes(1);
   });
 });

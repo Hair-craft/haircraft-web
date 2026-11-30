@@ -43,6 +43,9 @@ export function generateMetadata(): Metadata {
     title: { default: "HairCraft — Premium Hair Extensions", template: "%s | HairCraft" },
     description,
     applicationName: "HairCraft",
+    // Other sites (and Meta's Pixel, which reads the referrer) see only https://shop.haircraft.in,
+    // never the page a visitor came from, e.g. a hair-concern page (owner, 2026-11-30).
+    referrer: "strict-origin",
     robots: allowIndexing ? { index: true, follow: true } : { index: false, follow: false },
     openGraph: { siteName: "HairCraft", locale: "en_IN", type: "website" },
     twitter: { card: "summary_large_image" },
