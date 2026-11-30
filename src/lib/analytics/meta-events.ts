@@ -78,7 +78,41 @@ export function trackMetaEvent(
   if (isPrivatePage(currentPage())) return null;
   const eventID = options?.eventID ?? newEventId();
   fbq("track", name, params ?? {}, { eventID });
+  relayToServer(name, eventID, params ?? {});
   return eventID;
+}
+
+/**
+ * The same event to the shop's server (/bff/signal), which relays it to Meta's Conversions
+ * API with the same event id (owner, 2026-11-30), so Meta still gets it when an ad blocker
+ * stops Meta's own script, and counts it once when both arrive. sendBeacon survives the page
+ * closing or moving on (e.g. Magic Checkout leaving for the order page).
+ */
+function relayToServer(name: string, eventId: string, custom: Record<string, unknown>): void {
+  try {
+    const nav = (globalThis as { navigator?: Navigator }).navigator;
+    const loc = (globalThis as { location?: Location }).location;
+    if (!nav || !loc) return;
+    const body = JSON.stringify({
+      name,
+      eventId,
+      url: loc.href,
+      time: Math.floor(Date.now() / 1000),
+      custom,
+    });
+    const sent =
+      typeof nav.sendBeacon === "function" &&
+      nav.sendBeacon("/bff/signal", new Blob([body], { type: "application/json" }));
+    if (!sent && typeof fetch === "function")
+      void fetch("/bff/signal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true,
+      }).catch(() => undefined);
+  } catch {
+    // Analytics never gets in the way of shopping.
+  }
 }
 
 let lastPage: string | null = null;
