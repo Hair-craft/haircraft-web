@@ -7,6 +7,7 @@ import { jsonLdScript } from "@/lib/seo/json-ld";
 import { clarityScript } from "@/lib/analytics/clarity";
 import { gtmHeadScript, gtmNoscriptSrc } from "@/lib/analytics/gtm";
 import { metaPixelNoscriptSrc, metaPixelScript } from "@/lib/analytics/meta-pixel";
+import { SNIPPET_IDS } from "@/lib/analytics/snippet-ids";
 import { MetaPixelPageViews } from "@/components/analytics/meta-pixel-page-views";
 import "./globals.css";
 
@@ -73,14 +74,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {gtmId || clarityId || metaPixelId ? (
         <head>
           {gtmId ? (
-            <script id="gtm" dangerouslySetInnerHTML={{ __html: gtmHeadScript(gtmId) }} />
+            <script
+              id={SNIPPET_IDS.gtm}
+              dangerouslySetInnerHTML={{ __html: gtmHeadScript(gtmId) }}
+            />
           ) : null}
           {clarityId ? (
-            <script id="clarity" dangerouslySetInnerHTML={{ __html: clarityScript(clarityId) }} />
+            <script
+              id={SNIPPET_IDS.clarity}
+              dangerouslySetInnerHTML={{ __html: clarityScript(clarityId) }}
+            />
           ) : null}
           {metaPixelId ? (
             <script
-              id="meta-pixel"
+              id={SNIPPET_IDS.metaPixel}
               dangerouslySetInnerHTML={{ __html: metaPixelScript(metaPixelId) }}
             />
           ) : null}
