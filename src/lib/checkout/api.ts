@@ -19,6 +19,7 @@ export function previewCheckout(
 }
 
 export interface PlacedOrderItem {
+  sku: string;
   productName: string;
   productSlug: string;
   variantLabel: string;

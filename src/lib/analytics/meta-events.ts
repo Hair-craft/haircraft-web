@@ -4,29 +4,50 @@
  * and Meta then counts it once. Does nothing when the pixel is off (no META_PIXEL_ID).
  *
  * Private pages (owner, the same day, with their tracking consultant): Meta reads the page
- * address with every event, so pages whose address names a hair-loss concern, and search
- * results (the visitor's own words), send Meta nothing at all.
+ * address with every event, so these pages send Meta nothing at all:
+ * - addresses naming a hair-loss concern, and search results (the visitor's own words);
+ * - addresses carrying a private code, e.g. a guest's order link (`?t=…`), which opens
+ *   their order, address and phone number;
+ * - a page whose `next`/`back` address is one of those (e.g. /sign-in?next=/concern/…).
  */
 
 type Fbq = (...args: unknown[]) => void;
 
 /**
- * Words in an address that point to hair loss or a scalp condition, at the start of a word
+ * Words that point to hair loss or a scalp condition, at the start of a word
  * ("thinning" and "thining" match; "something" does not).
  */
 const HAIR_LOSS_WORDS = /(^|[^a-z])(bald|thin|alopecia|scalp|patchy|chemo|cancer)|hair-?loss/i;
 
+/** Query names that carry a private code or a visitor's search words. */
+const PRIVATE_PARAMS = ["q", "t", "token", "code", "key", "otp", "signature", "email", "phone"];
+
+function decoded(text: string): string {
+  try {
+    return decodeURIComponent(text.replace(/\+/g, " "));
+  } catch {
+    return text;
+  }
+}
+
 /**
  * True for a page whose address (path and query) must not reach Meta: every hair-concern
- * page (/concern/…), search results (/search, or any `q=` search words), and any address
- * naming hair loss, e.g. /guides/hair-toppers-for-thinning-hair.
+ * page (/concern/…), search results, any address naming hair loss (e.g.
+ * /guides/hair-toppers-for-thinning-hair), and any address with a private code (`?t=`).
  */
 export function isPrivatePage(page: string): boolean {
-  const [path, query = ""] = page.split("?");
+  const [rawPath, query = ""] = page.split("?");
+  const path = decoded(rawPath);
   if (path === "/search" || path.startsWith("/search/")) return true;
   if (path === "/concern" || path.startsWith("/concern/")) return true;
-  if (new URLSearchParams(query).has("q")) return true;
-  return HAIR_LOSS_WORDS.test(page);
+  if (HAIR_LOSS_WORDS.test(path)) return true;
+  const params = new URLSearchParams(query);
+  if (PRIVATE_PARAMS.some((name) => params.has(name))) return true;
+  for (const value of params.values()) {
+    if (HAIR_LOSS_WORDS.test(value)) return true;
+    if (value.startsWith("/") && value !== page && isPrivatePage(value)) return true;
+  }
+  return false;
 }
 
 function currentPage(): string {
@@ -42,15 +63,20 @@ export function newEventId(): string {
 }
 
 /**
- * Sends a standard Meta event (PageView, ViewContent, AddToCart, …) with a new event ID.
- * Returns that ID (to pass to the server for the Conversions API), or null when nothing was
- * sent: the pixel is off on this copy of the shop, or the visitor is on a private page.
+ * Sends a standard Meta event (PageView, ViewContent, AddToCart, …) with an event ID: a new
+ * one, or `eventID` when the event has a fixed one (Purchase: one per order). Returns that
+ * ID (to pass to the server for the Conversions API), or null when nothing was sent: the
+ * pixel is off on this copy of the shop, or the visitor is on a private page.
  */
-export function trackMetaEvent(name: string, params?: Record<string, unknown>): string | null {
+export function trackMetaEvent(
+  name: string,
+  params?: Record<string, unknown>,
+  options?: { eventID?: string },
+): string | null {
   const fbq = (globalThis as { fbq?: Fbq }).fbq;
   if (typeof fbq !== "function") return null;
   if (isPrivatePage(currentPage())) return null;
-  const eventID = newEventId();
+  const eventID = options?.eventID ?? newEventId();
   fbq("track", name, params ?? {}, { eventID });
   return eventID;
 }

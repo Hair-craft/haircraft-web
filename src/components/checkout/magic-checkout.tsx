@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { trackInitiateCheckout, trackPurchase } from "@/lib/analytics/meta-shop-events";
+import type { MagicPurchase } from "@/lib/checkout/magic-actions";
 import {
   closeMagicCheckoutAction,
   completeMagicCheckoutAction,
@@ -114,8 +116,18 @@ export function MagicCheckoutProvider({
         return "We couldn't open the payment window. Please try again.";
       }
       // A full page load afterwards, so the bag count and the order are fresh.
-      const finish = (orderNumber: string, receiptToken: string | null) =>
-        window.location.assign(placedUrl(orderNumber, receiptToken));
+      // Meta Purchase here, on the page the shopper is on: a guest's order page has a private
+      // code in its address, which must not reach Meta. A short wait lets it go out first.
+      const finish = (
+        orderNumber: string,
+        receiptToken: string | null,
+        purchase: MagicPurchase | null,
+      ) => {
+        const sent = purchase ? trackPurchase(orderNumber, purchase.items, purchase.value) : null;
+        const go = () => window.location.assign(placedUrl(orderNumber, receiptToken));
+        if (sent) window.setTimeout(go, 400);
+        else go();
+      };
       const checkout = new Razorpay({
         key: s.keyId,
         order_id: s.razorpayOrderId,
@@ -136,7 +148,7 @@ export function MagicCheckoutProvider({
           setNote("Confirming your order…");
           const done = await completeMagicCheckoutAction(s.razorpayOrderId, response, fromBag);
           if (done.ok && done.result.status === "completed") {
-            finish(done.result.orderNumber, done.result.receiptToken);
+            finish(done.result.orderNumber, done.result.receiptToken, done.purchase);
             return;
           }
           setBusy(false);
@@ -151,7 +163,7 @@ export function MagicCheckoutProvider({
             const closed = await closeMagicCheckoutAction(s.razorpayOrderId);
             setBusy(false);
             if (closed.ok && closed.result.status === "completed") {
-              finish(closed.result.orderNumber, closed.result.receiptToken);
+              finish(closed.result.orderNumber, closed.result.receiptToken, closed.purchase);
               return;
             }
             setNote("Payment not completed, so nothing was charged. You can try again.");
@@ -160,6 +172,11 @@ export function MagicCheckoutProvider({
       });
       options.beforeOpen?.();
       checkout.open();
+      trackInitiateCheckout(
+        null,
+        undefined,
+        items.reduce((sum, item) => sum + item.quantity, 0),
+      );
       return null;
     },
     [scriptUrl],

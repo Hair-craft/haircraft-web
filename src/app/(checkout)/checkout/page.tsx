@@ -33,6 +33,7 @@ import { returnRules } from "@/content/returns-rules";
 import { cx } from "@/lib/cx";
 import { whatsappChatHref } from "@/lib/info/contact";
 import { formatPrice } from "@/lib/format";
+import { MetaInitiateCheckout } from "@/components/analytics/meta-shop-events";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -137,6 +138,14 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
 
   const summary = (
     <>
+      <MetaInitiateCheckout
+        value={preview.totals.grandTotal}
+        items={preview.lines.map((line) => ({
+          sku: line.sku,
+          quantity: line.quantity,
+          unitPrice: line.unitPrice,
+        }))}
+      />
       <SummaryLines lines={lines} />
       {lineProblems.length > 0 ? (
         <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">

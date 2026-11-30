@@ -22,6 +22,7 @@ import {
   toggleSaveAction,
 } from "@/lib/wishlist/actions";
 import { heartLabel } from "@/lib/wishlist/rules";
+import { trackAddToWishlist } from "@/lib/analytics/meta-shop-events";
 
 /** Set on the wishlist page when "Move to bag" sends the shopper to choose an option. */
 const MOVING_KEY = "hc-moving-to-bag";
@@ -115,6 +116,7 @@ export function WishlistProvider({
         if (result.savedIds) {
           setSaved(new Set(result.savedIds));
           setCount(result.count ?? 0);
+          if (!wasSaved) trackAddToWishlist(productId);
           show(
             wasSaved ? `Removed ${name} from your wishlist.` : `Saved ${name} to your wishlist.`,
             "success",

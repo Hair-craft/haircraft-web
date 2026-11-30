@@ -7,6 +7,7 @@ import { LockIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/cx";
 import { formatPrice } from "@/lib/format";
 import { failedMessage, type PanelState } from "@/lib/checkout/payment";
+import { trackAddPaymentInfo } from "@/lib/analytics/meta-shop-events";
 import {
   abandonPaymentAction,
   startPaymentAction,
@@ -195,7 +196,8 @@ export function PaymentPanel({
       setNote({ tone: "error", text: failedMessage(response.error?.description) }),
     );
     checkout.open();
-  }, [orderNumber, pathname, router, scriptUrl, closed]);
+    trackAddPaymentInfo(amount);
+  }, [orderNumber, amount, pathname, router, scriptUrl, closed]);
 
   // Just after Place order: open the window once, and drop ?pay=1 so a reload doesn't reopen it.
   useEffect(() => {

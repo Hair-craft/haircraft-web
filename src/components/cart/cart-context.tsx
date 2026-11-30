@@ -11,6 +11,7 @@ import {
 } from "react";
 import { changeCartAction, loadCartAction, type CartResult } from "@/lib/cart/actions";
 import type { Cart, CartLine, SeenPrices } from "@/lib/cart/rules";
+import { trackAddToCart } from "@/lib/analytics/meta-shop-events";
 
 /**
  * Prices the shopper saw when adding items, kept on their device
@@ -152,6 +153,8 @@ export function CartProvider({
           }
           apply(result);
           writeSeen((seen) => ({ ...seen, [variantId]: seenPrice }));
+          const line = result.cart?.lines.find((l) => l.variantId === variantId);
+          if (line) trackAddToCart({ sku: line.sku, quantity, unitPrice: line.unitPrice });
           if (!options?.quiet) setDrawerOpen(true);
           resolve(null);
         });

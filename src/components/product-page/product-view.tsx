@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { trackViewContent } from "@/lib/analytics/meta-shop-events";
 import { useCart } from "@/components/cart/cart-context";
 import { AddToBag } from "@/components/cart/cart-ui";
 import { business } from "@/content/business";
@@ -65,6 +66,13 @@ export function ProductView({
   const [variant, setVariant] = useState(
     () => product.variants.find((v) => v.sku === initialSku) ?? defaultVariant(product.variants),
   );
+  // Meta ViewContent once per product shown (owner, 2026-11-30), with the option first shown.
+  const viewed = useRef<string | null>(null);
+  useEffect(() => {
+    if (viewed.current === product.id || !variant?.effectivePrice) return;
+    viewed.current = product.id;
+    trackViewContent({ sku: variant.sku, unitPrice: variant.effectivePrice });
+  }, [product.id, variant]);
   const choose = (event: MouseEvent, next: PublicVariant) => {
     // Without JavaScript these are plain links; with it, no reload.
     event.preventDefault();

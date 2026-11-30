@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ApiUnavailable } from "@/components/api-unavailable";
 import { SummaryLines, TotalsList } from "@/components/checkout/checkout-parts";
 import { PaymentPanel } from "@/components/checkout/payment-panel";
+import { MetaPurchase } from "@/components/analytics/meta-shop-events";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { invoiceHref } from "@/lib/orders/invoice";
 import { isApiError } from "@/lib/api/errors";
@@ -74,6 +75,18 @@ export default async function OrderPlacedPage({
       <p className="mt-3 text-muted">
         Your order <strong>{order.orderNumber}</strong> is placed.
       </p>
+      <MetaPurchase
+        orderNumber={order.orderNumber}
+        value={order.grandTotal}
+        items={order.items.map((item) => ({
+          sku: item.sku,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+        }))}
+        confirmed={
+          payment === "paid" || (order.paymentMethod === "COD" && order.status !== "CANCELLED")
+        }
+      />
 
       <div className="mt-8">
         {payment === "none" ? (

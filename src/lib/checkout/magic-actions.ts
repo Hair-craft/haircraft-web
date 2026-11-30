@@ -4,9 +4,11 @@ import { cookies } from "next/headers";
 import { isApiError } from "@/lib/api/errors";
 import { forgetCart, rememberEmptyBag } from "@/lib/cart/server";
 import { ACCESS_COOKIE } from "@/lib/session/cookies";
+import { getOrder } from "./api";
 import {
   closeMagicCheckout,
   completeMagicCheckout,
+  getMagicReceipt,
   startMagicCheckout,
   type MagicCheckoutResult,
   type MagicCheckoutStart,
@@ -14,8 +16,39 @@ import {
 
 export type MagicOpenResult =
   { ok: true; start: MagicCheckoutStart } | { ok: false; message: string };
+/** A completed order's total and items, for Meta's Purchase event (SKUs only, no names). */
+export interface MagicPurchase {
+  value: string;
+  items: { sku: string; quantity: number; unitPrice: string }[];
+}
+
 export type MagicDoneResult =
-  { ok: true; result: MagicCheckoutResult } | { ok: false; message: string };
+  | { ok: true; result: MagicCheckoutResult; purchase: MagicPurchase | null }
+  | { ok: false; message: string };
+
+/** The completed order's total and items (null if it can't be read: then no Purchase event). */
+async function purchaseOf(result: MagicCheckoutResult): Promise<MagicPurchase | null> {
+  if (result.status !== "completed") return null;
+  try {
+    const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+    const order = result.receiptToken
+      ? await getMagicReceipt(result.receiptToken)
+      : token
+        ? await getOrder(token, result.orderNumber)
+        : null;
+    if (!order) return null;
+    return {
+      value: order.grandTotal,
+      items: order.items.map((item) => ({
+        sku: item.sku,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+      })),
+    };
+  } catch {
+    return null;
+  }
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RAZORPAY_ORDER = /^order_[A-Za-z0-9]{6,40}$/;
@@ -75,7 +108,7 @@ export async function completeMagicCheckoutAction(
       if (signedIn) await rememberEmptyBag();
       else await forgetCart();
     }
-    return { ok: true, result };
+    return { ok: true, result, purchase: await purchaseOf(result) };
   } catch (error) {
     return { ok: false, message: problem(error) };
   }
@@ -86,7 +119,8 @@ export async function closeMagicCheckoutAction(razorpayOrderId: string): Promise
   if (!RAZORPAY_ORDER.test(String(razorpayOrderId)))
     return { ok: false, message: "That didn't work. Please try again." };
   try {
-    return { ok: true, result: await closeMagicCheckout(String(razorpayOrderId)) };
+    const result = await closeMagicCheckout(String(razorpayOrderId));
+    return { ok: true, result, purchase: await purchaseOf(result) };
   } catch (error) {
     return { ok: false, message: problem(error) };
   }
