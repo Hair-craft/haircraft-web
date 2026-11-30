@@ -1,5 +1,6 @@
 import "server-only";
 import { apiFetch } from "@/lib/api/client";
+import { shopperHeaders } from "@/lib/analytics/meta-shopper";
 import type { CheckoutPreview, PaymentMethod } from "./rules";
 
 /** The totals and problems for the bag with these choices (changes nothing). */
@@ -62,7 +63,7 @@ export interface PlacedOrder {
   payment: { canPay: boolean; lastFailureMessage: string | null };
 }
 
-export function placeOrder(
+export async function placeOrder(
   token: string,
   idempotencyKey: string,
   order: {
@@ -76,7 +77,8 @@ export function placeOrder(
   return apiFetch<PlacedOrder>("/orders", {
     method: "POST",
     token,
-    headers: { "Idempotency-Key": idempotencyKey },
+    // The shopper (for Meta's Purchase, sent by the API once the order is confirmed).
+    headers: { ...(await shopperHeaders()), "Idempotency-Key": idempotencyKey },
     body: {
       addressId: order.addressId,
       ...(order.couponCode ? { couponCode: order.couponCode } : {}),

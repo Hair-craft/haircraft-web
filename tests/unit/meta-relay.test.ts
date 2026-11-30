@@ -50,6 +50,16 @@ describe("Meta Conversions API relay (owner, 2026-11-30)", () => {
     ])
       expect(relayPayload({ ...base, url }, SHOP, client, none, NOW)).toBeNull();
     expect(relayPayload({ ...base, name: "Lead", url: SHOP }, SHOP, client, none, NOW)).toBeNull();
+    // Purchase is sent by the API from the confirmed order, never relayed from the browser.
+    expect(
+      relayPayload(
+        { ...base, name: "Purchase", eventId: "purchase-HC-1", url: SHOP },
+        SHOP,
+        client,
+        none,
+        NOW,
+      ),
+    ).toBeNull();
     expect(
       relayPayload({ ...base, eventId: "bad id", url: SHOP }, SHOP, client, none, NOW),
     ).toBeNull();

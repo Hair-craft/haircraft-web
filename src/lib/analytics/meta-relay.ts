@@ -3,7 +3,8 @@
  * which sends it to Meta's Conversions API (owner, 2026-11-30: "build the server-side
  * Conversions API events"). The server adds what only it sees: the visitor's IP and
  * browser, and Meta's _fbp / _fbc cookies. Same event id as the browser's Pixel, so Meta
- * counts each event once. Private pages (see isPrivatePage) are never relayed.
+ * counts each event once. Private pages (see isPrivatePage) are never relayed, nor is
+ * Purchase: the API sends it itself from the confirmed order (once per order).
  * Pure, so the rules are unit-tested.
  */
 
@@ -16,7 +17,6 @@ export const RELAYED_EVENTS = [
   "AddToWishlist",
   "InitiateCheckout",
   "AddPaymentInfo",
-  "Purchase",
 ] as const;
 
 export interface RelayClient {

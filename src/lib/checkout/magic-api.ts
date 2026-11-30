@@ -1,5 +1,6 @@
 import "server-only";
 import { apiFetch } from "@/lib/api/client";
+import { shopperHeaders } from "@/lib/analytics/meta-shopper";
 import type { PlacedOrder } from "./api";
 
 /**
@@ -23,7 +24,7 @@ export interface MagicCheckoutResult {
   receiptToken: string | null;
 }
 
-export function startMagicCheckout(
+export async function startMagicCheckout(
   token: string | null,
   items: { variantId: string; quantity: number }[],
   fromBag: boolean,
@@ -31,6 +32,8 @@ export function startMagicCheckout(
   return apiFetch<MagicCheckoutStart>(token ? "/checkout/magic" : "/checkout/magic/guest", {
     method: "POST",
     ...(token ? { token } : {}),
+    // The shopper (for Meta's Purchase, sent by the API once the order is confirmed).
+    headers: await shopperHeaders(),
     body: token ? { items, fromBag } : { items },
   });
 }
