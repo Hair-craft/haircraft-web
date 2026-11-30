@@ -7,6 +7,7 @@
 
 import { CLARITY_ID_PATTERN } from "@/lib/analytics/clarity";
 import { GTM_ID_PATTERN } from "@/lib/analytics/gtm";
+import { META_PIXEL_ID_PATTERN } from "@/lib/analytics/meta-pixel";
 
 export interface StoreSettings {
   /** The NestJS API, e.g. `http://localhost:3000/api/v1` (no trailing slash). */
@@ -51,6 +52,8 @@ export interface StoreSettings {
   gtmId: string | null;
   /** Microsoft Clarity's project ID (CLARITY_ID), set on the live shop only; null: none. */
   clarityId: string | null;
+  /** Meta Pixel's ID (META_PIXEL_ID, digits), set on the live shop only; null: none. */
+  metaPixelId: string | null;
 }
 
 /** Razorpay Checkout's script, as Razorpay publishes it. */
@@ -203,6 +206,12 @@ export function parseSettings(env: Env): StoreSettings {
         `CLARITY_ID must be a Clarity project ID: lower-case letters and digits (got "${clarityRaw}")`,
       );
   }
+  const pixelRaw = env.META_PIXEL_ID?.trim();
+  let metaPixelId: string | null = null;
+  if (pixelRaw) {
+    if (META_PIXEL_ID_PATTERN.test(pixelRaw)) metaPixelId = pixelRaw;
+    else problems.push(`META_PIXEL_ID must be a Meta Pixel ID: digits only (got "${pixelRaw}")`);
+  }
   if (problems.length > 0) throw new ConfigError(problems);
   return {
     apiBaseUrl,
@@ -219,6 +228,7 @@ export function parseSettings(env: Env): StoreSettings {
     bingSiteVerification,
     gtmId,
     clarityId,
+    metaPixelId,
   };
 }
 

@@ -5,6 +5,7 @@ import { siteJsonLd } from "@/lib/seo/organization";
 import { jsonLdScript } from "@/lib/seo/json-ld";
 import { clarityScript } from "@/lib/analytics/clarity";
 import { gtmHeadScript, gtmNoscriptSrc } from "@/lib/analytics/gtm";
+import { metaPixelNoscriptSrc, metaPixelScript } from "@/lib/analytics/meta-pixel";
 import "./globals.css";
 
 /** The owner's three fonts (2026-11-03): headlines, highlighters (labels, buttons, prices) and sub text. */
@@ -57,19 +58,26 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   // Google Tag Manager on every page (owner, 2026-11-27), when GTM_ID is set (the live shop).
   // Microsoft Clarity too (owner, the same day), when CLARITY_ID is set; it starts after the page loads.
-  const { gtmId, clarityId } = settings();
+  // Meta Pixel too (owner, 2026-11-30), when META_PIXEL_ID is set; its library loads after the page.
+  const { gtmId, clarityId, metaPixelId } = settings();
   return (
     <html
       lang="en-IN"
       className={`${display.variable} ${accent.variable} ${sans.variable} h-full antialiased`}
     >
-      {gtmId || clarityId ? (
+      {gtmId || clarityId || metaPixelId ? (
         <head>
           {gtmId ? (
             <script id="gtm" dangerouslySetInnerHTML={{ __html: gtmHeadScript(gtmId) }} />
           ) : null}
           {clarityId ? (
             <script id="clarity" dangerouslySetInnerHTML={{ __html: clarityScript(clarityId) }} />
+          ) : null}
+          {metaPixelId ? (
+            <script
+              id="meta-pixel"
+              dangerouslySetInnerHTML={{ __html: metaPixelScript(metaPixelId) }}
+            />
           ) : null}
         </head>
       ) : null}
@@ -82,6 +90,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               width="0"
               title="Google Tag Manager"
               style={{ display: "none", visibility: "hidden" }}
+            />
+          </noscript>
+        ) : null}
+        {metaPixelId ? (
+          <noscript>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Meta's 1×1 no-JavaScript counter */}
+            <img
+              src={metaPixelNoscriptSrc(metaPixelId)}
+              height="1"
+              width="1"
+              alt=""
+              style={{ display: "none" }}
             />
           </noscript>
         ) : null}
