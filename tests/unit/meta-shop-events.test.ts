@@ -120,4 +120,82 @@ describe("Meta shop events (owner, 2026-11-30: pay, wishlist, every page)", () =
     expect(isPrivatePage("/checkout/placed/HC-100001")).toBe(false);
     expect(isPrivatePage("/product/silk-base-topper-fringe-9x13?variant=TOP-9X13")).toBe(false);
   });
+
+  it("InitiateCheckout from Magic Checkout carries the items and value (consultant's audit)", () => {
+    at("/product/silk-base-topper-fringe-9x13");
+    trackInitiateCheckout([{ sku: "HC-SBHT-9X13-B-25", quantity: 2, unitPrice: "3000.00" }]);
+    expect(fbq.mock.calls[0][2]).toEqual({
+      content_type: "product",
+      content_ids: ["HC-SBHT-9X13-B-25"],
+      contents: [{ id: "HC-SBHT-9X13-B-25", quantity: 2, item_price: 3000 }],
+      num_items: 2,
+      value: 6000,
+      currency: "INR",
+    });
+  });
+});
+
+describe("Tag Manager dataLayer, GA4 e-commerce (owner, 2026-11-30)", () => {
+  let layer: unknown[];
+  let fbq: ReturnType<typeof vi.fn>;
+  beforeEach(() => {
+    layer = [];
+    fbq = vi.fn();
+    vi.stubGlobal("dataLayer", layer);
+    vi.stubGlobal("fbq", fbq);
+    vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => undefined });
+    vi.stubGlobal("location", { pathname: "/product/a", search: "" });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resetShopEventsForTests();
+  });
+
+  it("pushes each event in GA4's format with Meta's event ID, clearing ecommerce first", () => {
+    const id = trackAddToCart({ sku: "TOP-9X13", quantity: 1, unitPrice: "6399.00" });
+    expect(layer).toEqual([
+      { ecommerce: null },
+      {
+        event: "add_to_cart",
+        event_id: id,
+        page_private: false,
+        ecommerce: {
+          currency: "INR",
+          value: 6399,
+          items: [{ item_id: "TOP-9X13", price: 6399, quantity: 1 }],
+        },
+      },
+    ]);
+    expect(fbq.mock.calls[0][3]).toEqual({ eventID: id });
+  });
+
+  it("names the events as GA4 does, and Purchase carries the order number", () => {
+    const items = [{ sku: "TOP-9X13", quantity: 1, unitPrice: "6399.00" }];
+    trackViewContent({ sku: "TOP-9X13", unitPrice: "6399.00" });
+    trackAddToWishlist("p-1");
+    trackInitiateCheckout(items);
+    trackAddPaymentInfo("6399.00");
+    trackPurchase("HC-100001", items, "6399.00");
+    const events = layer.filter((e) => (e as { event?: string }).event) as {
+      event: string;
+      event_id: string;
+      ecommerce: Record<string, unknown>;
+    }[];
+    expect(events.map((e) => e.event)).toEqual([
+      "view_item",
+      "add_to_wishlist",
+      "begin_checkout",
+      "add_payment_info",
+      "purchase",
+    ]);
+    expect(events[4].event_id).toBe("purchase-HC-100001");
+    expect(events[4].ecommerce).toMatchObject({ transaction_id: "HC-100001", value: 6399 });
+  });
+
+  it("still tells Tag Manager on a private page, marked so it can be left out; Meta gets nothing", () => {
+    vi.stubGlobal("location", { pathname: "/checkout/placed/HC-100002", search: "?t=abc" });
+    expect(trackPurchase("HC-100002", [], "10.00")).toBe("purchase-HC-100002");
+    expect(fbq).not.toHaveBeenCalled();
+    expect(layer[1]).toMatchObject({ event: "purchase", page_private: true });
+  });
 });

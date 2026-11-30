@@ -45,7 +45,11 @@ function loadScript(src: string): Promise<void> {
   return loading;
 }
 
-type Items = { variantId: string; quantity: number }[];
+/**
+ * What to buy. `sku` and `unitPrice` are only for analytics (Meta InitiateCheckout with its
+ * items and value, owner 2026-11-30); the server takes the variant ids and quantities alone.
+ */
+type Items = { variantId: string; quantity: number; sku?: string; unitPrice?: string }[];
 
 interface OpenOptions {
   /**
@@ -172,8 +176,15 @@ export function MagicCheckoutProvider({
       });
       options.beforeOpen?.();
       checkout.open();
+      const priced = items.every((item) => item.sku && item.unitPrice);
       trackInitiateCheckout(
-        null,
+        priced
+          ? items.map((item) => ({
+              sku: item.sku as string,
+              quantity: item.quantity,
+              unitPrice: item.unitPrice as string,
+            }))
+          : null,
         undefined,
         items.reduce((sum, item) => sum + item.quantity, 0),
       );

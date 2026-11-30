@@ -266,6 +266,7 @@ export function ProductView({
           {variant?.effectivePrice ? (
             <AddToBag
               variantId={variant.id}
+              sku={variant.sku}
               price={variant.effectivePrice}
               inStock={variant.inStock}
               onAdded={() => addedToBag(product.id)}

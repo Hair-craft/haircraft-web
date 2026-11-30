@@ -333,7 +333,12 @@ export function CheckoutButton({ cart }: { cart: Cart }) {
           onClick={async () => {
             setProblem(
               await magic.open(
-                cart.lines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
+                cart.lines.map((line) => ({
+                  variantId: line.variantId,
+                  quantity: line.quantity,
+                  sku: line.sku,
+                  unitPrice: line.unitPrice,
+                })),
                 true,
                 // The drawer would cover Razorpay's window (owner, 2026-11-20).
                 { beforeOpen: closeDrawer },
@@ -492,11 +497,14 @@ export function CartDrawer() {
  */
 export function AddToBag({
   variantId,
+  sku,
   price,
   inStock,
   onAdded,
 }: {
   variantId: string;
+  /** For analytics only (Meta InitiateCheckout from Buy now). */
+  sku?: string;
   price: string;
   inStock: boolean;
   /** Called after it went in the bag. */
@@ -532,7 +540,7 @@ export function AddToBag({
           (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "checkout";
         // Magic Checkout (owner, 2026-11-20): Buy now opens Razorpay's window here, for this item.
         if (buyNow && magic.enabled) {
-          setProblem(await magic.open([{ variantId, quantity }], false));
+          setProblem(await magic.open([{ variantId, quantity, sku, unitPrice: price }], false));
           return;
         }
         const result = await add(variantId, quantity, price, { quiet: buyNow });
