@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { metaPixelNoscriptSrc, metaPixelScript } from "@/lib/analytics/meta-pixel";
+import {
+  newEventId,
+  resetPageViewsForTests,
+  trackMetaEvent,
+  trackPageView,
+} from "@/lib/analytics/meta-events";
 import { ConfigError, parseSettings } from "@/lib/env";
 
 describe("Meta Pixel (owner, 2026-11-30)", () => {
@@ -13,10 +19,14 @@ describe("Meta Pixel (owner, 2026-11-30)", () => {
     ).toThrow(ConfigError);
   });
 
-  it("uses Meta's snippet: PageView queued at once, the library fetched after load", () => {
+  it("uses Meta's snippet: the pixel started at once, the library fetched after load", () => {
     const script = metaPixelScript("1606731131211091");
     expect(script).toContain("https://connect.facebook.net/en_US/fbevents.js");
-    expect(script).toContain("fbq('init','1606731131211091');fbq('track','PageView');");
+    expect(script).toContain("fbq('init','1606731131211091');");
+    // PageViews come from MetaPixelPageViews (with event IDs), not from the snippet or from
+    // Meta's own page-change tracking.
+    expect(script).not.toContain("PageView");
+    expect(script).toContain("n.disablePushState=!0");
     expect(script).toContain("addEventListener('load'");
     expect(script).not.toContain("haircraft");
     expect(metaPixelNoscriptSrc("1606731131211091")).toBe(
@@ -25,12 +35,12 @@ describe("Meta Pixel (owner, 2026-11-30)", () => {
     expect(() => metaPixelScript("BAD")).toThrow();
   });
 
-  it("runs in a page: fbq queues the calls before the library arrives", () => {
-    const queued: unknown[] = [];
+  it("runs in a page: fbq queues the start before the library arrives, page tracking off", () => {
+    const inserted: unknown[] = [];
     const doc = {
       readyState: "loading",
       createElement: () => ({}),
-      getElementsByTagName: () => [{ parentNode: { insertBefore: () => queued.push("lib") } }],
+      getElementsByTagName: () => [{ parentNode: { insertBefore: () => inserted.push("lib") } }],
     };
     const win: Record<string, unknown> = { addEventListener: () => undefined };
     new Function(
@@ -39,11 +49,50 @@ describe("Meta Pixel (owner, 2026-11-30)", () => {
       "fbq",
       metaPixelScript("1606731131211091").replace(/fbq\(/g, "window.fbq("),
     )(win, doc);
-    const fbq = win.fbq as { queue: unknown[][] };
-    expect(fbq.queue.map((args) => [...args])).toEqual([
-      ["init", "1606731131211091"],
-      ["track", "PageView"],
+    const fbq = win.fbq as { queue: unknown[][]; disablePushState: boolean };
+    expect(fbq.queue.map((args) => [...args])).toEqual([["init", "1606731131211091"]]);
+    expect(fbq.disablePushState).toBe(true);
+    expect(inserted).toEqual([]);
+  });
+});
+
+describe("Meta Pixel page views with event IDs (owner, 2026-11-30)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resetPageViewsForTests();
+  });
+
+  it("gives every event its own ID", () => {
+    const ids = new Set(Array.from({ length: 50 }, () => newEventId()));
+    expect(ids.size).toBe(50);
+  });
+
+  it("sends nothing when the pixel is off", () => {
+    expect(trackMetaEvent("PageView")).toBeNull();
+    expect(trackPageView("/shop")).toBeNull();
+  });
+
+  it("sends one PageView per page, each with its own event ID", () => {
+    const fbq = vi.fn();
+    vi.stubGlobal("fbq", fbq);
+    const first = trackPageView("/");
+    expect(trackPageView("/")).toBeNull(); // the same page again: React re-running the effect
+    const second = trackPageView("/product/silk-base-topper-fringe-9x13");
+    const third = trackPageView("/shop?page=2");
+    expect(fbq.mock.calls).toEqual([
+      ["track", "PageView", {}, { eventID: first }],
+      ["track", "PageView", {}, { eventID: second }],
+      ["track", "PageView", {}, { eventID: third }],
     ]);
-    expect(queued).toEqual([]);
+    expect(new Set([first, second, third]).size).toBe(3);
+  });
+
+  it("counts a page again after the visitor has been somewhere else (back button)", () => {
+    const fbq = vi.fn();
+    vi.stubGlobal("fbq", fbq);
+    trackPageView("/shop");
+    trackPageView("/product/a");
+    trackPageView("/shop");
+    expect(fbq).toHaveBeenCalledTimes(3);
   });
 });

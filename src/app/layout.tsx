@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Belgrano, Merriweather, Roboto_Slab } from "next/font/google";
 import { settings } from "@/lib/env";
 import { siteJsonLd } from "@/lib/seo/organization";
@@ -6,6 +7,7 @@ import { jsonLdScript } from "@/lib/seo/json-ld";
 import { clarityScript } from "@/lib/analytics/clarity";
 import { gtmHeadScript, gtmNoscriptSrc } from "@/lib/analytics/gtm";
 import { metaPixelNoscriptSrc, metaPixelScript } from "@/lib/analytics/meta-pixel";
+import { MetaPixelPageViews } from "@/components/analytics/meta-pixel-page-views";
 import "./globals.css";
 
 /** The owner's three fonts (2026-11-03): headlines, highlighters (labels, buttons, prices) and sub text. */
@@ -112,6 +114,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
         {children}
+        {metaPixelId ? (
+          <Suspense fallback={null}>
+            <MetaPixelPageViews />
+          </Suspense>
+        ) : null}
       </body>
     </html>
   );
