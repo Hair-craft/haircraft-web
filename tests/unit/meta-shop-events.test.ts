@@ -21,6 +21,7 @@ describe("Meta shop events (owner, 2026-11-30: pay, wishlist, every page)", () =
     store = {};
     vi.stubGlobal("fbq", fbq);
     vi.stubGlobal("document", { cookie: "hc_consent=granted" });
+    vi.stubGlobal("hcMetaDataset", "live");
     vi.stubGlobal("localStorage", {
       getItem: (k: string) => store[k] ?? null,
       setItem: (k: string, v: string) => (store[k] = v),
@@ -148,6 +149,7 @@ describe("Tag Manager dataLayer, GA4 e-commerce (owner, 2026-11-30)", () => {
     vi.stubGlobal("dataLayer", layer);
     vi.stubGlobal("fbq", fbq);
     vi.stubGlobal("document", { cookie: "hc_consent=granted" });
+    vi.stubGlobal("hcMetaDataset", "live");
     vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => undefined });
     vi.stubGlobal("location", { pathname: "/product/a", search: "" });
   });
@@ -199,7 +201,9 @@ describe("Tag Manager dataLayer, GA4 e-commerce (owner, 2026-11-30)", () => {
 
   it("still tells Tag Manager on a private page, marked so it can be left out; Meta gets nothing", () => {
     vi.stubGlobal("location", { pathname: "/checkout/placed/HC-100002", search: "?t=abc" });
-    expect(trackPurchase("HC-100002", [{ sku: "COMB-1", quantity: 1, unitPrice: "10.00" }], "10.00")).toBe("purchase-HC-100002");
+    expect(
+      trackPurchase("HC-100002", [{ sku: "COMB-1", quantity: 1, unitPrice: "10.00" }], "10.00"),
+    ).toBe("purchase-HC-100002");
     expect(fbq).not.toHaveBeenCalled();
     expect(layer[1]).toMatchObject({ event: "purchase", page_private: true });
   });

@@ -144,6 +144,8 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
           sku: line.sku,
           quantity: line.quantity,
           unitPrice: line.unitPrice,
+          slug: line.productSlug,
+          name: line.productName,
         }))}
       />
       <SummaryLines lines={lines} />

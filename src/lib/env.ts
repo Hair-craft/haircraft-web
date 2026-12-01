@@ -54,6 +54,8 @@ export interface StoreSettings {
   clarityId: string | null;
   /** Meta Pixel's ID (META_PIXEL_ID, digits), set on the live shop only; null: none. */
   metaPixelId: string | null;
+  /** A separate Meta testing dataset (META_TEST_PIXEL_ID): the only Pixel loaded in a test session. */
+  metaTestPixelId: string | null;
 }
 
 /** Razorpay Checkout's script, as Razorpay publishes it. */
@@ -212,6 +214,15 @@ export function parseSettings(env: Env): StoreSettings {
     if (META_PIXEL_ID_PATTERN.test(pixelRaw)) metaPixelId = pixelRaw;
     else problems.push(`META_PIXEL_ID must be a Meta Pixel ID: digits only (got "${pixelRaw}")`);
   }
+  const testPixelRaw = env.META_TEST_PIXEL_ID?.trim();
+  let metaTestPixelId: string | null = null;
+  if (testPixelRaw) {
+    if (META_PIXEL_ID_PATTERN.test(testPixelRaw)) metaTestPixelId = testPixelRaw;
+    else
+      problems.push(
+        `META_TEST_PIXEL_ID must be a Meta Pixel ID: digits only (got "${testPixelRaw}")`,
+      );
+  }
   if (problems.length > 0) throw new ConfigError(problems);
   return {
     apiBaseUrl,
@@ -229,6 +240,7 @@ export function parseSettings(env: Env): StoreSettings {
     gtmId,
     clarityId,
     metaPixelId,
+    metaTestPixelId,
   };
 }
 

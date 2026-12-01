@@ -1,26 +1,32 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { RECEIPT_TOKEN } from "@/lib/checkout/receipt";
 import { settings } from "@/lib/env";
 import { ACCESS_COOKIE } from "@/lib/session/cookies";
 
 /**
  * POST /bff/consent-withdrawn: the visitor withdrew tracking consent (the consultant's
- * review, 2026-12-01: queued server events). The API then never sends the Purchases not
- * yet sent for their account's orders or for the orders this browser placed (the order
- * numbers it lists), nor their account's CompleteRegistration. Answers 204 either way.
+ * review: queued server events). The API then never sends the Purchases not yet sent for:
+ * - the signed-in customer's own orders (their access token proves the account), and
+ * - a guest's orders whose private code this browser holds (its hc_receipt_<order>
+ *   cookies, set when the guest opened their order link; HttpOnly, read here only).
+ * Nothing the browser itself says is trusted (round 4: ownership of every order verified);
+ * the API checks each code against the order. Answers 204 either way.
  */
 export async function POST(request: NextRequest) {
   const secret = process.env.REVALIDATE_SECRET;
   if (!settings().metaPixelId || !secret) return new NextResponse(null, { status: 204 });
-  let orderNumbers: string[] = [];
-  try {
-    const body = (await request.json()) as { orderNumbers?: unknown };
-    if (Array.isArray(body.orderNumbers))
-      orderNumbers = body.orderNumbers
-        .filter((n): n is string => typeof n === "string" && /^HC-\d{4,10}$/i.test(n))
-        .slice(0, 20);
-  } catch {
-    // No list: the account's orders only.
-  }
+  const receipts = request.cookies
+    .getAll()
+    .map((cookie) => ({
+      match: /^hc_receipt_(HC-\d{4,10})$/i.exec(cookie.name),
+      token: cookie.value,
+    }))
+    .filter(
+      (c): c is { match: RegExpExecArray; token: string } =>
+        !!c.match && RECEIPT_TOKEN.test(c.token),
+    )
+    .slice(0, 20)
+    .map((c) => ({ orderNumber: c.match[1].toUpperCase(), token: c.token }));
   const token = request.cookies.get(ACCESS_COOKIE)?.value;
   try {
     await fetch(`${settings().apiBaseUrl}/meta/consent-withdrawn`, {
@@ -30,7 +36,7 @@ export async function POST(request: NextRequest) {
         "X-Storefront-Secret": secret,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify({ orderNumbers }),
+      body: JSON.stringify({ receipts }),
       signal: AbortSignal.timeout(5000),
       cache: "no-store",
     });

@@ -52,27 +52,3 @@ export function testCodeFrom(cookieHeader: string | null | undefined): string | 
 
 /** Tells the visitor's other tabs that the choice changed (they start or stop trackers). */
 export const CONSENT_CHANGED_KEY = "hc-consent-changed";
-
-/** The orders this browser placed (only their numbers), so withdrawing consent covers them. */
-const ORDERS_HERE_KEY = "hc-orders-here";
-
-export function rememberOrderHere(orderNumber: string): void {
-  try {
-    const list = ordersHere().filter((n) => n !== orderNumber.toUpperCase());
-    localStorage.setItem(
-      ORDERS_HERE_KEY,
-      JSON.stringify([...list, orderNumber.toUpperCase()].slice(-20)),
-    );
-  } catch {
-    // Private browsing: the account's orders are still covered.
-  }
-}
-
-export function ordersHere(): string[] {
-  try {
-    const list = JSON.parse(localStorage.getItem(ORDERS_HERE_KEY) ?? "[]") as unknown;
-    return Array.isArray(list) ? list.filter((n): n is string => typeof n === "string") : [];
-  } catch {
-    return [];
-  }
-}

@@ -24,9 +24,12 @@ export const META_PIXEL_ID_PATTERN = /^[0-9]{10,20}$/;
  * Meta's <head> snippet, with its library loaded after the page's load event. It starts the
  * pixel but sends no PageView: MetaPixelPageViews does, once per page.
  */
-export function metaPixelScript(id: string): string {
+export function metaPixelScript(id: string, dataset: "live" | "test" = "live"): string {
   if (!META_PIXEL_ID_PATTERN.test(id)) throw new Error(`Not a Meta Pixel ID: ${id}`);
   return (
+    // Which dataset this Pixel is (the consultant's review, round 4): in a test session only
+    // the separate testing dataset's Pixel loads, and events go to fbq only when they match.
+    `window.hcMetaDataset='${dataset}';` +
     "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?" +
     "n.callMethod.apply(n,arguments):n.queue.push(arguments)};" +
     "if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];n.disablePushState=!0;" +

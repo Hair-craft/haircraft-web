@@ -154,7 +154,14 @@ export function CartProvider({
           apply(result);
           writeSeen((seen) => ({ ...seen, [variantId]: seenPrice }));
           const line = result.cart?.lines.find((l) => l.variantId === variantId);
-          if (line) trackAddToCart({ sku: line.sku, quantity, unitPrice: line.unitPrice });
+          if (line)
+            trackAddToCart({
+              sku: line.sku,
+              quantity,
+              unitPrice: line.unitPrice,
+              slug: line.productSlug,
+              name: line.productName,
+            });
           if (!options?.quiet) setDrawerOpen(true);
           resolve(null);
         });

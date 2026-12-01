@@ -18,49 +18,9 @@ type Fbq = (...args: unknown[]) => void;
 /** The page's cookies (empty on the server). */
 const pageCookies = () => (globalThis as { document?: Document }).document?.cookie ?? "";
 
-/**
- * Words that point to hair loss or a scalp condition, at the start of a word
- * ("thinning" and "thining" match; "something" does not).
- */
-const HAIR_LOSS_WORDS = /(^|[^a-z])(bald|thin|alopecia|scalp|patchy|chemo|cancer)|hair-?loss/i;
-
-/**
- * Pages never tracked: hair-concern pages, search, the customer's account and the sign-in
- * pages (the consultant's review, 2026-12-01: the same list as the API's, so browser and
- * server exclude exactly the same pages).
- */
-export const PRIVATE_PATHS =
-  /^\/(concern|search|account|sign-in|register|add-phone|forgot-password)(\/|$)/;
-
-/** Query names that carry a private code or a visitor's search words. */
-const PRIVATE_PARAMS = ["q", "t", "token", "code", "key", "otp", "signature", "email", "phone"];
-
-function decoded(text: string): string {
-  try {
-    return decodeURIComponent(text.replace(/\+/g, " "));
-  } catch {
-    return text;
-  }
-}
-
-/**
- * True for a page whose address (path and query) must not reach Meta: every hair-concern
- * page (/concern/…), search results, any address naming hair loss (e.g.
- * /guides/hair-toppers-for-thinning-hair), and any address with a private code (`?t=`).
- */
-export function isPrivatePage(page: string): boolean {
-  const [rawPath, query = ""] = page.split("?");
-  const path = decoded(rawPath);
-  if (PRIVATE_PATHS.test(path)) return true;
-  if (HAIR_LOSS_WORDS.test(path)) return true;
-  const params = new URLSearchParams(query);
-  if (PRIVATE_PARAMS.some((name) => params.has(name))) return true;
-  for (const value of params.values()) {
-    if (HAIR_LOSS_WORDS.test(value)) return true;
-    if (value.startsWith("/") && value !== page && isPrivatePage(value)) return true;
-  }
-  return false;
-}
+/** The privacy rules (approved pages and parameters): see privacy.ts. */
+import { isPrivatePage } from "./privacy";
+export { isPrivatePage };
 
 function currentPage(): string {
   const loc = (globalThis as { location?: Location }).location;
@@ -93,12 +53,18 @@ export function trackMetaEvent(
   options?: { eventID?: string },
 ): string | null {
   const fbq = (globalThis as { fbq?: Fbq }).fbq;
-  if (typeof fbq !== "function") return null;
   const cookies = pageCookies();
+  const test = testCodeFrom(cookies) !== null;
+  // Normally Meta's Pixel must be there; in a test session the server copy alone is enough.
+  if (typeof fbq !== "function" && !test) return null;
   if (consentFrom(cookies) !== "granted") return null;
   if (isPrivatePage(currentPage())) return null;
   const eventID = options?.eventID ?? newEventId();
-  if (!testCodeFrom(cookies)) fbq("track", name, params ?? {}, { eventID });
+  // Only into the matching Pixel: the live one normally, the testing dataset's in a test
+  // session (round 4: a test session never reaches the live dataset from the browser).
+  const dataset = (globalThis as { hcMetaDataset?: string }).hcMetaDataset;
+  if (typeof fbq === "function" && dataset === (test ? "test" : "live"))
+    fbq("track", name, params ?? {}, { eventID });
   // Purchase goes to Meta from the API (the confirmed order), never through the relay.
   if (name !== "Purchase") relayToServer(name, eventID, params ?? {});
   return eventID;

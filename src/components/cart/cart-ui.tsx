@@ -338,6 +338,8 @@ export function CheckoutButton({ cart }: { cart: Cart }) {
                   quantity: line.quantity,
                   sku: line.sku,
                   unitPrice: line.unitPrice,
+                  slug: line.productSlug,
+                  name: line.productName,
                 })),
                 true,
                 // The drawer would cover Razorpay's window (owner, 2026-11-20).
@@ -498,6 +500,8 @@ export function CartDrawer() {
 export function AddToBag({
   variantId,
   sku,
+  productSlug,
+  productName,
   price,
   inStock,
   onAdded,
@@ -505,6 +509,9 @@ export function AddToBag({
   variantId: string;
   /** For analytics only (Meta InitiateCheckout from Buy now). */
   sku?: string;
+  /** For analytics only (leaving sensitive products out). */
+  productSlug?: string;
+  productName?: string;
   price: string;
   inStock: boolean;
   /** Called after it went in the bag. */
@@ -540,7 +547,21 @@ export function AddToBag({
           (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "checkout";
         // Magic Checkout (owner, 2026-11-20): Buy now opens Razorpay's window here, for this item.
         if (buyNow && magic.enabled) {
-          setProblem(await magic.open([{ variantId, quantity, sku, unitPrice: price }], false));
+          setProblem(
+            await magic.open(
+              [
+                {
+                  variantId,
+                  quantity,
+                  sku,
+                  unitPrice: price,
+                  slug: productSlug,
+                  name: productName,
+                },
+              ],
+              false,
+            ),
+          );
           return;
         }
         const result = await add(variantId, quantity, price, { quiet: buyNow });

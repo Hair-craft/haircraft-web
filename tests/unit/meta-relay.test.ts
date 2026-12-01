@@ -83,6 +83,7 @@ describe("Meta Conversions API relay (owner, 2026-11-30)", () => {
     const beacons: { url: string; body: string }[] = [];
     vi.stubGlobal("fbq", fbq);
     vi.stubGlobal("document", { cookie: "hc_consent=granted" });
+    vi.stubGlobal("hcMetaDataset", "live");
     vi.stubGlobal("location", { pathname: "/product/a", search: "", href: `${SHOP}/product/a` });
     vi.stubGlobal("navigator", {
       sendBeacon: (url: string, blob: Blob) => {
@@ -107,6 +108,7 @@ describe("Meta Conversions API relay (owner, 2026-11-30)", () => {
     const sendBeacon = vi.fn(() => true);
     vi.stubGlobal("fbq", vi.fn());
     vi.stubGlobal("document", { cookie: "hc_consent=granted" });
+    vi.stubGlobal("hcMetaDataset", "live");
     vi.stubGlobal("location", {
       pathname: "/concern/baldness",
       search: "",

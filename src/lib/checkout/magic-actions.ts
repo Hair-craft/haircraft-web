@@ -19,7 +19,10 @@ export type MagicOpenResult =
 /** A completed order's total and items, for Meta's Purchase event (SKUs only, no names). */
 export interface MagicPurchase {
   value: string;
-  items: { sku: string; quantity: number; unitPrice: string }[];
+  /** slug and name only to leave sensitive products out of analytics; never sent. */
+  items: { sku: string; quantity: number; unitPrice: string; slug: string; name: string }[];
+  /** Placed in a controlled Meta test session: never a production Purchase. */
+  testOrder: boolean;
 }
 
 export type MagicDoneResult =
@@ -43,7 +46,10 @@ async function purchaseOf(result: MagicCheckoutResult): Promise<MagicPurchase | 
         sku: item.sku,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
+        slug: item.productSlug,
+        name: item.productName,
       })),
+      testOrder: order.testOrder === true,
     };
   } catch {
     return null;

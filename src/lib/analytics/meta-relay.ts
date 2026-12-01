@@ -9,6 +9,7 @@
  */
 
 import { isPrivatePage } from "./meta-events";
+import { keptParams } from "./privacy";
 
 export const RELAYED_EVENTS = [
   "PageView",
@@ -19,22 +20,8 @@ export const RELAYED_EVENTS = [
   "AddPaymentInfo",
 ] as const;
 
-/**
- * Query parameters that may stay in an event's page address (the consultant's review,
- * 2026-11-30: "remove unnecessary query parameters and sensitive information"); every other
- * one (fbclid, search words, codes, emails, test codes…) is removed. The API keeps the same
- * list.
- */
-export const KEPT_URL_PARAMS = [
-  "variant",
-  "page",
-  "sort",
-  "utm_source",
-  "utm_medium",
-  "utm_campaign",
-  "utm_content",
-  "utm_term",
-];
+/** The approved query parameters (privacy.ts; the API keeps the same list). */
+export { KEPT_PARAMS as KEPT_URL_PARAMS } from "./privacy";
 
 export interface RelayClient {
   ip: string | null;
@@ -62,15 +49,9 @@ export interface RelayPayload {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** The page address as Meta may see it: path and KEPT_URL_PARAMS only, no fragment. */
+/** The page address as Meta may see it: path and approved parameters only, no fragment. */
 export function cleanPageUrl(page: URL): string {
-  const kept = new URLSearchParams();
-  for (const name of KEPT_URL_PARAMS) {
-    const value = page.searchParams.get(name);
-    if (value !== null && value.length <= 100 && !isPrivatePage(`/?x=${encodeURIComponent(value)}`))
-      kept.set(name, value);
-  }
-  const query = kept.toString();
+  const query = keptParams(page.searchParams).toString();
   // An order page without its order number (the consultant's review: neutral addresses).
   const path = page.pathname.startsWith("/checkout/placed/") ? "/checkout/placed" : page.pathname;
   return `${page.origin}${path}${query ? `?${query}` : ""}`;

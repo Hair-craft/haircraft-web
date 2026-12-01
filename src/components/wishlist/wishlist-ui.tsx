@@ -116,7 +116,7 @@ export function WishlistProvider({
         if (result.savedIds) {
           setSaved(new Set(result.savedIds));
           setCount(result.count ?? 0);
-          if (!wasSaved) trackAddToWishlist(productId);
+          if (!wasSaved) trackAddToWishlist(productId, name);
           show(
             wasSaved ? `Removed ${name} from your wishlist.` : `Saved ${name} to your wishlist.`,
             "success",

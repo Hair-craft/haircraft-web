@@ -85,11 +85,14 @@ export default async function OrderPlacedPage({
       </p>
       <MetaPurchase
         orderNumber={order.orderNumber}
+        testOrder={order.testOrder === true}
         value={order.grandTotal}
         items={order.items.map((item) => ({
           sku: item.sku,
           quantity: item.quantity,
           unitPrice: item.unitPrice,
+          slug: item.productSlug,
+          name: item.productName,
         }))}
         confirmed={
           payment === "paid" || (order.paymentMethod === "COD" && order.status !== "CANCELLED")

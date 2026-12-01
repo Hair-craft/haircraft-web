@@ -11,6 +11,8 @@ import {
 } from "@/lib/session/cookies";
 import { refreshSession } from "@/lib/session/refresh";
 import { DEFAULT_AFTER_SIGN_IN, safeNext } from "@/lib/session/rules";
+import { TEST_CODE, TEST_COOKIE } from "@/lib/analytics/consent";
+import { PAGE_HEADER } from "@/lib/analytics/page-header";
 import {
   RECEIPT_COOKIE_MAX_AGE,
   RECEIPT_TOKEN,
@@ -69,6 +71,20 @@ export async function proxy(request: NextRequest) {
 
   const production = process.env.NODE_ENV === "production";
 
+  // A controlled Meta test session (the consultant's review, round 4): ?meta_test=TEST12345
+  // starts it, ?meta_test=off ends it, on the server, before any tracker could load; the
+  // code then leaves the address.
+  const metaTest = request.nextUrl.searchParams.get("meta_test");
+  if (metaTest !== null) {
+    const plain = request.nextUrl.clone();
+    plain.searchParams.delete("meta_test");
+    const moved = NextResponse.redirect(plain);
+    if (TEST_CODE.test(metaTest))
+      moved.cookies.set(TEST_COOKIE, metaTest, { secure: production, sameSite: "lax", path: "/" });
+    else moved.cookies.set(TEST_COOKIE, "", { path: "/", maxAge: 0 });
+    return moved;
+  }
+
   // A guest's private order link: the code goes into a server-only cookie for that order
   // and the page is shown at its plain address, so no analytics ever sees the code.
   const receipt = receiptOrder(request.nextUrl.pathname);
@@ -118,6 +134,8 @@ export async function proxy(request: NextRequest) {
     response = NextResponse.redirect(new URL(next, request.url));
   } else {
     // The page sees the refreshed (or removed) cookies through the request headers.
+    // The layout loads trackers only on approved pages: it needs this page's address.
+    request.headers.set(PAGE_HEADER, `${path}${request.nextUrl.search}`);
     response = NextResponse.next({ request: { headers: request.headers } });
   }
   for (const cookie of toBrowser) response.cookies.set(cookie.name, cookie.value, cookie.options);

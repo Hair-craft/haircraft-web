@@ -17,3 +17,18 @@ describe("shopping without an account (owner, 2026-11-20)", () => {
     expect(needsSession("/checkout/address", q())).toBe(true);
   });
 });
+
+describe("Controlled test sessions start on the server (consultant review, round 4)", () => {
+  it("?meta_test=TEST… sets the cookie and leaves the address; ?meta_test=off ends it", async () => {
+    const { proxy } = await import("@/proxy");
+    const { NextRequest } = await import("next/server");
+    const start = await proxy(
+      new NextRequest("https://shop.haircraft.in/shop?meta_test=TEST82209&page=2"),
+    );
+    expect(start.status).toBe(307);
+    expect(start.headers.get("location")).toBe("https://shop.haircraft.in/shop?page=2");
+    expect(start.cookies.get("hc_meta_test")?.value).toBe("TEST82209");
+    const end = await proxy(new NextRequest("https://shop.haircraft.in/shop?meta_test=off"));
+    expect(end.cookies.get("hc_meta_test")?.value).toBe("");
+  });
+});

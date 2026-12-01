@@ -53,7 +53,15 @@ function loadScript(src: string): Promise<void> {
  * What to buy. `sku` and `unitPrice` are only for analytics (Meta InitiateCheckout with its
  * items and value, owner 2026-11-30); the server takes the variant ids and quantities alone.
  */
-type Items = { variantId: string; quantity: number; sku?: string; unitPrice?: string }[];
+type Items = {
+  variantId: string;
+  quantity: number;
+  sku?: string;
+  unitPrice?: string;
+  /** Only to leave sensitive products out of analytics; never sent. */
+  slug?: string;
+  name?: string;
+}[];
 
 interface OpenOptions {
   /**
@@ -134,7 +142,11 @@ export function MagicCheckoutProvider({
         // The payment (or cash on delivery) was submitted in Razorpay's window and the order
         // confirmed: AddPaymentInfo, then Purchase.
         if (purchase) trackAddPaymentInfo(purchase.value, orderNumber);
-        const sent = purchase ? trackPurchase(orderNumber, purchase.items, purchase.value) : null;
+        const sent = purchase
+          ? trackPurchase(orderNumber, purchase.items, purchase.value, {
+              testOrder: purchase.testOrder,
+            })
+          : null;
         const go = () => window.location.assign(placedUrl(orderNumber, receiptToken));
         if (sent) window.setTimeout(go, 400);
         else go();
@@ -190,6 +202,8 @@ export function MagicCheckoutProvider({
               sku: item.sku as string,
               quantity: item.quantity,
               unitPrice: item.unitPrice as string,
+              slug: item.slug,
+              name: item.name,
             }))
           : null,
         undefined,

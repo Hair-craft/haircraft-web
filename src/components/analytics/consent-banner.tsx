@@ -6,7 +6,6 @@ import {
   CONSENT_CHANGED_KEY,
   CONSENT_COOKIE,
   consentFrom,
-  ordersHere,
   CONSENT_MAX_AGE,
   OPEN_CONSENT_EVENT,
   TEST_CODE,
@@ -14,14 +13,9 @@ import {
   TRACKER_COOKIES,
   type Consent,
 } from "@/lib/analytics/consent";
-import { trackPageView } from "@/lib/analytics/meta-events";
-import { signalPage } from "@/lib/analytics/page-signal";
+import { startTrackers, type TrackerSnippet } from "@/lib/analytics/trackers";
 
-/** A tracker's <head> snippet, run only after Accept. */
-export interface TrackerSnippet {
-  id: string;
-  code: string;
-}
+export type { TrackerSnippet };
 
 function setCookie(name: string, value: string, maxAge: number | null) {
   const secure = location.protocol === "https:" ? "; Secure" : "";
@@ -51,21 +45,6 @@ function tellOtherTabs() {
   } catch {
     // Private browsing: other tabs follow the cookie on their next event or page.
   }
-}
-
-/** Runs the trackers' snippets now (after Accept), once each. */
-function startTrackers(snippets: TrackerSnippet[]) {
-  for (const snippet of snippets) {
-    if (document.getElementById(snippet.id)) continue;
-    const script = document.createElement("script");
-    script.id = snippet.id;
-    script.text = snippet.code;
-    document.head.appendChild(script);
-  }
-  // Meta's PageView and Tag Manager's hc_page for the page the visitor is on (the next
-  // ones follow page changes).
-  trackPageView(location.pathname + location.search);
-  signalPage();
 }
 
 /**
@@ -131,7 +110,7 @@ export function ConsentBanner({
       void fetch("/bff/consent-withdrawn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderNumbers: ordersHere() }),
+        body: "{}",
         keepalive: true,
       }).catch(() => undefined);
       clearTrackerCookies();

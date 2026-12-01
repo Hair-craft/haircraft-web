@@ -71,8 +71,13 @@ export function ProductView({
   useEffect(() => {
     if (viewed.current === product.id || !variant?.effectivePrice) return;
     viewed.current = product.id;
-    trackViewContent({ sku: variant.sku, unitPrice: variant.effectivePrice });
-  }, [product.id, variant]);
+    trackViewContent({
+      sku: variant.sku,
+      unitPrice: variant.effectivePrice,
+      slug: product.slug,
+      name: product.name,
+    });
+  }, [product.id, product.slug, product.name, variant]);
   const choose = (event: MouseEvent, next: PublicVariant) => {
     // Without JavaScript these are plain links; with it, no reload.
     event.preventDefault();
@@ -267,6 +272,8 @@ export function ProductView({
             <AddToBag
               variantId={variant.id}
               sku={variant.sku}
+              productSlug={product.slug}
+              productName={product.name}
               price={variant.effectivePrice}
               inStock={variant.inStock}
               onAdded={() => addedToBag(product.id)}

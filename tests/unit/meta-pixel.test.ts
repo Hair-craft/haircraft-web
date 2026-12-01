@@ -82,6 +82,8 @@ describe("Meta Pixel page views with event IDs (owner, 2026-11-30)", () => {
     const fbq = vi.fn();
     vi.stubGlobal("fbq", fbq);
     vi.stubGlobal("document", { cookie: "hc_consent=granted" });
+    vi.stubGlobal("hcMetaDataset", "live");
+    vi.stubGlobal("location", { pathname: "/", search: "" });
     const first = trackPageView("/");
     expect(trackPageView("/")).toBeNull(); // the same page again: React re-running the effect
     const second = trackPageView("/product/silk-base-topper-fringe-9x13");
@@ -98,6 +100,8 @@ describe("Meta Pixel page views with event IDs (owner, 2026-11-30)", () => {
     const fbq = vi.fn();
     vi.stubGlobal("fbq", fbq);
     vi.stubGlobal("document", { cookie: "hc_consent=granted" });
+    vi.stubGlobal("hcMetaDataset", "live");
+    vi.stubGlobal("location", { pathname: "/shop", search: "" });
     trackPageView("/shop");
     trackPageView("/product/a");
     trackPageView("/shop");
@@ -108,6 +112,7 @@ describe("Meta Pixel page views with event IDs (owner, 2026-11-30)", () => {
     const fbq = vi.fn();
     vi.stubGlobal("fbq", fbq);
     vi.stubGlobal("document", { cookie: "hc_consent=granted" });
+    vi.stubGlobal("hcMetaDataset", "live");
     for (const page of [
       "/concern/baldness",
       "/concern/hair-line-thining",
@@ -131,7 +136,6 @@ describe("Meta Pixel page views with event IDs (owner, 2026-11-30)", () => {
       "/product/silk-base-topper-fringe-9x13",
       "/product/male-hair-patch",
       "/guides/wedding-hair-length-and-volume",
-      "/something-new",
     ])
       expect(isPrivatePage(page)).toBe(false);
   });
@@ -140,6 +144,7 @@ describe("Meta Pixel page views with event IDs (owner, 2026-11-30)", () => {
     const fbq = vi.fn();
     vi.stubGlobal("fbq", fbq);
     vi.stubGlobal("document", { cookie: "hc_consent=granted" });
+    vi.stubGlobal("hcMetaDataset", "live");
     vi.stubGlobal("location", { pathname: "/concern/baldness", search: "" });
     expect(trackMetaEvent("AddToCart", { value: 399, currency: "INR" })).toBeNull();
     vi.stubGlobal("location", { pathname: "/product/a", search: "" });

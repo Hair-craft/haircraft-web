@@ -18,6 +18,7 @@ describe("Consultant review 2026-12-01: consent, test sessions, validation", () 
   let beacons: string[];
   const browser = (cookie: string) => {
     vi.stubGlobal("document", { cookie });
+    vi.stubGlobal("hcMetaDataset", cookie.includes("hc_meta_test") ? "test" : "live");
     vi.stubGlobal("fbq", fbq);
     vi.stubGlobal("location", { pathname: "/product/a", search: "", href: `${SHOP}/product/a` });
     vi.stubGlobal("navigator", {
@@ -48,8 +49,20 @@ describe("Consultant review 2026-12-01: consent, test sessions, validation", () 
     expect(pushDataLayer("view_item", {}, "e-1")).toBe(false);
   });
 
-  it("in a test session: no browser Pixel event, no GA4 e-commerce; the server gets it as test", async () => {
+  it("in a test session: only the testing dataset's Pixel, no GA4 e-commerce; the server gets it as test", async () => {
     browser("hc_consent=granted; hc_meta_test=TEST82209");
+    // The live Pixel loaded (the session began on this page): nothing goes into it.
+    vi.stubGlobal("hcMetaDataset", "live");
+    expect(trackMetaEvent("PageView")).not.toBeNull();
+    expect(fbq).not.toHaveBeenCalled();
+    // The testing dataset's Pixel: the event goes there.
+    vi.stubGlobal("hcMetaDataset", "test");
+    trackMetaEvent("PageView");
+    expect(fbq).toHaveBeenCalledTimes(1);
+    await new Promise((r) => setTimeout(r, 0));
+    fbq.mockClear();
+    beacons.length = 0;
+    vi.stubGlobal("hcMetaDataset", "live");
     expect(trackMetaEvent("PageView")).not.toBeNull();
     await new Promise((r) => setTimeout(r, 0));
     expect(fbq).not.toHaveBeenCalled();

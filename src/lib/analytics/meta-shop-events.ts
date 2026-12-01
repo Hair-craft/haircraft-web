@@ -17,13 +17,24 @@
 
 import { consentFrom, testCodeFrom } from "./consent";
 import { isPrivatePage, newEventId, trackMetaEvent } from "./meta-events";
+import { isSensitiveProduct } from "./privacy";
 
 export interface MetaItem {
   sku: string;
   quantity: number;
   /** Price paid per unit, as the API gives it ("6399.00"). */
   unitPrice: string | number;
+  /** The product's address and name: only to leave sensitive products out, never sent. */
+  slug?: string | null;
+  name?: string | null;
 }
+
+/**
+ * The items that may be shared: products whose name or address names a sensitive condition
+ * (privacy.ts) are left out (the consultant's review, round 4).
+ */
+export const shareable = (items: MetaItem[]) =>
+  items.filter((item) => !isSensitiveProduct(item.slug, item.name));
 
 const CURRENCY = "INR";
 
@@ -52,6 +63,8 @@ export function itemsOk(items: MetaItem[], value?: string | number): boolean {
     if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100) return false;
     if (!okValue(item.unitPrice)) return false;
   }
+  // The items together stay within the limit too (the consultant's review, round 4).
+  if (!okValue(totalOf(items))) return false;
   return value === undefined || okValue(value);
 }
 
@@ -128,8 +141,8 @@ function send(
 
 /** A product page (or the home page's quick view) opened, with its chosen option. */
 export function trackViewContent(item: Omit<MetaItem, "quantity">): string | null {
-  const items = [{ ...item, quantity: 1 }];
-  if (!itemsOk(items)) return null;
+  const items = shareable([{ ...item, quantity: 1 }]);
+  if (items.length === 0 || !itemsOk(items)) return null;
   return send(
     { name: "ViewContent", params: itemParams(items) },
     { event: "view_item", ecommerce: ga4Ecommerce(items) },
@@ -138,7 +151,7 @@ export function trackViewContent(item: Omit<MetaItem, "quantity">): string | nul
 
 /** Added to the bag. */
 export function trackAddToCart(item: MetaItem): string | null {
-  if (!itemsOk([item])) return null;
+  if (shareable([item]).length === 0 || !itemsOk([item])) return null;
   return send(
     { name: "AddToCart", params: itemParams([item]) },
     { event: "add_to_cart", ecommerce: ga4Ecommerce([item]) },
@@ -146,7 +159,8 @@ export function trackAddToCart(item: MetaItem): string | null {
 }
 
 /** Saved to the wishlist (a whole product). */
-export function trackAddToWishlist(productId: string): string | null {
+export function trackAddToWishlist(productId: string, name?: string): string | null {
+  if (isSensitiveProduct(name)) return null;
   return send(
     {
       name: "AddToWishlist",
@@ -171,6 +185,10 @@ export function trackInitiateCheckout(
   value?: string | number,
   numItems?: number,
 ): string | null {
+  if (items) {
+    items = shareable(items);
+    if (items.length === 0) return null;
+  }
   if (items ? !itemsOk(items, value) : !Number.isInteger(numItems) || (numItems ?? 0) < 1)
     return null;
   const params = items
@@ -228,13 +246,22 @@ function countedPurchases(): string[] {
  */
 export function trackPurchase(
   orderNumber: string,
-  items: MetaItem[],
+  allItems: MetaItem[],
   value: string | number,
+  options: { testOrder?: boolean } = {},
 ): string | null {
   const key = orderNumber.toUpperCase();
-  if (countedPurchases().includes(key) || !itemsOk(items, value)) return null;
+  if (countedPurchases().includes(key)) return null;
+  // A test order stays a test order (the consultant's review, round 4): no browser Pixel or
+  // GA4 Purchase ever, also when revisited after the test session ended.
+  if (options.testOrder) return null;
+  if (!itemsOk(allItems, value)) return null;
+  // Sensitive products are left out; with none left, the total only.
+  const items = shareable(allItems);
+  const params =
+    items.length > 0 ? itemParams(items, value) : { value: amount(value), currency: CURRENCY };
   const eventID = send(
-    { name: "Purchase", params: itemParams(items, value) },
+    { name: "Purchase", params },
     { event: "purchase", ecommerce: ga4Ecommerce(items, value, { transaction_id: key }) },
     `purchase-${key}`,
   );

@@ -26,6 +26,7 @@ describe("settings", () => {
       gtmId: null,
       clarityId: null,
       metaPixelId: null,
+      metaTestPixelId: null,
     });
     expect(parseSettings({ NODE_ENV: "development" })).toMatchObject({
       storeOpen: true,
