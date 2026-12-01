@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { RECEIPT_TOKEN, receiptCookieName } from "@/lib/checkout/receipt";
 import { ApiUnavailable } from "@/components/api-unavailable";
 import { SummaryLines, TotalsList } from "@/components/checkout/checkout-parts";
 import { PaymentPanel } from "@/components/checkout/payment-panel";
@@ -35,8 +37,14 @@ export default async function OrderPlacedPage({
   const query = await searchParams;
   // ?pay=1: just placed with Pay online, so the payment window opens straight away.
   const autoStart = query.pay === "1";
+  // A guest's private code: normally in its cookie (the shop moved it out of the address).
+  const fromCookie = (await cookies()).get(receiptCookieName(orderNumber))?.value;
   const receiptToken =
-    typeof query.t === "string" && /^[0-9a-f]{48}$/.test(query.t) ? query.t : null;
+    typeof query.t === "string" && RECEIPT_TOKEN.test(query.t)
+      ? query.t
+      : fromCookie && RECEIPT_TOKEN.test(fromCookie)
+        ? fromCookie
+        : null;
   if (!ORDER_NUMBER.test(orderNumber)) notFound();
   const here = `/checkout/placed/${encodeURIComponent(orderNumber)}`;
   const session = await getSession();

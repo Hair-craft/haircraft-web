@@ -12,6 +12,7 @@ import { gtmHeadScript, gtmNoscriptSrc } from "@/lib/analytics/gtm";
 import { metaPixelNoscriptSrc, metaPixelScript } from "@/lib/analytics/meta-pixel";
 import { SNIPPET_IDS } from "@/lib/analytics/snippet-ids";
 import { MetaPixelPageViews } from "@/components/analytics/meta-pixel-page-views";
+import { PrivatePageWatch } from "@/components/analytics/private-page-watch";
 import "./globals.css";
 
 /** The owner's three fonts (2026-11-03): headlines, highlighters (labels, buttons, prices) and sub text. */
@@ -130,7 +131,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <MetaPixelPageViews />
           </Suspense>
         ) : null}
-        {snippets.length > 0 ? <ConsentBanner initial={consent} snippets={snippets} /> : null}
+        {snippets.length > 0 ? (
+          <>
+            <ConsentBanner initial={consent} snippets={snippets} />
+            <Suspense fallback={null}>
+              <PrivatePageWatch />
+            </Suspense>
+          </>
+        ) : null}
       </body>
     </html>
   );

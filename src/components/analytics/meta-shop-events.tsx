@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { rememberOrderHere } from "@/lib/analytics/consent";
 import {
   trackInitiateCheckout,
   trackPurchase,
@@ -34,6 +35,8 @@ export function MetaPurchase({
   confirmed: boolean;
 }) {
   const signature = JSON.stringify([orderNumber, items, value]);
+  // Remembered on this browser (its number only), so withdrawing consent covers it.
+  useEffect(() => rememberOrderHere(orderNumber), [orderNumber]);
   useEffect(() => {
     if (!confirmed) return;
     const [number, list, total] = JSON.parse(signature) as [string, MetaItem[], string];

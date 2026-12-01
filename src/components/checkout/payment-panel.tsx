@@ -170,6 +170,8 @@ export function PaymentPanel({
         ondismiss: () => void closed(),
       },
       handler: async (response: unknown) => {
+        // The shopper submitted their payment details (Meta AddPaymentInfo, once per order).
+        trackAddPaymentInfo(amount, orderNumber);
         setNote({ tone: "info", text: "Confirming your payment…" });
         const verified = await verifyPaymentAction(orderNumber, response);
         setBusy(false);
@@ -192,11 +194,12 @@ export function PaymentPanel({
         else router.refresh();
       },
     });
-    checkout.on("payment.failed", (response) =>
-      setNote({ tone: "error", text: failedMessage(response.error?.description) }),
-    );
+    checkout.on("payment.failed", (response) => {
+      // Details were submitted, though the payment failed: still AddPaymentInfo (once).
+      trackAddPaymentInfo(amount, orderNumber);
+      setNote({ tone: "error", text: failedMessage(response.error?.description) });
+    });
     checkout.open();
-    trackAddPaymentInfo(amount);
   }, [orderNumber, amount, pathname, router, scriptUrl, closed]);
 
   // Just after Place order: open the window once, and drop ?pay=1 so a reload doesn't reopen it.

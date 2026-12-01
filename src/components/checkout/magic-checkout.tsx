@@ -1,7 +1,11 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { trackInitiateCheckout, trackPurchase } from "@/lib/analytics/meta-shop-events";
+import {
+  trackAddPaymentInfo,
+  trackInitiateCheckout,
+  trackPurchase,
+} from "@/lib/analytics/meta-shop-events";
 import type { MagicPurchase } from "@/lib/checkout/magic-actions";
 import {
   closeMagicCheckoutAction,
@@ -127,6 +131,9 @@ export function MagicCheckoutProvider({
         receiptToken: string | null,
         purchase: MagicPurchase | null,
       ) => {
+        // The payment (or cash on delivery) was submitted in Razorpay's window and the order
+        // confirmed: AddPaymentInfo, then Purchase.
+        if (purchase) trackAddPaymentInfo(purchase.value, orderNumber);
         const sent = purchase ? trackPurchase(orderNumber, purchase.items, purchase.value) : null;
         const go = () => window.location.assign(placedUrl(orderNumber, receiptToken));
         if (sent) window.setTimeout(go, 400);

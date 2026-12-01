@@ -71,7 +71,9 @@ export function cleanPageUrl(page: URL): string {
       kept.set(name, value);
   }
   const query = kept.toString();
-  return `${page.origin}${page.pathname}${query ? `?${query}` : ""}`;
+  // An order page without its order number (the consultant's review: neutral addresses).
+  const path = page.pathname.startsWith("/checkout/placed/") ? "/checkout/placed" : page.pathname;
+  return `${page.origin}${path}${query ? `?${query}` : ""}`;
 }
 
 /**

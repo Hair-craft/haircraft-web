@@ -11,13 +11,26 @@
  * - a page whose `next`/`back` address is one of those (e.g. /sign-in?next=/concern/…).
  */
 
+import { consentFrom, testCodeFrom } from "./consent";
+
 type Fbq = (...args: unknown[]) => void;
+
+/** The page's cookies (empty on the server). */
+const pageCookies = () => (globalThis as { document?: Document }).document?.cookie ?? "";
 
 /**
  * Words that point to hair loss or a scalp condition, at the start of a word
  * ("thinning" and "thining" match; "something" does not).
  */
 const HAIR_LOSS_WORDS = /(^|[^a-z])(bald|thin|alopecia|scalp|patchy|chemo|cancer)|hair-?loss/i;
+
+/**
+ * Pages never tracked: hair-concern pages, search, the customer's account and the sign-in
+ * pages (the consultant's review, 2026-12-01: the same list as the API's, so browser and
+ * server exclude exactly the same pages).
+ */
+export const PRIVATE_PATHS =
+  /^\/(concern|search|account|sign-in|register|add-phone|forgot-password)(\/|$)/;
 
 /** Query names that carry a private code or a visitor's search words. */
 const PRIVATE_PARAMS = ["q", "t", "token", "code", "key", "otp", "signature", "email", "phone"];
@@ -38,8 +51,7 @@ function decoded(text: string): string {
 export function isPrivatePage(page: string): boolean {
   const [rawPath, query = ""] = page.split("?");
   const path = decoded(rawPath);
-  if (path === "/search" || path.startsWith("/search/")) return true;
-  if (path === "/concern" || path.startsWith("/concern/")) return true;
+  if (PRIVATE_PATHS.test(path)) return true;
   if (HAIR_LOSS_WORDS.test(path)) return true;
   const params = new URLSearchParams(query);
   if (PRIVATE_PARAMS.some((name) => params.has(name))) return true;
@@ -66,7 +78,14 @@ export function newEventId(): string {
  * Sends a standard Meta event (PageView, ViewContent, AddToCart, …) with an event ID: a new
  * one, or `eventID` when the event has a fixed one (Purchase: one per order). Returns that
  * ID (to pass to the server for the Conversions API), or null when nothing was sent: the
- * pixel is off on this copy of the shop, or the visitor is on a private page.
+ * pixel is off on this copy of the shop, the visitor is on a private page, or hasn't
+ * accepted tracking.
+ *
+ * Consent is checked here on its own, before anything is sent (the consultant's review,
+ * 2026-12-01), not only by the banner: an event never leaves without hc_consent=granted,
+ * even in another tab after consent was withdrawn. In a controlled test session
+ * (?meta_test=TEST12345) the browser's Pixel sends nothing at all; the event goes only to
+ * the shop's server, which sends it to Meta's Test events (never production reporting).
  */
 export function trackMetaEvent(
   name: string,
@@ -75,10 +94,13 @@ export function trackMetaEvent(
 ): string | null {
   const fbq = (globalThis as { fbq?: Fbq }).fbq;
   if (typeof fbq !== "function") return null;
+  const cookies = pageCookies();
+  if (consentFrom(cookies) !== "granted") return null;
   if (isPrivatePage(currentPage())) return null;
   const eventID = options?.eventID ?? newEventId();
-  fbq("track", name, params ?? {}, { eventID });
-  relayToServer(name, eventID, params ?? {});
+  if (!testCodeFrom(cookies)) fbq("track", name, params ?? {}, { eventID });
+  // Purchase goes to Meta from the API (the confirmed order), never through the relay.
+  if (name !== "Purchase") relayToServer(name, eventID, params ?? {});
   return eventID;
 }
 

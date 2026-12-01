@@ -11,6 +11,12 @@ import {
 } from "@/lib/session/cookies";
 import { refreshSession } from "@/lib/session/refresh";
 import { DEFAULT_AFTER_SIGN_IN, safeNext } from "@/lib/session/rules";
+import {
+  RECEIPT_COOKIE_MAX_AGE,
+  RECEIPT_TOKEN,
+  receiptCookieName,
+  receiptOrder,
+} from "@/lib/checkout/receipt";
 
 /**
  * Shopping needs no account (owner, 2026-11-20): with Razorpay Magic Checkout
@@ -18,13 +24,28 @@ import { DEFAULT_AFTER_SIGN_IN, safeNext } from "@/lib/session/rules";
  * (`/checkout/placed/HC-…?t=…`). `/checkout` itself decides: the bag with
  * Magic Checkout on, sign-in for the shop's own checkout.
  */
-export const needsSession = (path: string, search: URLSearchParams) =>
+export const needsSession = (
+  path: string,
+  search: URLSearchParams,
+  cookie: (name: string) => string | undefined = () => undefined,
+) =>
   path === "/account" ||
   path.startsWith("/account/") ||
   path === "/wishlist" ||
-  (path.startsWith("/checkout/") && !isGuestReceipt(path, search));
-const isGuestReceipt = (path: string, search: URLSearchParams) =>
-  /^\/checkout\/placed\/HC-\d{4,10}$/i.test(path) && /^[0-9a-f]{48}$/.test(search.get("t") ?? "");
+  (path.startsWith("/checkout/") && !isGuestReceipt(path, search, cookie));
+/** A guest's order page: its private code in the link, or already in its cookie. */
+const isGuestReceipt = (
+  path: string,
+  search: URLSearchParams,
+  cookie: (name: string) => string | undefined,
+) => {
+  const order = receiptOrder(path);
+  if (!order) return false;
+  return (
+    RECEIPT_TOKEN.test(search.get("t") ?? "") ||
+    RECEIPT_TOKEN.test(cookie(receiptCookieName(order)) ?? "")
+  );
+};
 const isSignInPage = (path: string) => path === "/sign-in" || path === "/register";
 
 /**
@@ -47,6 +68,25 @@ export async function proxy(request: NextRequest) {
   }
 
   const production = process.env.NODE_ENV === "production";
+
+  // A guest's private order link: the code goes into a server-only cookie for that order
+  // and the page is shown at its plain address, so no analytics ever sees the code.
+  const receipt = receiptOrder(request.nextUrl.pathname);
+  const code = request.nextUrl.searchParams.get("t");
+  if (receipt && code && RECEIPT_TOKEN.test(code)) {
+    const plain = request.nextUrl.clone();
+    plain.searchParams.delete("t");
+    const moved = NextResponse.redirect(plain);
+    moved.cookies.set(receiptCookieName(receipt), code, {
+      httpOnly: true,
+      secure: production,
+      sameSite: "lax",
+      path: "/",
+      maxAge: RECEIPT_COOKIE_MAX_AGE,
+    });
+    return moved;
+  }
+
   const toBrowser: CookieToSet[] = [];
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
   if (!request.cookies.get(ACCESS_COOKIE)?.value && refreshToken) {
@@ -66,7 +106,10 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const signedIn = Boolean(request.cookies.get(ACCESS_COOKIE)?.value);
   let response: NextResponse;
-  if (needsSession(path, request.nextUrl.searchParams) && !signedIn) {
+  if (
+    needsSession(path, request.nextUrl.searchParams, (name) => request.cookies.get(name)?.value) &&
+    !signedIn
+  ) {
     const signIn = new URL("/sign-in", request.url);
     signIn.searchParams.set("next", `${path}${request.nextUrl.search}`);
     response = NextResponse.redirect(signIn);

@@ -20,6 +20,7 @@ describe("Meta shop events (owner, 2026-11-30: pay, wishlist, every page)", () =
     fbq = vi.fn();
     store = {};
     vi.stubGlobal("fbq", fbq);
+    vi.stubGlobal("document", { cookie: "hc_consent=granted" });
     vi.stubGlobal("localStorage", {
       getItem: (k: string) => store[k] ?? null,
       setItem: (k: string, v: string) => (store[k] = v),
@@ -57,7 +58,7 @@ describe("Meta shop events (owner, 2026-11-30: pay, wishlist, every page)", () =
     trackAddToCart({ sku: "TOP-9X13", quantity: 1, unitPrice: "6399.00" });
     trackAddToWishlist("6f1c0a52-1111-4222-8333-944455556666");
     at("/checkout/placed/HC-100001");
-    trackAddPaymentInfo("6399.00");
+    trackAddPaymentInfo("6399.00", "HC-100001");
     expect(sent().map(([name]) => name)).toEqual([
       "ViewContent",
       "AddToCart",
@@ -116,7 +117,10 @@ describe("Meta shop events (owner, 2026-11-30: pay, wishlist, every page)", () =
     expect(isPrivatePage("/sign-in?next=%2Fconcern%2Fbaldness")).toBe(true);
     expect(isPrivatePage("/sign-in?next=%2Fguides%2Fhair-toppers-for-thinning-hair")).toBe(true);
     expect(isPrivatePage("/reset-password?token=abc")).toBe(true);
-    expect(isPrivatePage("/sign-in?next=%2Fwishlist")).toBe(false);
+    // Sign-in and account pages are private on both sides (the consultant's review, 2026-12-01).
+    expect(isPrivatePage("/sign-in?next=%2Fwishlist")).toBe(true);
+    expect(isPrivatePage("/account/orders")).toBe(true);
+    expect(isPrivatePage("/wishlist")).toBe(false);
     expect(isPrivatePage("/checkout/placed/HC-100001")).toBe(false);
     expect(isPrivatePage("/product/silk-base-topper-fringe-9x13?variant=TOP-9X13")).toBe(false);
   });
@@ -143,6 +147,7 @@ describe("Tag Manager dataLayer, GA4 e-commerce (owner, 2026-11-30)", () => {
     fbq = vi.fn();
     vi.stubGlobal("dataLayer", layer);
     vi.stubGlobal("fbq", fbq);
+    vi.stubGlobal("document", { cookie: "hc_consent=granted" });
     vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => undefined });
     vi.stubGlobal("location", { pathname: "/product/a", search: "" });
   });
@@ -174,7 +179,7 @@ describe("Tag Manager dataLayer, GA4 e-commerce (owner, 2026-11-30)", () => {
     trackViewContent({ sku: "TOP-9X13", unitPrice: "6399.00" });
     trackAddToWishlist("p-1");
     trackInitiateCheckout(items);
-    trackAddPaymentInfo("6399.00");
+    trackAddPaymentInfo("6399.00", "HC-100001");
     trackPurchase("HC-100001", items, "6399.00");
     const events = layer.filter((e) => (e as { event?: string }).event) as {
       event: string;
@@ -194,7 +199,7 @@ describe("Tag Manager dataLayer, GA4 e-commerce (owner, 2026-11-30)", () => {
 
   it("still tells Tag Manager on a private page, marked so it can be left out; Meta gets nothing", () => {
     vi.stubGlobal("location", { pathname: "/checkout/placed/HC-100002", search: "?t=abc" });
-    expect(trackPurchase("HC-100002", [], "10.00")).toBe("purchase-HC-100002");
+    expect(trackPurchase("HC-100002", [{ sku: "COMB-1", quantity: 1, unitPrice: "10.00" }], "10.00")).toBe("purchase-HC-100002");
     expect(fbq).not.toHaveBeenCalled();
     expect(layer[1]).toMatchObject({ event: "purchase", page_private: true });
   });

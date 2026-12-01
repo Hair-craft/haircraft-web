@@ -15,6 +15,7 @@
  * GTM can leave those out too.
  */
 
+import { consentFrom, testCodeFrom } from "./consent";
 import { isPrivatePage, newEventId, trackMetaEvent } from "./meta-events";
 
 export interface MetaItem {
@@ -31,11 +32,35 @@ const amount = (value: string | number) => Math.round(Number(value) * 100) / 100
 const totalOf = (items: MetaItem[]) =>
   amount(items.reduce((sum, item) => sum + amount(item.unitPrice) * item.quantity, 0));
 
+const SKU = /^[A-Za-z0-9._-]{1,100}$/;
+const MAX_VALUE = 10_000_000;
+const okValue = (value: string | number) => {
+  const v = Number(value);
+  return Number.isFinite(v) && v >= 0 && v <= MAX_VALUE;
+};
+
+/**
+ * The same item rules as the API's (the consultant's review, 2026-12-01: browser and
+ * server validate alike): 1–50 items, each a plain SKU, a whole quantity from 1 to 100 and
+ * a price from ₹0 (a complimentary item) to ₹1 crore; a total within the same limits.
+ * Anything else sends no event at all, from the browser or the server.
+ */
+export function itemsOk(items: MetaItem[], value?: string | number): boolean {
+  if (items.length === 0 || items.length > 50) return false;
+  for (const item of items) {
+    if (!SKU.test(item.sku)) return false;
+    if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100) return false;
+    if (!okValue(item.unitPrice)) return false;
+  }
+  return value === undefined || okValue(value);
+}
+
 /** Meta's item parameters for a list of items and their total. */
 export function itemParams(items: MetaItem[], value?: string | number): Record<string, unknown> {
   return {
     content_type: "product",
-    content_ids: items.map((item) => item.sku),
+    // Each SKU once (two lines of the same option would otherwise repeat it).
+    content_ids: [...new Set(items.map((item) => item.sku))],
     contents: items.map((item) => ({
       id: item.sku,
       quantity: item.quantity,
@@ -81,6 +106,9 @@ export function pushDataLayer(
 ): boolean {
   const layer = (globalThis as { dataLayer?: unknown[] }).dataLayer;
   if (!Array.isArray(layer)) return false;
+  // Only with consent; never from a controlled test session (GA4's reports stay real).
+  const cookies = (globalThis as { document?: Document }).document?.cookie ?? "";
+  if (consentFrom(cookies) !== "granted" || testCodeFrom(cookies)) return false;
   layer.push({ ecommerce: null });
   layer.push({ event, event_id: eventId, page_private: isPrivatePage(currentPage()), ecommerce });
   return true;
@@ -101,6 +129,7 @@ function send(
 /** A product page (or the home page's quick view) opened, with its chosen option. */
 export function trackViewContent(item: Omit<MetaItem, "quantity">): string | null {
   const items = [{ ...item, quantity: 1 }];
+  if (!itemsOk(items)) return null;
   return send(
     { name: "ViewContent", params: itemParams(items) },
     { event: "view_item", ecommerce: ga4Ecommerce(items) },
@@ -109,6 +138,7 @@ export function trackViewContent(item: Omit<MetaItem, "quantity">): string | nul
 
 /** Added to the bag. */
 export function trackAddToCart(item: MetaItem): string | null {
+  if (!itemsOk([item])) return null;
   return send(
     { name: "AddToCart", params: itemParams([item]) },
     { event: "add_to_cart", ecommerce: ga4Ecommerce([item]) },
@@ -141,6 +171,8 @@ export function trackInitiateCheckout(
   value?: string | number,
   numItems?: number,
 ): string | null {
+  if (items ? !itemsOk(items, value) : !Number.isInteger(numItems) || (numItems ?? 0) < 1)
+    return null;
   const params = items
     ? itemParams(items, value)
     : { num_items: numItems ?? 0, currency: CURRENCY };
@@ -157,8 +189,17 @@ export function trackInitiateCheckout(
   return eventID;
 }
 
-/** Razorpay's payment window opened for an order. */
-export function trackAddPaymentInfo(value: string | number): string | null {
+const paymentInfoSent = new Set<string>();
+
+/**
+ * The shopper submitted their payment details in Razorpay's window (the consultant's
+ * review, 2026-12-01: not merely opening it): sent when Razorpay hands back a payment, or
+ * reports a payment attempt that failed. Once per order on this page.
+ */
+export function trackAddPaymentInfo(value: string | number, orderNumber: string): string | null {
+  const key = orderNumber.toUpperCase();
+  if (paymentInfoSent.has(key) || !okValue(value)) return null;
+  paymentInfoSent.add(key);
   return send(
     { name: "AddPaymentInfo", params: { value: amount(value), currency: CURRENCY } },
     {
@@ -191,7 +232,7 @@ export function trackPurchase(
   value: string | number,
 ): string | null {
   const key = orderNumber.toUpperCase();
-  if (countedPurchases().includes(key)) return null;
+  if (countedPurchases().includes(key) || !itemsOk(items, value)) return null;
   const eventID = send(
     { name: "Purchase", params: itemParams(items, value) },
     { event: "purchase", ecommerce: ga4Ecommerce(items, value, { transaction_id: key }) },
@@ -209,4 +250,5 @@ export function trackPurchase(
 /** Tests only. */
 export function resetShopEventsForTests(): void {
   lastCheckout = null;
+  paymentInfoSent.clear();
 }

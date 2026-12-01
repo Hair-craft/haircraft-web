@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
+  CONSENT_CHANGED_KEY,
   CONSENT_COOKIE,
+  consentFrom,
+  ordersHere,
   CONSENT_MAX_AGE,
   OPEN_CONSENT_EVENT,
   TEST_CODE,
@@ -40,6 +43,15 @@ function clearTrackerCookies() {
     for (const domain of domains) document.cookie = `${name}=; Path=/; Max-Age=0${domain}`;
 }
 
+/** Lets the visitor's other open tabs know the choice changed (they follow it). */
+function tellOtherTabs() {
+  try {
+    localStorage.setItem(CONSENT_CHANGED_KEY, String(Date.now()));
+  } catch {
+    // Private browsing: other tabs follow the cookie on their next event or page.
+  }
+}
+
 /** Runs the trackers' snippets now (after Accept), once each. */
 function startTrackers(snippets: TrackerSnippet[]) {
   for (const snippet of snippets) {
@@ -73,26 +85,52 @@ export function ConsentBanner({
   useEffect(() => {
     const reopen = () => setOpen(true);
     window.addEventListener(OPEN_CONSENT_EVENT, reopen);
+    // The choice changed in another tab: follow it here too.
+    const fromOtherTab = (event: StorageEvent) => {
+      if (event.key !== CONSENT_CHANGED_KEY) return;
+      const now = consentFrom(document.cookie);
+      setOpen(false);
+      if (now === "granted") {
+        startTrackers(snippets);
+        setChoice("granted");
+      } else if (document.getElementById(snippets[0]?.id ?? "")) {
+        // Trackers are running in this tab: reload it without them.
+        location.reload();
+      } else setChoice("denied");
+    };
+    window.addEventListener("storage", fromOtherTab);
     const test = new URLSearchParams(location.search).get("meta_test");
     if (test === "off") setCookie(TEST_COOKIE, "", 0);
     else if (test && TEST_CODE.test(test)) setCookie(TEST_COOKIE, test, null);
-    return () => window.removeEventListener(OPEN_CONSENT_EVENT, reopen);
-  }, []);
+    return () => {
+      window.removeEventListener(OPEN_CONSENT_EVENT, reopen);
+      window.removeEventListener("storage", fromOtherTab);
+    };
+  }, [snippets]);
 
   const accept = () => {
     setCookie(CONSENT_COOKIE, "granted", CONSENT_MAX_AGE);
     setChoice("granted");
     setOpen(false);
     if (choice !== "granted") startTrackers(snippets);
+    tellOtherTabs();
   };
 
   const decline = () => {
     setCookie(CONSENT_COOKIE, "denied", CONSENT_MAX_AGE);
     setOpen(false);
+    tellOtherTabs();
     if (choice === "granted") {
-      // Already running: tell Meta, remove their cookies, and reload the page without them.
+      // Already running: tell Meta, cancel what the server hasn't sent yet (this account's
+      // and this browser's orders), remove the trackers' cookies, reload without them.
       const fbq = (window as { fbq?: (...args: unknown[]) => void }).fbq;
       fbq?.("consent", "revoke");
+      void fetch("/bff/consent-withdrawn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderNumbers: ordersHere() }),
+        keepalive: true,
+      }).catch(() => undefined);
       clearTrackerCookies();
       location.reload();
       return;
