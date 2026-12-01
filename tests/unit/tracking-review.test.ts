@@ -129,6 +129,8 @@ describe("Tag Manager page signal (consultant's questions, 2026-12-01)", () => {
       event: "hc_page",
       page_private: false,
       page_location: `${SHOP}/shipping?utm_source=ig`,
+      page_referrer: "",
+      page_title: "",
       consent_status: "granted",
       meta_test_session: false,
     });
@@ -138,6 +140,8 @@ describe("Tag Manager page signal (consultant's questions, 2026-12-01)", () => {
       event: "hc_page",
       page_private: true,
       page_location: `${SHOP}/private-page`,
+      page_referrer: "",
+      page_title: "Private page",
       consent_status: "granted",
       meta_test_session: true,
     });

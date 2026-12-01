@@ -15,7 +15,7 @@
  * GTM can leave those out too.
  */
 
-import { consentFrom, testCodeFrom } from "./consent";
+import { analyticsAllowed, consentFrom, testCodeFrom } from "./consent";
 import { isPrivatePage, newEventId, trackMetaEvent } from "./meta-events";
 import { isSensitiveProduct } from "./privacy";
 
@@ -119,9 +119,9 @@ export function pushDataLayer(
 ): boolean {
   const layer = (globalThis as { dataLayer?: unknown[] }).dataLayer;
   if (!Array.isArray(layer)) return false;
-  // Only with consent; never from a controlled test session (GA4's reports stay real).
+  // Only with analytics consent (Accept all or Analytics only); never from a test session (GA4's reports stay real).
   const cookies = (globalThis as { document?: Document }).document?.cookie ?? "";
-  if (consentFrom(cookies) !== "granted" || testCodeFrom(cookies)) return false;
+  if (!analyticsAllowed(consentFrom(cookies)) || testCodeFrom(cookies)) return false;
   layer.push({ ecommerce: null });
   layer.push({ event, event_id: eventId, page_private: isPrivatePage(currentPage()), ecommerce });
   return true;

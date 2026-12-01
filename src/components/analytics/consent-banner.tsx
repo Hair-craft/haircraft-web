@@ -1,18 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  ANALYTICS_COOKIES,
+  analyticsAllowed,
   CONSENT_CHANGED_KEY,
   CONSENT_COOKIE,
   consentFrom,
   CONSENT_MAX_AGE,
+  MARKETING_COOKIES,
+  marketingAllowed,
   OPEN_CONSENT_EVENT,
   TEST_CODE,
   TEST_COOKIE,
-  TRACKER_COOKIES,
   type Consent,
 } from "@/lib/analytics/consent";
+import { updateGoogleConsent } from "@/lib/analytics/consent-mode";
 import { startTrackers, type TrackerSnippet } from "@/lib/analytics/trackers";
 
 export type { TrackerSnippet };
@@ -23,12 +27,12 @@ function setCookie(name: string, value: string, maxAge: number | null) {
   document.cookie = `${name}=${value}; Path=/; SameSite=Lax${age}${secure}`;
 }
 
-/** Removes the trackers' cookies from this host and its parent domain (e.g. .haircraft.in). */
-function clearTrackerCookies() {
+/** Removes matching cookies from this host and its parent domains (e.g. .haircraft.in). */
+function clearCookies(patterns: RegExp[]) {
   const names = document.cookie
     .split(";")
     .map((part) => part.split("=")[0].trim())
-    .filter((name) => TRACKER_COOKIES.some((pattern) => pattern.test(name)));
+    .filter((name) => patterns.some((pattern) => pattern.test(name)));
   const parts = location.hostname.split(".");
   const domains = [
     "",
@@ -47,11 +51,49 @@ function tellOtherTabs() {
   }
 }
 
+/** true when `next` takes away a purpose `before` allowed (a withdrawal, in part or in full). */
+function withdraws(before: Consent | null, next: Consent | null): boolean {
+  return (
+    (analyticsAllowed(before) && !analyticsAllowed(next)) ||
+    (marketingAllowed(before) && !marketingAllowed(next))
+  );
+}
+
 /**
- * The cookie banner (owner, 2026-11-30: opt-in, every tracker). Shown until the visitor
- * chooses; Accept starts Google Tag Manager, Clarity and Meta at once (no reload); Decline
- * keeps them off. "Cookie settings" in the footer opens it again: withdrawing consent
- * stops Meta, removes the trackers' cookies and reloads the page without them.
+ * Withdrawal (in full, or Accept all → Analytics only): Google tags get the new consent at
+ * once, Meta is told and the server cancels what it hasn't sent yet (when marketing was
+ * allowed), the withdrawn trackers' cookies are removed, and the page reloads without them.
+ */
+function withdraw(before: Consent | null, next: Consent) {
+  updateGoogleConsent(next);
+  if (marketingAllowed(before)) {
+    const fbq = (window as { fbq?: (...args: unknown[]) => void }).fbq;
+    fbq?.("consent", "revoke");
+    void fetch("/bff/consent-withdrawn", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+      keepalive: true,
+    }).catch(() => undefined);
+    clearCookies(MARKETING_COOKIES);
+  }
+  if (analyticsAllowed(before) && !analyticsAllowed(next)) clearCookies(ANALYTICS_COOKIES);
+  location.reload();
+}
+
+const LABEL: Record<Consent, string> = {
+  granted: "Accept all",
+  analytics: "Analytics only",
+  denied: "Reject all",
+};
+
+/**
+ * The cookie banner (owner, 2026-11-30: opt-in; 2026-12-01, Consent Mode v2: three
+ * choices). Shown until the visitor chooses. Accept all starts Tag Manager, Clarity and
+ * Meta at once (no reload); Analytics only starts Tag Manager (GA4) and Clarity with
+ * Google's ad consent denied; Reject all keeps them off. "Cookie settings" in the footer
+ * opens it again: a choice that takes something away stops it, removes its cookies and
+ * reloads the page without it; one that adds something starts it straight away.
  * Also starts or ends a controlled test session (?meta_test=TEST12345 / ?meta_test=off).
  */
 export function ConsentBanner({
@@ -63,6 +105,7 @@ export function ConsentBanner({
 }) {
   const [choice, setChoice] = useState<Consent | null>(initial);
   const [open, setOpen] = useState(initial === null);
+  const current = useRef<Consent | null>(initial);
 
   useEffect(() => {
     const reopen = () => setOpen(true);
@@ -71,14 +114,16 @@ export function ConsentBanner({
     const fromOtherTab = (event: StorageEvent) => {
       if (event.key !== CONSENT_CHANGED_KEY) return;
       const now = consentFrom(document.cookie);
+      const before = current.current;
       setOpen(false);
-      if (now === "granted") {
-        startTrackers(snippets);
-        setChoice("granted");
-      } else if (document.getElementById(snippets[0]?.id ?? "")) {
-        // Trackers are running in this tab: reload it without them.
+      if (withdraws(before, now)) {
+        updateGoogleConsent(now);
         location.reload();
-      } else setChoice("denied");
+        return;
+      }
+      current.current = now;
+      setChoice(now);
+      startTrackers(snippets);
     };
     window.addEventListener("storage", fromOtherTab);
     const test = new URLSearchParams(location.search).get("meta_test");
@@ -90,37 +135,25 @@ export function ConsentBanner({
     };
   }, [snippets]);
 
-  const accept = () => {
-    setCookie(CONSENT_COOKIE, "granted", CONSENT_MAX_AGE);
-    setChoice("granted");
-    setOpen(false);
-    if (choice !== "granted") startTrackers(snippets);
-    tellOtherTabs();
-  };
-
-  const decline = () => {
-    setCookie(CONSENT_COOKIE, "denied", CONSENT_MAX_AGE);
+  const choose = (next: Consent) => {
+    const before = current.current;
+    setCookie(CONSENT_COOKIE, next, CONSENT_MAX_AGE);
     setOpen(false);
     tellOtherTabs();
-    if (choice === "granted") {
-      // Already running: tell Meta, cancel what the server hasn't sent yet (this account's
-      // and this browser's orders), remove the trackers' cookies, reload without them.
-      const fbq = (window as { fbq?: (...args: unknown[]) => void }).fbq;
-      fbq?.("consent", "revoke");
-      void fetch("/bff/consent-withdrawn", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "{}",
-        keepalive: true,
-      }).catch(() => undefined);
-      clearTrackerCookies();
-      location.reload();
+    if (withdraws(before, next)) {
+      withdraw(before, next);
       return;
     }
-    setChoice("denied");
+    current.current = next;
+    setChoice(next);
+    // Starts only what is newly allowed; nothing collected before the choice is sent.
+    startTrackers(snippets);
   };
 
   if (!open) return null;
+  const button =
+    "rounded-full px-5 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep";
+  const plain = `${button} text-deep ring-1 ring-deep/20 hover:bg-sand`;
   return (
     <section
       role="region"
@@ -131,27 +164,33 @@ export function ConsentBanner({
         Cookies on HairCraft
       </h2>
       <p className="mt-2 text-sm text-muted">
-        With your permission we use analytics and advertising cookies (Google, Meta and Microsoft
-        Clarity) to understand how the shop is used and to show relevant ads. We never share what
-        you browse about hair concerns. The shop works the same either way.{" "}
+        With your permission we use <strong className="font-semibold text-deep">analytics</strong>{" "}
+        cookies (Google Analytics and Microsoft Clarity) to understand how the shop is used, and{" "}
+        <strong className="font-semibold text-deep">advertising</strong> cookies (Meta and Google)
+        to show relevant ads. We never share what you browse about hair concerns. The shop works the
+        same either way.{" "}
         <Link href="/privacy" className="font-medium text-deep underline underline-offset-4">
           Privacy policy
         </Link>
       </p>
+      {choice ? (
+        <p className="mt-2 text-xs text-muted" data-testid="consent-current">
+          Your current choice: {LABEL[choice]}
+        </p>
+      ) : null}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
-        <button
-          type="button"
-          onClick={decline}
-          className="rounded-full px-5 py-2.5 text-sm font-semibold text-deep ring-1 ring-deep/20 transition hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep"
-        >
-          Decline
+        <button type="button" onClick={() => choose("denied")} className={plain}>
+          Reject all
+        </button>
+        <button type="button" onClick={() => choose("analytics")} className={plain}>
+          Analytics only
         </button>
         <button
           type="button"
-          onClick={accept}
-          className="rounded-full bg-deep px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-deep-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep"
+          onClick={() => choose("granted")}
+          className={`${button} bg-deep text-white hover:bg-deep-hover`}
         >
-          Accept
+          Accept all
         </button>
       </div>
     </section>

@@ -4,7 +4,8 @@ import { cookies, headers } from "next/headers";
 import { PAGE_HEADER } from "@/lib/analytics/page-header";
 import { isPrivatePage } from "@/lib/analytics/privacy";
 import { ConsentBanner, type TrackerSnippet } from "@/components/analytics/consent-banner";
-import { CONSENT_COOKIE, TEST_CODE, TEST_COOKIE, type Consent } from "@/lib/analytics/consent";
+import { asConsent, CONSENT_COOKIE, TEST_CODE, TEST_COOKIE } from "@/lib/analytics/consent";
+import { allowedSnippets } from "@/lib/analytics/trackers";
 import { Belgrano, Merriweather, Roboto_Slab } from "next/font/google";
 import { settings } from "@/lib/env";
 import { siteJsonLd } from "@/lib/seo/organization";
@@ -72,34 +73,62 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Microsoft Clarity too (owner, the same day), when CLARITY_ID is set; it starts after the page loads.
   // Meta Pixel too (owner, 2026-11-30), when META_PIXEL_ID is set; its library loads after the page.
   const { gtmId, clarityId, metaPixelId, metaTestPixelId } = settings();
-  // Opt-in (owner, 2026-11-30): none of them runs until the visitor accepts (ConsentBanner).
+  // Opt-in (owner, 2026-11-30): none of them runs until the visitor chooses (ConsentBanner):
+  // Accept all, Analytics only (Tag Manager / GA4, Clarity) or Reject all (2026-12-01).
   const jar = await cookies();
   const stored = jar.get(CONSENT_COOKIE)?.value;
-  const consent: Consent | null = stored === "granted" || stored === "denied" ? stored : null;
+  const consent = asConsent(stored);
   // The consultant's review, round 4: trackers load only on approved (non-private) pages,
   // and in a controlled test session only the separate testing dataset's Meta Pixel (never
   // Tag Manager, GA4, Clarity or the live Pixel).
   const page = (await headers()).get(PAGE_HEADER) ?? "/";
   const testSession = TEST_CODE.test(jar.get(TEST_COOKIE)?.value ?? "");
-  const tracking = consent === "granted" && !isPrivatePage(page);
+  const tracking = !isPrivatePage(page);
   const snippets: TrackerSnippet[] = testSession
     ? metaTestPixelId
-      ? [{ id: SNIPPET_IDS.metaPixel, code: metaPixelScript(metaTestPixelId, "test") }]
+      ? [
+          {
+            id: SNIPPET_IDS.metaPixel,
+            code: metaPixelScript(metaTestPixelId, "test"),
+            purpose: "marketing" as const,
+          },
+        ]
       : []
     : [
-        ...(gtmId ? [{ id: SNIPPET_IDS.gtm, code: gtmHeadScript(gtmId) }] : []),
-        ...(clarityId ? [{ id: SNIPPET_IDS.clarity, code: clarityScript(clarityId) }] : []),
-        ...(metaPixelId ? [{ id: SNIPPET_IDS.metaPixel, code: metaPixelScript(metaPixelId) }] : []),
+        ...(gtmId
+          ? [{ id: SNIPPET_IDS.gtm, code: gtmHeadScript(gtmId), purpose: "analytics" as const }]
+          : []),
+        ...(clarityId
+          ? [
+              {
+                id: SNIPPET_IDS.clarity,
+                code: clarityScript(clarityId),
+                purpose: "analytics" as const,
+              },
+            ]
+          : []),
+        ...(metaPixelId
+          ? [
+              {
+                id: SNIPPET_IDS.metaPixel,
+                code: metaPixelScript(metaPixelId),
+                purpose: "marketing" as const,
+              },
+            ]
+          : []),
       ];
   const anyTracker = Boolean(gtmId || clarityId || metaPixelId);
+  // Each tracker only with consent for its purpose (Consent Mode v2: Tag Manager sets
+  // Google's consent defaults to denied, then this choice, before the container loads).
+  const running = tracking ? allowedSnippets(snippets, consent) : [];
   return (
     <html
       lang="en-IN"
       className={`${display.variable} ${accent.variable} ${sans.variable} h-full antialiased`}
     >
-      {tracking && snippets.length > 0 ? (
+      {running.length > 0 ? (
         <head>
-          {snippets.map((snippet) => (
+          {running.map((snippet) => (
             <script
               key={snippet.id}
               id={snippet.id}
