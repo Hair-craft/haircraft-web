@@ -228,7 +228,10 @@ describe("site-wide structured data", () => {
       contactPoint: { contactType: "customer service", areaServed: "IN" },
       hasMerchantReturnPolicy: { merchantReturnDays: 4 },
     });
-    expect(organization).not.toHaveProperty("sameAs");
+    expect((organization as { sameAs?: string[] }).sameAs).toEqual([
+      "https://www.instagram.com/hair.craftindia/",
+      "https://www.facebook.com/profile.php?id=61594478737855",
+    ]);
   });
 
   it("lists a category's products in the order shown, counting across pages", () => {

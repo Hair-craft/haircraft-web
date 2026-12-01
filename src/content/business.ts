@@ -58,7 +58,10 @@ export const business: Business = {
   hours: "Monday to Saturday, 10 am to 6 pm (IST)",
   replyTime: "We reply within one working day.",
   grievanceOfficer: { name: null, email: "contact@haircraft.in", phone: "+919903411497" },
-  socialProfiles: [],
+  socialProfiles: [
+    "https://www.instagram.com/hair.craftindia/",
+    "https://www.facebook.com/profile.php?id=61594478737855",
+  ],
 };
 
 /** "HairCraft" or "HairCraft (HairCraft Private Limited)". */
