@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { business } from "@/content/business";
 import { INFO_PAGES } from "@/content/pages";
-import { socialName } from "@/lib/info/social";
+import { SocialLinks } from "./social-links";
 import { getCategories } from "@/lib/api/catalog";
 import { isApiError } from "@/lib/api/errors";
 import { displayPhone, whatsappChatHref } from "@/lib/info/contact";
@@ -109,26 +109,7 @@ export async function Footer() {
             </span>
             100% human hair
           </p>
-          {business.socialProfiles.length > 0 ? (
-            <ul
-              aria-label="HairCraft on social media"
-              className="flex flex-wrap gap-x-5 gap-y-2 text-sm"
-            >
-              {business.socialProfiles.map((url) => (
-                <li key={url}>
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer me"
-                    className="font-medium text-deep-soft hover:text-gold-ink hover:underline focus-visible:outline-2 focus-visible:outline-deep"
-                  >
-                    {socialName(url)}
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <SocialLinks />
         </div>
         <FooterLinks
           title="Quick Shop"

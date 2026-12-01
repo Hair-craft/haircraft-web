@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContactCards } from "@/components/info/contact-cards";
 import { InfoPage } from "@/components/info/info-page";
+import { SocialLinks } from "@/components/layout/social-links";
 import { RichText } from "@/components/info/rich-text";
 import { business, sellerName } from "@/content/business";
 import { displayPhone, telHref } from "@/lib/info/contact";
@@ -30,6 +31,12 @@ export default function ContactPage() {
       <p className="mt-2 text-sm text-muted">
         <RichText text="About an order? Include its order number (it's in [My orders](/account/orders)). Many answers are in the [FAQ](/faq)." />
       </p>
+      {business.socialProfiles.length > 0 ? (
+        <div className="mt-4 flex items-center gap-3" data-testid="contact-social">
+          <span className="text-sm font-medium text-deep">Follow us</span>
+          <SocialLinks />
+        </div>
+      ) : null}
 
       <section aria-labelledby="business" className="mt-12">
         <h2 id="business" className="scroll-mt-28 font-display text-2xl md:text-3xl">
