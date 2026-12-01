@@ -7,6 +7,7 @@ import { getCategories } from "@/lib/api/catalog";
 import { isApiError } from "@/lib/api/errors";
 import { displayPhone, whatsappChatHref } from "@/lib/info/contact";
 import { categoryNav, routes } from "./nav";
+import { CookieSettingsButton } from "@/components/analytics/consent-banner";
 
 const link = (slug: string) => {
   const page = INFO_PAGES.find((p) => p.slug === slug)!;
@@ -211,6 +212,10 @@ export async function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              {/* Change the tracking choice any time (owner, 2026-11-30: opt-in consent). */}
+              <CookieSettingsButton className="transition-colors hover:text-deep focus-visible:outline-2 focus-visible:outline-deep" />
+            </li>
           </ul>
         </div>
       </div>

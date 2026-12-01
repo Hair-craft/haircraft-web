@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { ConsentBanner, type TrackerSnippet } from "@/components/analytics/consent-banner";
+import { CONSENT_COOKIE, type Consent } from "@/lib/analytics/consent";
 import { Belgrano, Merriweather, Roboto_Slab } from "next/font/google";
 import { settings } from "@/lib/env";
 import { siteJsonLd } from "@/lib/seo/organization";
@@ -61,40 +64,38 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Google Tag Manager on every page (owner, 2026-11-27), when GTM_ID is set (the live shop).
   // Microsoft Clarity too (owner, the same day), when CLARITY_ID is set; it starts after the page loads.
   // Meta Pixel too (owner, 2026-11-30), when META_PIXEL_ID is set; its library loads after the page.
   const { gtmId, clarityId, metaPixelId } = settings();
+  // Opt-in (owner, 2026-11-30): none of them runs until the visitor accepts (ConsentBanner).
+  const stored = (await cookies()).get(CONSENT_COOKIE)?.value;
+  const consent: Consent | null = stored === "granted" || stored === "denied" ? stored : null;
+  const tracking = consent === "granted";
+  const snippets: TrackerSnippet[] = [
+    ...(gtmId ? [{ id: SNIPPET_IDS.gtm, code: gtmHeadScript(gtmId) }] : []),
+    ...(clarityId ? [{ id: SNIPPET_IDS.clarity, code: clarityScript(clarityId) }] : []),
+    ...(metaPixelId ? [{ id: SNIPPET_IDS.metaPixel, code: metaPixelScript(metaPixelId) }] : []),
+  ];
   return (
     <html
       lang="en-IN"
       className={`${display.variable} ${accent.variable} ${sans.variable} h-full antialiased`}
     >
-      {gtmId || clarityId || metaPixelId ? (
+      {tracking && snippets.length > 0 ? (
         <head>
-          {gtmId ? (
+          {snippets.map((snippet) => (
             <script
-              id={SNIPPET_IDS.gtm}
-              dangerouslySetInnerHTML={{ __html: gtmHeadScript(gtmId) }}
+              key={snippet.id}
+              id={snippet.id}
+              dangerouslySetInnerHTML={{ __html: snippet.code }}
             />
-          ) : null}
-          {clarityId ? (
-            <script
-              id={SNIPPET_IDS.clarity}
-              dangerouslySetInnerHTML={{ __html: clarityScript(clarityId) }}
-            />
-          ) : null}
-          {metaPixelId ? (
-            <script
-              id={SNIPPET_IDS.metaPixel}
-              dangerouslySetInnerHTML={{ __html: metaPixelScript(metaPixelId) }}
-            />
-          ) : null}
+          ))}
         </head>
       ) : null}
       <body className="flex min-h-full flex-col">
-        {gtmId ? (
+        {tracking && gtmId ? (
           <noscript>
             <iframe
               src={gtmNoscriptSrc(gtmId)}
@@ -105,7 +106,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             />
           </noscript>
         ) : null}
-        {metaPixelId ? (
+        {tracking && metaPixelId ? (
           <noscript>
             {/* eslint-disable-next-line @next/next/no-img-element -- Meta's 1×1 no-JavaScript counter */}
             <img
@@ -129,6 +130,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <MetaPixelPageViews />
           </Suspense>
         ) : null}
+        {snippets.length > 0 ? <ConsentBanner initial={consent} snippets={snippets} /> : null}
       </body>
     </html>
   );

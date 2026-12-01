@@ -16,7 +16,7 @@ describe("Meta Conversions API relay (owner, 2026-11-30)", () => {
         {
           name: "AddToCart",
           eventId: "e-1",
-          url: `${SHOP}/product/a?variant=X#reviews`,
+          url: `${SHOP}/product/a?variant=X&fbclid=IwAR1&sort=new&utm_source=ig&color=Black#reviews`,
           time: 1_796_000_000,
           custom: { value: 3000, currency: "INR" },
         },
@@ -26,16 +26,22 @@ describe("Meta Conversions API relay (owner, 2026-11-30)", () => {
         NOW,
       ),
     ).toEqual({
+      consent: "granted",
       events: [
         {
           name: "AddToCart",
           eventId: "e-1",
-          url: `${SHOP}/product/a?variant=X`,
+          url: `${SHOP}/product/a?variant=X&sort=new&utm_source=ig`,
           time: 1_796_000_000,
           custom: { value: 3000, currency: "INR" },
         },
       ],
-      client: { ip: "49.36.1.2", userAgent: "Mozilla/5.0", fbp: "fb.1.1.2", fbc: null },
+      client: {
+        ip: "49.36.1.2",
+        userAgent: "Mozilla/5.0",
+        fbp: "fb.1.1.2",
+        fbc: `fb.1.${NOW}.IwAR1`,
+      },
     });
   });
 

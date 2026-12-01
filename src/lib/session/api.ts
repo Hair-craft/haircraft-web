@@ -1,6 +1,7 @@
 import "server-only";
 import { apiFetch } from "@/lib/api/client";
 import type { TokenPair } from "./cookies";
+import { consentFrom } from "@/lib/analytics/consent";
 
 /**
  * Who the shopper is, as the API should see it: their address and browser,
@@ -11,12 +12,15 @@ import type { TokenPair } from "./cookies";
 export interface ShopperClient {
   ip: string | null;
   userAgent: string | null;
+  /** The visitor accepted tracking (owner, 2026-11-30: opt-in); the API keeps it on the session. */
+  consent?: boolean;
 }
 
 export function clientHeaders(client: ShopperClient): Record<string, string> {
   return {
     ...(client.ip ? { "X-Forwarded-For": client.ip } : {}),
     ...(client.userAgent ? { "User-Agent": client.userAgent.slice(0, 512) } : {}),
+    ...(client.consent ? { "X-Meta-Consent": "granted" } : {}),
   };
 }
 
@@ -32,6 +36,7 @@ export function clientFrom(headers: Headers): ShopperClient {
   return {
     ip: forwarded || headers.get("x-real-ip") || null,
     userAgent: headers.get("user-agent"),
+    consent: consentFrom(headers.get("cookie")) === "granted",
   };
 }
 
