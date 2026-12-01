@@ -108,3 +108,28 @@ describe("Consultant review 2026-12-01: consent, test sessions, validation", () 
     ).toBe(true);
   });
 });
+
+describe("Tag Manager page signal (consultant's questions, 2026-12-01)", () => {
+  it("public and private pages, and a test session", async () => {
+    const { pageSignal } = await import("@/lib/analytics/page-signal");
+    expect(pageSignal(`${SHOP}/shipping?utm_source=ig&fbclid=x`, "hc_consent=granted")).toEqual({
+      event: "hc_page",
+      page_private: false,
+      page_location: `${SHOP}/shipping?utm_source=ig`,
+      consent_status: "granted",
+      meta_test_session: false,
+    });
+    expect(
+      pageSignal(`${SHOP}/concern/baldness`, "hc_consent=granted; hc_meta_test=TEST82209"),
+    ).toEqual({
+      event: "hc_page",
+      page_private: true,
+      page_location: `${SHOP}/private-page`,
+      consent_status: "granted",
+      meta_test_session: true,
+    });
+    expect(pageSignal(`${SHOP}/checkout/placed/HC-100041`, "").page_location).toBe(
+      `${SHOP}/checkout/placed`,
+    );
+  });
+});

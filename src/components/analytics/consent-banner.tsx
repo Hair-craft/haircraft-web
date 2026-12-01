@@ -15,6 +15,7 @@ import {
   type Consent,
 } from "@/lib/analytics/consent";
 import { trackPageView } from "@/lib/analytics/meta-events";
+import { signalPage } from "@/lib/analytics/page-signal";
 
 /** A tracker's <head> snippet, run only after Accept. */
 export interface TrackerSnippet {
@@ -61,8 +62,10 @@ function startTrackers(snippets: TrackerSnippet[]) {
     script.text = snippet.code;
     document.head.appendChild(script);
   }
-  // Meta's PageView for the page the visitor is on (the next ones follow page changes).
+  // Meta's PageView and Tag Manager's hc_page for the page the visitor is on (the next
+  // ones follow page changes).
   trackPageView(location.pathname + location.search);
+  signalPage();
 }
 
 /**
