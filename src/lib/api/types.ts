@@ -81,6 +81,8 @@ export interface ProductCard {
   homeImage?: ImageUrls | null;
   /** How the admin framed that photo (owner, 2026-11-24); null: centred. */
   homeFocus?: { x: number; y: number; zoom: number } | null;
+  /** When the product or one of its options last changed (sitemap lastmod; older API answers leave it out). */
+  updatedAt?: string;
 }
 
 /** A "Shop by concern" card (owner, 2026-11-03), managed in the admin. */

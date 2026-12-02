@@ -1,18 +1,37 @@
 import type { PublicProduct, PublicReview, PublicVariant } from "@/lib/api/types";
 import { sizeText } from "./size";
 import { descriptionText } from "./description";
+import { galleryFor } from "./variants";
 import type { ShopPolicies } from "@/lib/info/policies";
 import { returnPolicy, shippingDetails } from "@/lib/seo/commerce";
 
 /** Reviews shown to search engines with a product (Google uses a few). */
 export const MAX_JSON_LD_REVIEWS = 5;
 
-/** "18 in, Natural Black, Straight" for an option's offer. */
+/** Photos given per option (Google uses the first; a few help image search). */
+const MAX_VARIANT_IMAGES = 3;
+
+type Sellable = PublicVariant & { effectivePrice: string };
+
+/** "18 in" / "45 cm" / "1.2 m"; null without a length. */
+function lengthText(variant: PublicVariant): string | null {
+  if (variant.lengthInches === null) return null;
+  const unit = variant.lengthUnit === "cm" ? "cm" : variant.lengthUnit === "m" ? "m" : "in";
+  return `${variant.lengthInches} ${unit}`;
+}
+
+/**
+ * The option's size as the shop's catalogue feed writes it: its length and its
+ * height × width, e.g. "16 in" or "13 × 15 cm" (null without either).
+ */
+function sizeOf(variant: PublicVariant): string | null {
+  return [lengthText(variant), sizeText(variant)].filter(Boolean).join(", ") || null;
+}
+
+/** "18 in, Natural Black, Straight, 100 g" for an option. */
 function optionName(variant: PublicVariant): string {
   return [
-    variant.lengthInches === null
-      ? null
-      : `${variant.lengthInches} ${variant.lengthUnit === "cm" ? "cm" : variant.lengthUnit === "m" ? "m" : "in"}`,
+    lengthText(variant),
     variant.color,
     variant.texture,
     sizeText(variant),
@@ -23,14 +42,54 @@ function optionName(variant: PublicVariant): string {
 }
 
 /**
- * schema.org `Product` for search engines:
+ * schema.org properties for what the option is. Texture goes in `pattern`, as in the
+ * catalogue feed (Meta and Google read the same values from both).
+ */
+function attributesOf(variant: PublicVariant) {
+  const size = sizeOf(variant);
+  return {
+    ...(variant.color ? { color: variant.color } : {}),
+    ...(size ? { size } : {}),
+    ...(variant.texture ? { pattern: variant.texture } : {}),
+    ...(variant.weightGrams !== null
+      ? {
+          weight: {
+            "@type": "QuantitativeValue",
+            value: variant.weightGrams,
+            unitCode: "GRM",
+          },
+        }
+      : {}),
+  };
+}
+
+/** The schema.org properties Google reads in `variesBy` that differ between the options. */
+function variesBy(variants: PublicVariant[]): string[] {
+  const differs = (value: (v: PublicVariant) => string | null) =>
+    new Set(variants.map((v) => value(v) ?? "")).size > 1;
+  return [
+    ...(differs((v) => v.color) ? ["https://schema.org/color"] : []),
+    ...(differs(sizeOf) ? ["https://schema.org/size"] : []),
+    ...(differs((v) => v.texture) ? ["https://schema.org/pattern"] : []),
+  ];
+}
+
+/**
+ * schema.org for search engines and AI shopping answers (SEO audit, 2026-12-02: Product
+ * and ProductGroup, as Google describes product variants):
  *
- * - name, description, photos, brand and category
- * - the price range in rupees, plus one offer per option (SKU, price, stock),
- *   each with delivery details and the returns policy when the shop's rules
- *   are known (B15, S14)
- * - the rating and up to 5 approved reviews, only when the product has
- *   reviews (search engines reject a rating of 0 from 0 reviews)
+ * - one option customers can buy: a `Product` with one `Offer`
+ * - several: a `ProductGroup` (`productGroupID` = the product's id, as in the catalogue
+ *   feed's `item_group_id` and the Pixel's product_group) with `variesBy` and one
+ *   `Product` per option in `hasVariant`: its SKU, colour, size, texture (`pattern`),
+ *   weight, its own photos, its own address (`?variant=SKU`, which opens that option) and
+ *   its `Offer` (price, stock, delivery details and the returns policy when the shop's
+ *   rules are known)
+ * - the rating and up to 5 approved reviews, only when the product has reviews (search
+ *   engines reject a rating of 0 from 0 reviews)
+ *
+ * Everything comes from what the page shows; a product without photos gives no `image`
+ * (an empty list fails validation; the photos should be added in the admin).
  */
 export function productJsonLd(
   product: PublicProduct,
@@ -40,50 +99,37 @@ export function productJsonLd(
   const url = new URL(`/product/${encodeURIComponent(product.slug)}`, siteUrl).toString();
   // Only what can be bought (not a main variant that has sub-variants).
   const variants = product.variants.filter(
-    (v): v is typeof v & { effectivePrice: string } =>
-      v.purchasable !== false && v.effectivePrice !== null,
+    (v): v is Sellable => v.purchasable !== false && v.effectivePrice !== null,
   );
-  const available = variants.filter((v) => v.inStock).length;
   const policies = extra.policies ?? null;
   const reviews =
     product.reviewCount > 0 ? (extra.reviews ?? []).slice(0, MAX_JSON_LD_REVIEWS) : [];
-  return {
+  const images = product.images.map((image) => image.urls.large);
+
+  const offerFor = (variant: Sellable) => ({
+    "@type": "Offer",
+    sku: variant.sku,
+    price: variant.effectivePrice,
+    priceCurrency: "INR",
+    availability: variant.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    itemCondition: "https://schema.org/NewCondition",
+    url: `${url}?variant=${encodeURIComponent(variant.sku)}`,
+    ...(policies
+      ? {
+          shippingDetails: shippingDetails(policies, variant.effectivePrice),
+          hasMerchantReturnPolicy: returnPolicy(siteUrl),
+        }
+      : {}),
+  });
+
+  const common = {
     "@context": "https://schema.org",
-    "@type": "Product",
     name: product.name,
     description: descriptionText(product.description) || undefined,
-    image: product.images.map((image) => image.urls.large),
+    ...(images.length > 0 ? { image: images } : {}),
     url,
-    ...(variants.length === 1 ? { sku: variants[0].sku } : {}),
     brand: { "@type": "Brand", name: "HairCraft" },
     category: product.categories[0]?.name,
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: "INR",
-      lowPrice: product.priceRange.min,
-      highPrice: product.priceRange.max,
-      offerCount: variants.length,
-      availability: available > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url,
-      offers: variants.map((variant) => ({
-        "@type": "Offer",
-        sku: variant.sku,
-        name: optionName(variant) || undefined,
-        price: variant.effectivePrice,
-        priceCurrency: "INR",
-        availability: variant.inStock
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
-        itemCondition: "https://schema.org/NewCondition",
-        url: `${url}?variant=${encodeURIComponent(variant.sku)}`,
-        ...(policies
-          ? {
-              shippingDetails: shippingDetails(policies, variant.effectivePrice),
-              hasMerchantReturnPolicy: returnPolicy(siteUrl),
-            }
-          : {}),
-      })),
-    },
     ...(product.reviewCount > 0
       ? {
           aggregateRating: {
@@ -112,5 +158,36 @@ export function productJsonLd(
           })),
         }
       : {}),
+  };
+
+  if (variants.length <= 1) {
+    const only = variants[0];
+    return {
+      ...common,
+      "@type": "Product" as const,
+      ...(only ? { sku: only.sku, ...attributesOf(only), offers: offerFor(only) } : {}),
+    };
+  }
+
+  return {
+    ...common,
+    "@type": "ProductGroup" as const,
+    productGroupID: product.id,
+    variesBy: variesBy(variants),
+    hasVariant: variants.map((variant) => {
+      const own = galleryFor(product.images, variant.id, variant.parentVariantId)
+        .slice(0, MAX_VARIANT_IMAGES)
+        .map((image) => image.urls.large);
+      const option = optionName(variant);
+      return {
+        "@type": "Product",
+        sku: variant.sku,
+        name: option ? `${product.name} (${option})` : product.name,
+        url: `${url}?variant=${encodeURIComponent(variant.sku)}`,
+        ...(own.length > 0 ? { image: own } : {}),
+        ...attributesOf(variant),
+        offers: offerFor(variant),
+      };
+    }),
   };
 }

@@ -26,6 +26,7 @@ import { ActiveFilterChips, Breadcrumbs, NoResults, Pagination, type Crumb } fro
 import { FilterPanel } from "./filter-panel";
 import { itemListJsonLd } from "@/lib/seo/item-list";
 import { openGraph } from "@/lib/seo/open-graph";
+import { isRefinedView } from "@/lib/seo/params";
 import {
   categoryDescription,
   categoryTitle,
@@ -83,7 +84,7 @@ export async function concernMetadata(
 ): Promise<Metadata> {
   const params = await searchParams;
   const base = routes.concern(concern.slug);
-  const refined = Object.keys(params).some((key) => key !== "page");
+  const refined = isRefinedView(params);
   const page =
     typeof params.page === "string" && /^\d{1,4}$/.test(params.page) ? Number(params.page) : 1;
   const canonical = page > 1 ? `${base}?page=${page}` : base;
@@ -113,7 +114,7 @@ export async function listingMetadata(
   const base = categorySlug ? routes.category(categorySlug) : routes.shop;
   const name = found?.category.name;
   // Filtered or re-sorted views aren't indexed on their own; their canonical is the plain list (keeping the page).
-  const refined = Object.keys(params).some((key) => key !== "page");
+  const refined = isRefinedView(params);
   const page =
     typeof params.page === "string" && /^\d{1,4}$/.test(params.page) ? Number(params.page) : 1;
   const canonical = page > 1 ? `${base}?page=${page}` : base;

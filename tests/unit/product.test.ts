@@ -219,18 +219,41 @@ describe("structured data", () => {
   it("describes the product, its prices in rupees and its rating", () => {
     const data = productJsonLd(product, "https://haircraft.in");
     expect(data).toMatchObject({
-      "@type": "Product",
+      "@type": "ProductGroup",
+      productGroupID: "p",
       name: "Silky Tape-ins",
       url: "https://haircraft.in/product/silky-tape-ins",
       brand: { name: "HairCraft" },
-      offers: {
-        priceCurrency: "INR",
-        lowPrice: "5000.00",
-        offerCount: 3,
-        availability: "https://schema.org/InStock",
-      },
       aggregateRating: { ratingValue: 4.5, reviewCount: 2 },
     });
+    const options = "hasVariant" in data ? data.hasVariant : [];
+    expect(options).toHaveLength(3);
+    expect(options[0]).toMatchObject({
+      "@type": "Product",
+      color: "Natural Black",
+      pattern: "Straight",
+      weight: { value: 100, unitCode: "GRM" },
+      offers: { "@type": "Offer", priceCurrency: "INR", price: "5000.00" },
+    });
+    // No photos: no `image` (an empty list fails Google's checks).
+    expect(data).not.toHaveProperty("image");
+  });
+
+  it("names only what differs between the options in variesBy", () => {
+    const data = productJsonLd(
+      {
+        ...product,
+        variants: [
+          variant("A", { lengthInches: 16 }),
+          variant("B", { lengthInches: 18, color: "Brown" }),
+        ],
+      },
+      "https://haircraft.in",
+    );
+    expect("variesBy" in data && data.variesBy).toEqual([
+      "https://schema.org/color",
+      "https://schema.org/size",
+    ]);
   });
 
   it("leaves the rating out without reviews, and says sold out when nothing is in stock", () => {
@@ -239,7 +262,8 @@ describe("structured data", () => {
       "https://haircraft.in",
     );
     expect(data).not.toHaveProperty("aggregateRating");
-    expect(data.offers.availability).toBe("https://schema.org/OutOfStock");
+    expect(data["@type"]).toBe("Product");
+    expect("offers" in data && data.offers?.availability).toBe("https://schema.org/OutOfStock");
   });
 });
 
@@ -355,7 +379,7 @@ describe("sub-variants and size", () => {
       },
       "https://shop.example",
     );
-    expect(ld.offers.offers.map((o: { sku: string }) => o.sku)).toEqual([
+    expect(("hasVariant" in ld ? ld.hasVariant : []).map((o: { sku: string }) => o.sku)).toEqual([
       "TOP-NB-S",
       "TOP-NB-L",
       "TOP-BR",

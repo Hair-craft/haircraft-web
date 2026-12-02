@@ -171,19 +171,25 @@ describe("delivery and returns for search engines", () => {
 describe("product structured data", () => {
   it("has one offer per option with its SKU, price, stock, delivery and returns", () => {
     const data = productJsonLd(product, SITE, { policies, reviews: [] });
-    expect(data.offers.offers).toHaveLength(2);
-    expect(data.offers.offers[0]).toMatchObject({
-      "@type": "Offer",
+    expect(data["@type"]).toBe("ProductGroup");
+    const options = "hasVariant" in data ? data.hasVariant : [];
+    expect(options).toHaveLength(2);
+    expect(options[0]).toMatchObject({
+      "@type": "Product",
       sku: "ST-18",
-      name: "18 in, Natural Black, Straight",
-      price: "1499.00",
-      priceCurrency: "INR",
-      availability: "https://schema.org/InStock",
       url: "https://haircraft.in/product/silky-tape-ins?variant=ST-18",
-      shippingDetails: { shippingRate: { value: "99.00" } },
-      hasMerchantReturnPolicy: { merchantReturnDays: 4 },
+      offers: {
+        "@type": "Offer",
+        sku: "ST-18",
+        price: "1499.00",
+        priceCurrency: "INR",
+        availability: "https://schema.org/InStock",
+        url: "https://haircraft.in/product/silky-tape-ins?variant=ST-18",
+        shippingDetails: { shippingRate: { value: "99.00" } },
+        hasMerchantReturnPolicy: { merchantReturnDays: 4 },
+      },
     });
-    expect(data.offers.offers[1]).toMatchObject({
+    expect(options[1].offers).toMatchObject({
       availability: "https://schema.org/OutOfStock",
       shippingDetails: { shippingRate: { value: "0.00" } },
     });
@@ -191,7 +197,8 @@ describe("product structured data", () => {
 
   it("leaves delivery out when the shop's rules aren't known", () => {
     const data = productJsonLd(product, SITE, { policies: null });
-    expect(data.offers.offers[0]).not.toHaveProperty("shippingDetails");
+    const options = "hasVariant" in data ? data.hasVariant : [];
+    expect(options[0].offers).not.toHaveProperty("shippingDetails");
   });
 
   it("includes up to 5 approved reviews, only when the product has reviews", () => {
@@ -212,9 +219,10 @@ describe("product structured data", () => {
   });
 
   it("names the SKU on a product with a single option", () => {
-    expect(productJsonLd({ ...product, variants: [variant("ONE", "999.00")] }, SITE).sku).toBe(
-      "ONE",
-    );
+    const data = productJsonLd({ ...product, variants: [variant("ONE", "999.00")] }, SITE);
+    expect(data["@type"]).toBe("Product");
+    expect("sku" in data && data.sku).toBe("ONE");
+    expect("offers" in data && data.offers).toMatchObject({ "@type": "Offer", sku: "ONE" });
   });
 });
 
