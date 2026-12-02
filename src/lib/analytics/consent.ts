@@ -73,10 +73,19 @@ export function consentFrom(cookieHeader: string | null | undefined): Consent | 
   return match ? (match[1] as Consent) : null;
 }
 
-/** The test code in a Cookie header (or document.cookie), if this is a test session. */
+/**
+ * The test code in a Cookie header (or document.cookie), if this browser is in a test
+ * session. The cookie is signed by the shop's server (`TEST18693.<expiry>.<signature>`,
+ * 2026-12-02); the browser only reads the code to keep its own events out of the live
+ * Pixel and Tag Manager. Whether it counts is decided on the server
+ * (`verifiedTestCode` in test-session.ts): a made-up cookie changes nothing there.
+ */
 export function testCodeFrom(cookieHeader: string | null | undefined): string | null {
-  const match = /(?:^|;\s*)hc_meta_test=([^;]+)/.exec(cookieHeader ?? "");
-  return match && TEST_CODE.test(match[1]) ? match[1] : null;
+  const match =
+    /(?:^|;\s*)hc_meta_test=(TEST\d{1,12})(?:\.|%2E)\d{1,12}(?:\.|%2E)[A-Za-z0-9_-]{20,100}(?:;|$)/.exec(
+      cookieHeader ?? "",
+    );
+  return match ? match[1] : null;
 }
 
 /** Tells the visitor's other tabs that the choice changed (they start or stop trackers). */

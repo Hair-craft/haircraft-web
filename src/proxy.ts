@@ -12,6 +12,12 @@ import {
 import { refreshSession } from "@/lib/session/refresh";
 import { DEFAULT_AFTER_SIGN_IN, safeNext } from "@/lib/session/rules";
 import { TEST_CODE, TEST_COOKIE } from "@/lib/analytics/consent";
+import {
+  startTestSession,
+  TEST_KEY_PARAM,
+  TEST_SESSION_SECONDS,
+  testSessionSettings,
+} from "@/lib/analytics/test-session";
 import { PAGE_HEADER } from "@/lib/analytics/page-header";
 import {
   RECEIPT_COOKIE_MAX_AGE,
@@ -74,13 +80,26 @@ export async function proxy(request: NextRequest) {
   // A controlled Meta test session (the consultant's review, round 4): ?meta_test=TEST12345
   // starts it, ?meta_test=off ends it, on the server, before any tracker could load; the
   // code then leaves the address.
+  // Authorized testing only (2026-12-02): starting needs the owner's key as well
+  // (?meta_test=TEST18693&meta_test_key=…); the cookie is signed and lasts 4 hours. Without
+  // a valid key the address is cleaned and the visitor stays ordinary traffic.
   const metaTest = request.nextUrl.searchParams.get("meta_test");
   if (metaTest !== null) {
     const plain = request.nextUrl.clone();
+    const givenKey = plain.searchParams.get(TEST_KEY_PARAM);
     plain.searchParams.delete("meta_test");
+    plain.searchParams.delete(TEST_KEY_PARAM);
     const moved = NextResponse.redirect(plain);
-    if (TEST_CODE.test(metaTest))
-      moved.cookies.set(TEST_COOKIE, metaTest, { secure: production, sameSite: "lax", path: "/" });
+    const cookie = TEST_CODE.test(metaTest)
+      ? startTestSession(metaTest, givenKey, testSessionSettings(), Date.now())
+      : null;
+    if (cookie)
+      moved.cookies.set(TEST_COOKIE, cookie, {
+        secure: production,
+        sameSite: "lax",
+        path: "/",
+        maxAge: TEST_SESSION_SECONDS,
+      });
     else moved.cookies.set(TEST_COOKIE, "", { path: "/", maxAge: 0 });
     return moved;
   }

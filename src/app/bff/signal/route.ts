@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { CONSENT_COOKIE, TEST_CODE, TEST_COOKIE } from "@/lib/analytics/consent";
+import { CONSENT_COOKIE, TEST_COOKIE } from "@/lib/analytics/consent";
+import { verifiedTestCode } from "@/lib/analytics/test-session";
 import { relayPayload } from "@/lib/analytics/meta-relay";
 import { allowRelay } from "@/lib/analytics/relay-limit";
 import { settings } from "@/lib/env";
@@ -52,7 +53,7 @@ export async function POST(request: NextRequest) {
       fbc: request.cookies.get("_fbc")?.value ?? null,
     },
     Date.now(),
-    test && TEST_CODE.test(test) ? test : null,
+    verifiedTestCode(test),
   );
   if (!payload) return NOTHING();
 

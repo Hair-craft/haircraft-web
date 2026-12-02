@@ -1,7 +1,8 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { clientFrom, clientHeaders } from "@/lib/session/api";
-import { CONSENT_COOKIE, TEST_COOKIE, TEST_CODE } from "./consent";
+import { CONSENT_COOKIE, TEST_COOKIE } from "./consent";
+import { verifiedTestCode } from "./test-session";
 
 const FBP = /^fb\.\d\.\d+\.\d+$/;
 const FBC = /^fb\.\d\.\d+\.[A-Za-z0-9_-]+$/;
@@ -22,12 +23,15 @@ export async function shopperHeaders(): Promise<Record<string, string>> {
       return clientHeaders({ ...client, consent: false });
     const fbp = jar.get("_fbp")?.value;
     const fbc = jar.get("_fbc")?.value;
-    const test = jar.get(TEST_COOKIE)?.value;
+    // Only a signed test session started with the owner's key (2026-12-02).
+    const test = verifiedTestCode(jar.get(TEST_COOKIE)?.value);
+    const secret = process.env.REVALIDATE_SECRET;
     return {
       ...clientHeaders({ ...client, consent: true }),
       ...(fbp && FBP.test(fbp) ? { "X-Meta-Fbp": fbp } : {}),
       ...(fbc && FBC.test(fbc) ? { "X-Meta-Fbc": fbc } : {}),
-      ...(test && TEST_CODE.test(test) ? { "X-Meta-Test": test } : {}),
+      // The API honours the code only with the storefront's secret beside it.
+      ...(test && secret ? { "X-Meta-Test": test, "X-Storefront-Secret": secret } : {}),
     };
   } catch {
     return {};

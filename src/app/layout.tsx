@@ -4,7 +4,8 @@ import { cookies, headers } from "next/headers";
 import { PAGE_HEADER } from "@/lib/analytics/page-header";
 import { isPrivatePage } from "@/lib/analytics/privacy";
 import { ConsentBanner, type TrackerSnippet } from "@/components/analytics/consent-banner";
-import { asConsent, CONSENT_COOKIE, TEST_CODE, TEST_COOKIE } from "@/lib/analytics/consent";
+import { asConsent, CONSENT_COOKIE, TEST_COOKIE } from "@/lib/analytics/consent";
+import { verifiedTestCode } from "@/lib/analytics/test-session";
 import { allowedSnippets } from "@/lib/analytics/trackers";
 import { Belgrano, Merriweather, Roboto_Slab } from "next/font/google";
 import { settings } from "@/lib/env";
@@ -82,7 +83,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // and in a controlled test session only the separate testing dataset's Meta Pixel (never
   // Tag Manager, GA4, Clarity or the live Pixel).
   const page = (await headers()).get(PAGE_HEADER) ?? "/";
-  const testSession = TEST_CODE.test(jar.get(TEST_COOKIE)?.value ?? "");
+  // Only a signed, unexpired session started with the owner's key (2026-12-02).
+  const testSession = verifiedTestCode(jar.get(TEST_COOKIE)?.value) !== null;
   const tracking = !isPrivatePage(page);
   const snippets: TrackerSnippet[] = testSession
     ? metaTestPixelId

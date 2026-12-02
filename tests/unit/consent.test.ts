@@ -20,7 +20,11 @@ describe("Tracking consent (owner, 2026-11-30: opt-in, every tracker)", () => {
   });
 
   it("reads a controlled test session's code, only in Meta's TEST format", () => {
-    expect(testCodeFrom("hc_meta_test=TEST82209")).toBe("TEST82209");
+    expect(testCodeFrom("hc_meta_test=TEST82209.9999999999.abcdefghijklmnopqrstuvwxyz012")).toBe(
+      "TEST82209",
+    );
+    // An unsigned code (typed by a visitor) is not a test session.
+    expect(testCodeFrom("hc_meta_test=TEST82209")).toBeNull();
     expect(testCodeFrom("hc_meta_test=LIVE")).toBeNull();
     expect(testCodeFrom("")).toBeNull();
   });

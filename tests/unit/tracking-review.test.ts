@@ -50,7 +50,7 @@ describe("Consultant review 2026-12-01: consent, test sessions, validation", () 
   });
 
   it("in a test session: only the testing dataset's Pixel, no GA4 e-commerce; the server gets it as test", async () => {
-    browser("hc_consent=granted; hc_meta_test=TEST82209");
+    browser("hc_consent=granted; hc_meta_test=TEST82209.9999999999.abcdefghijklmnopqrstuvwxyz012");
     // The live Pixel loaded (the session began on this page): nothing goes into it.
     vi.stubGlobal("hcMetaDataset", "live");
     expect(trackMetaEvent("PageView")).not.toBeNull();
@@ -135,7 +135,10 @@ describe("Tag Manager page signal (consultant's questions, 2026-12-01)", () => {
       meta_test_session: false,
     });
     expect(
-      pageSignal(`${SHOP}/concern/baldness`, "hc_consent=granted; hc_meta_test=TEST82209"),
+      pageSignal(
+        `${SHOP}/concern/baldness`,
+        "hc_consent=granted; hc_meta_test=TEST82209.9999999999.abcdefghijklmnopqrstuvwxyz012",
+      ),
     ).toEqual({
       event: "hc_page",
       page_private: true,
