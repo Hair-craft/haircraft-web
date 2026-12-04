@@ -98,20 +98,30 @@ function bannerSource(
 function HeroPicture({
   desktopSrc,
   mobileSrc,
+  phoneSrc,
   first,
 }: {
   desktopSrc: string;
   mobileSrc: string;
+  /**
+   * Phones under 640 px (SEO/performance review, 2026-12-04): the square window of the mobile
+   * banner that phones show (46.05–93.07% across, 15–98.6% down), cut out once, so a phone
+   * downloads that window at its own width instead of the whole 213%-wide banner. Same
+   * artwork, same framing, same quality.
+   */
+  phoneSrc: string;
   first: boolean;
 }) {
   // As framed below: about 110% of the screen's width from tablets up (the whole height,
-  // 16:9), 212.7% on phones and 159.5% from 640 px.
+  // 16:9), 159.5% from 640 px, and the phone crop at the full width under 640 px.
   const desktop = bannerSource(desktopSrc, "110vw");
-  const mobile = bannerSource(mobileSrc, "(min-width: 640px) 160vw, 213vw");
+  const mobile = bannerSource(mobileSrc, "160vw");
+  const phone = bannerSource(phoneSrc, "100vw");
   if (first)
     for (const [banner, media] of [
       [desktop, "(min-width: 768px)"],
-      [mobile, "(max-width: 767px)"],
+      [mobile, "(min-width: 640px) and (max-width: 767px)"],
+      [phone, "(max-width: 639px)"],
     ] as const)
       preload(banner.src, {
         as: "image",
@@ -127,11 +137,18 @@ function HeroPicture({
           srcSet={desktop.srcSet ?? desktop.src}
           sizes={desktop.sizes}
         />
-        <img
-          src={mobile.src}
-          srcSet={mobile.srcSet}
+        <source
+          media="(min-width: 640px)"
+          srcSet={mobile.srcSet ?? mobile.src}
           sizes={mobile.sizes}
+        />
+        <img
+          src={phone.src}
+          srcSet={phone.srcSet}
+          sizes={phone.sizes}
           alt={heroImage.alt}
+          // 16:9, the banners from 640 px up: their width is worked out from these before the
+          // picture arrives, so they must match (a square here moved the desktop banner).
           width={2240}
           height={1260}
           fetchPriority={first ? "high" : "low"}
@@ -141,12 +158,13 @@ function HeroPicture({
             // The picture ends exactly at the bottom of the table's stand, where the sliding
             // panel begins: no empty ground under it (owner, 2026-11-24). Measured in the SVGs:
             // the stand ends at 98.6% of the mobile banner's height, 92.1% of the desktop one's.
-            // Phones: 15%–98.6% of the mobile banner fills the square window (212.7% of its
-            // width), moved to the stylist and the table; 640–767 px the same at 4:3.
+            // Phones: the pre-cut square window (15%–98.6% of the mobile banner, on the
+            // stylist and the table) fills the square frame; 640–767 px: 159.5% of the
+            // whole mobile banner at 4:3, as before.
             // Tablets up: 16%–92.1% of the desktop banner fills the height down to the panel's
             // edge (2rem above the bottom), on the right; the cream on the left.
-            "hc-settle absolute top-[-17.94%] left-[-97.95%] h-auto w-[212.7%] max-w-none " +
-            "sm:left-[-59.5%] sm:w-[159.5%] " +
+            "hc-settle absolute top-0 left-0 h-full w-full max-w-none object-cover sm:h-auto " +
+            "sm:top-[-17.94%] sm:left-[-59.5%] sm:w-[159.5%] " +
             "md:top-[calc(-21.02%_+_0.42rem)] md:right-0 md:left-auto md:h-[calc(131.4%_-_2.628rem)] md:w-auto"
           }
         />
@@ -201,7 +219,12 @@ function StylistSlide({ first }: { first: boolean }) {
       */}
       <div className="relative mt-3 w-full overflow-hidden bg-[#e0e9d2] pb-6 sm:mt-2 sm:pb-8 md:absolute md:inset-0 md:mt-0 md:bg-transparent md:pb-0">
         <div className="relative aspect-square w-full overflow-hidden sm:aspect-[4/3] md:absolute md:inset-0 md:aspect-auto">
-          <HeroPicture desktopSrc={heroImage.src} mobileSrc={heroImage.mobile} first={first} />
+          <HeroPicture
+            desktopSrc={heroImage.src}
+            mobileSrc={heroImage.mobile}
+            phoneSrc={heroImage.phone}
+            first={first}
+          />
         </div>
         {/* Phones: the photo starts under the words, its top edge softened into the cream. */}
         <div

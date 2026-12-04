@@ -14,13 +14,16 @@ export interface HomeImage {
  * To change it, replace the file with another wide photo laid out the same
  * way (the section's cream, #fbf6f2 in hero.tsx, matches its background).
  */
-export const heroImage: HomeImage & { mobile: string } = {
+export const heroImage: HomeImage & { mobile: string; phone: string } = {
   // The owner's "Blog Banner for Website Content" desktop and mobile files (2026-11-24),
   // 2240 × 1260 each, used as the SVGs themselves (owner, 2026-11-24): the desktop one from
   // tablets up, the mobile one on phones.
   // WebP masters rendered at 1.5× from the owner's SVGs (owner, 2026-11-27: faster to load).
   src: "/images/home/hero-banner-desktop.webp",
   mobile: "/images/home/hero-banner-mobile.webp",
+  // Phones under 640 px: the square window of the mobile banner phones show, cut from the
+  // same master (1580 × 1580; SEO/performance review, 2026-12-04).
+  phone: "/images/home/hero-banner-phone.webp",
   alt: "A smiling HairCraft stylist holds up a dark human hair piece beside two long-haired mannequins and a HairCraft box",
 };
 

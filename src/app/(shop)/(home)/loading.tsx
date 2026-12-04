@@ -9,7 +9,9 @@ import { Skeleton } from "@/components/ui/display";
 export default function Loading() {
   return (
     <div
-      className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6"
+      // At least a screen tall (performance review, 2026-12-04): a short placeholder let the
+      // footer show mid-screen, then jump away when the page arrived (desktop CLS 0.36).
+      className="mx-auto min-h-[100svh] w-full max-w-7xl px-4 py-14 sm:px-6"
       aria-busy="true"
       aria-live="polite"
     >
