@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isAccessoryCategory } from "@/lib/seo/hair-claim";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ApiUnavailable } from "@/components/api-unavailable";
@@ -110,7 +111,7 @@ export async function listingMetadata(
   searchParams: Promise<SearchParams>,
 ): Promise<Metadata> {
   const params = await searchParams;
-  const { found } = await resolveCategory(categorySlug);
+  const { tree, found } = await resolveCategory(categorySlug);
   const base = categorySlug ? routes.category(categorySlug) : routes.shop;
   const name = found?.category.name;
   // Filtered or re-sorted views aren't indexed on their own; their canonical is the plain list (keeping the page).
@@ -121,9 +122,11 @@ export async function listingMetadata(
   const policies = await getShopPolicies();
   // Later pages say which page they are, so search results never show two identical titles.
   const pageNote = page > 1 ? ` — Page ${page}` : "";
-  const title = `${name ? categoryTitle(name) : "Shop 100% Human Hair Extensions, Toppers & Wigs"}${pageNote}`;
+  // Accessories (combs, styling tools…) are never called human hair (2026-12-05).
+  const hair = !(found && isAccessoryCategory(found.category, tree));
+  const title = `${name ? categoryTitle(name, { hair }) : "Shop 100% Human Hair Extensions, Toppers & Wigs"}${pageNote}`;
   const description = name
-    ? categoryDescription(name, found?.category.description ?? null, policies)
+    ? categoryDescription(name, found?.category.description ?? null, policies, { hair })
     : SHOP_DESCRIPTION;
   return {
     title,

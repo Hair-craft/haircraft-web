@@ -49,14 +49,32 @@ export function lengthRange(lengths: (string | number)[]): string | null {
 
 const mentionsHumanHair = (name: string) => /human\s*hair/i.test(name);
 
+/** Whether a page is about hair (the default) or an accessory such as a comb or wig cap (`hair-claim.ts`). */
+export interface HairClaim {
+  /** false: an accessory, never called human hair. */
+  hair?: boolean;
+}
+
+/**
+ * "Human Hair Wigs", "Human Hair Highlighter" (not "Human Hair Hair Highlighter"), or the
+ * name itself when it already says human hair.
+ */
+export function humanHairName(name: string): string {
+  if (mentionsHumanHair(name)) return name;
+  return /^hair\b/i.test(name) ? `Human ${name}` : `Human Hair ${name}`;
+}
+
 /**
  * "Wrap-around Ponytail — Human Hair, 22 inch". Facts are dropped from
  * the end when the title (with "| HairCraft") would be too long.
  */
-export function productTitle(product: Pick<PublicProduct, "name" | "options">): string {
+export function productTitle(
+  product: Pick<PublicProduct, "name" | "options">,
+  { hair = true }: HairClaim = {},
+): string {
   const facts = [
     // "100%" is in the description; the title keeps its few characters for the length.
-    mentionsHumanHair(product.name) ? null : "Human Hair",
+    !hair || mentionsHumanHair(product.name) ? null : "Human Hair",
     lengthRange(product.options.lengths),
   ].filter((fact): fact is string => fact !== null);
   const room = TITLE_MAX - BRAND_SUFFIX;
@@ -74,11 +92,14 @@ export function priceFrom(product: Pick<PublicProduct, "priceRange">): string {
   return min === max ? formatPrice(min) : `from ${formatPrice(min)}`;
 }
 
-/** A short line on delivery and returns for descriptions. */
+/**
+ * A short delivery line for descriptions. No "easy returns": hair isn't taken back after
+ * delivery (defective items are exchanged), so it isn't promised (2026-12-05).
+ */
 function servicePromise(policies: ShopPolicies | null): string {
-  if (!policies) return "Tracked delivery across India and easy returns.";
-  if (alwaysFree(policies)) return "Free delivery across India and easy returns.";
-  return `Free delivery over ${formatPrice(policies.freeShippingThreshold)} and easy returns.`;
+  if (!policies) return "Tracked delivery across India.";
+  if (alwaysFree(policies)) return "Free delivery across India.";
+  return `Free delivery across India over ${formatPrice(policies.freeShippingThreshold)}.`;
 }
 
 /**
@@ -88,11 +109,13 @@ function servicePromise(policies: ShopPolicies | null): string {
 export function productDescription(
   product: Pick<PublicProduct, "name" | "description" | "priceRange">,
   policies: ShopPolicies | null,
+  { hair = true }: HairClaim = {},
 ): string {
   const text = descriptionText(product.description);
   const own = (/^.*?[.!?](\s|$)/.exec(text)?.[0] ?? text).trim();
   const lead = own ? (/[.!?]$/.test(own) ? own : `${own}.`) : `${product.name}.`;
-  const price = `100% human hair, ${priceFrom(product)}.`;
+  const from = priceFrom(product);
+  const price = hair ? `100% human hair, ${from}.` : `${from[0]!.toUpperCase()}${from.slice(1)}.`;
   const promise = servicePromise(policies);
   for (const text of [`${lead} ${price} ${promise}`, `${lead} ${price}`])
     if (text.length <= DESCRIPTION_MAX) return text;
@@ -124,9 +147,9 @@ export function concernDescription(
   return clip(lead, DESCRIPTION_MAX);
 }
 
-/** "Human Hair Clip-in Extensions in India" (no "Human Hair" twice). */
-export function categoryTitle(name: string): string {
-  const base = mentionsHumanHair(name) ? name : `Human Hair ${name}`;
+/** "Human Hair Clip-in Extensions in India" (no "Human Hair" twice); accessories: "Comb in India". */
+export function categoryTitle(name: string, { hair = true }: HairClaim = {}): string {
+  const base = hair ? humanHairName(name) : name;
   const title = `${base} in India`;
   return title.length <= TITLE_MAX - BRAND_SUFFIX ? title : base;
 }
@@ -136,13 +159,18 @@ export function categoryDescription(
   name: string,
   own: string | null,
   policies: ShopPolicies | null,
+  { hair = true }: HairClaim = {},
 ): string {
   const lead = own?.trim()
     ? /[.!?]$/.test(own.trim())
       ? own.trim()
       : `${own.trim()}.`
-    : `Shop ${name.toLowerCase()} in 100% human hair.`;
-  const shop = `Shop HairCraft's 100% human hair ${name.toLowerCase()} online.`;
+    : hair
+      ? `Shop ${name.toLowerCase()} in 100% human hair.`
+      : `Shop ${name.toLowerCase()} for wearing and styling hair pieces.`;
+  const shop = hair
+    ? `Shop HairCraft's 100% ${humanHairName(name).toLowerCase()} online.`
+    : `Shop HairCraft's ${name.toLowerCase()} online.`;
   // The delivery promise goes first if it doesn't fit, so the text ends on a whole sentence.
   for (const text of [`${lead} ${shop} ${servicePromise(policies)}`, `${lead} ${shop}`])
     if (text.length <= DESCRIPTION_MAX) return text;

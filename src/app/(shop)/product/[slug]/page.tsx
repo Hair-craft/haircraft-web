@@ -8,6 +8,7 @@ import { ProductView } from "@/components/product-page/product-view";
 import { descriptionHtml } from "@/lib/product/description-html";
 import { Reviews } from "@/components/product-page/reviews";
 import {
+  getCategories,
   getNewArrivals,
   getProduct,
   getProducts,
@@ -22,6 +23,7 @@ import { productJsonLd } from "@/lib/product/structured-data";
 import { getShopPolicies } from "@/lib/api/shop";
 import { jsonLdScript } from "@/lib/seo/json-ld";
 import { openGraph } from "@/lib/seo/open-graph";
+import { isAccessoryProduct } from "@/lib/seo/hair-claim";
 import { productDescription, productTitle } from "@/lib/seo/titles";
 import { GuideCard } from "@/components/guides/guide-card";
 import { categoryGuide } from "@/content/categories";
@@ -60,8 +62,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await loadProduct(slug);
   if (!product) return { title: "Product" };
-  const title = productTitle(product);
-  const description = productDescription(product, await getShopPolicies());
+  // Combs, wig caps and other accessories are never called human hair (2026-12-05).
+  const tree = await getCategories().catch(() => null);
+  const hair = !isAccessoryProduct(product.categories, tree);
+  const title = productTitle(product, { hair });
+  const description = productDescription(product, await getShopPolicies(), { hair });
   const photo = galleryFor(product.images, undefined)[0];
   return {
     title,

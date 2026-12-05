@@ -30,6 +30,7 @@ import {
   valueLabel,
   valueOf,
 } from "@/lib/product/variants";
+import { isAccessoryProduct } from "@/lib/seo/hair-claim";
 import { deliveryPoints, productPromises } from "./content";
 import { Gallery } from "./gallery";
 import { lengthKey, lengthLabel } from "@/lib/product/length";
@@ -110,7 +111,7 @@ export function ProductView({
           </div>
           {/* Not on phones (owner, 2026-11-03). */}
           <ul className="hidden gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid sm:grid-cols-3">
-            {productPromises.map((promise) => (
+            {productPromises(!isAccessoryProduct(product.categories)).map((promise) => (
               <li key={promise.title} className="flex items-center gap-2.5">
                 <span
                   aria-hidden

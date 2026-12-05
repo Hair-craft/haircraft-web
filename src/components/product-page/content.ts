@@ -12,12 +12,19 @@ export const deliveryAndReturns: string[] = [
   `Defective items can be exchanged within ${r.exchangeDays} days of delivery if unused. No returns or refunds after delivery. [Exchange policy](/returns)`,
 ];
 
-/** The three promises under the product photos (the shop's real ones). */
-export const productPromises = [
-  { title: "100% human hair", text: "Style, curl and colour" },
-  { title: "Secure payments", text: "UPI, cards & net banking" },
-  { title: "Defective? Exchanged", text: `Within ${r.exchangeDays} days, if unused` },
-];
+/**
+ * The three promises under the product photos (the shop's real ones). Accessories
+ * (combs, wig caps…) aren't hair, so they get "Checked by hand" instead (2026-12-05).
+ */
+export function productPromises(hair = true) {
+  return [
+    hair
+      ? { title: "100% human hair", text: "Style, curl and colour" }
+      : { title: "Checked by hand", text: "Before it leaves us" },
+    { title: "Secure payments", text: "UPI, cards & net banking" },
+    { title: "Defective? Exchanged", text: `Within ${r.exchangeDays} days, if unused` },
+  ];
+}
 
 /** The short delivery lines under Add to bag. */
 export function deliveryPoints(freeShippingThreshold: string | null): string[] {
