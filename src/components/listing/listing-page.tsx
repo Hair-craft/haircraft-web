@@ -102,7 +102,9 @@ export async function concernMetadata(
     description,
     alternates: { canonical },
     openGraph: openGraph({ title: `${title} | HairCraft`, description, url: canonical }),
-    robots: refined ? { index: false, follow: true } : undefined,
+    // Left out (not undefined) on plain views: an explicit undefined replaces the layout's
+    // robots, which drops the site-wide noindex when ALLOW_INDEXING=false.
+    ...(refined ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -139,7 +141,9 @@ export async function listingMetadata(
       url: canonical,
       ...(categorySlug ? { image: false as const } : {}),
     }),
-    robots: refined ? { index: false, follow: true } : undefined,
+    // Left out (not undefined) on plain views: an explicit undefined replaces the layout's
+    // robots, which drops the site-wide noindex when ALLOW_INDEXING=false.
+    ...(refined ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

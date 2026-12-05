@@ -43,7 +43,8 @@ test.describe("shop listing", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Shop all");
     await expectMatchesApi(page, request, "sort=createdAt:desc");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/shop$/);
-    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    // The plain list keeps the site-wide robots (index on the test server), never its own noindex.
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await expect(crumbs.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
     const data = JSON.parse((await crumbs.locator("script").textContent()) ?? "{}");
