@@ -13,6 +13,7 @@ describe("settings", () => {
     expect(parseSettings({ NODE_ENV: "production" })).toEqual({
       apiBaseUrl: "http://localhost:3000/api/v1",
       storeOpen: false,
+      homeComingSoon: false,
       siteUrl: "https://haircraft.in",
       apiTimeoutMs: 10_000,
       freeShippingThreshold: null,
@@ -118,6 +119,15 @@ describe("coming-soon gate", () => {
   it("serves the shop when open, and moves old coming-soon links to the home page", () => {
     expect(gateDecision("/shop", true)).toEqual({ action: "next" });
     expect(gateDecision(COMING_SOON_PATH, true)).toEqual({ action: "redirect", to: "/" });
+  });
+
+  it("with HOME_COMING_SOON, shows Coming soon at the home page only", () => {
+    expect(gateDecision("/", true, true)).toEqual({ action: "rewrite", to: COMING_SOON_PATH });
+    for (const path of ["/shop", "/shop/wigs", "/product/halo-extensions", "/cart", "/checkout"]) {
+      expect(gateDecision(path, true, true)).toEqual({ action: "next" });
+    }
+    expect(gateDecision("/robots.txt", true, true)).toEqual({ action: "next" });
+    expect(gateDecision("/", true, false)).toEqual({ action: "next" });
   });
 
   it("always serves robots, sitemap, icons and the health check", () => {

@@ -67,7 +67,8 @@ const isSignInPage = (path: string) => path === "/sign-in" || path === "/registe
  * 3. account pages need a session; the sign-in pages don't make sense with one
  */
 export async function proxy(request: NextRequest) {
-  const decision = gateDecision(request.nextUrl.pathname, settings().storeOpen);
+  const { storeOpen, homeComingSoon } = settings();
+  const decision = gateDecision(request.nextUrl.pathname, storeOpen, homeComingSoon);
   if (decision.action === "rewrite") {
     return NextResponse.rewrite(new URL(decision.to, request.url));
   }

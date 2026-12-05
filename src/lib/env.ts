@@ -14,6 +14,8 @@ export interface StoreSettings {
   apiBaseUrl: string;
   /** The shop is open; when false every page shows Coming soon. */
   storeOpen: boolean;
+  /** The shop is open but its home page (`/`) shows Coming soon (owner, 2026-12-05). */
+  homeComingSoon: boolean;
   /** Public address of the storefront, for links and metadata. */
   siteUrl: string;
   /** How long one API call may take before it is given up. */
@@ -116,6 +118,7 @@ export function parseSettings(env: Env): StoreSettings {
     problems,
   );
   const storeOpen = parseBoolean("STORE_OPEN", env.STORE_OPEN, !production, problems);
+  const homeComingSoon = parseBoolean("HOME_COMING_SOON", env.HOME_COMING_SOON, false, problems);
   const timeoutRaw = env.API_TIMEOUT_MS?.trim();
   let apiTimeoutMs = 10_000;
   if (timeoutRaw) {
@@ -227,6 +230,7 @@ export function parseSettings(env: Env): StoreSettings {
   return {
     apiBaseUrl,
     storeOpen,
+    homeComingSoon,
     siteUrl,
     apiTimeoutMs,
     freeShippingThreshold,
