@@ -10,7 +10,12 @@ import { itemListJsonLd } from "@/lib/seo/item-list";
 import { jsonLdScript } from "@/lib/seo/json-ld";
 import { DEFAULT_SHARE_IMAGE, openGraph } from "@/lib/seo/open-graph";
 import { siteJsonLd } from "@/lib/seo/organization";
-import { PRIVATE_PATHS, robotsFor } from "@/lib/seo/robots";
+import {
+  PRIVATE_PATHS,
+  RESTRICTED_BOTS,
+  SEARCH_AND_ANSWER_BOTS,
+  robotsFor,
+} from "@/lib/seo/robots";
 
 const SITE = "https://haircraft.in";
 
@@ -85,9 +90,94 @@ describe("robots.txt", () => {
   it("on the live site lets search engines in, except private pages, and names the sitemap", () => {
     const robots = robotsFor({ siteUrl: SITE, allowIndexing: true });
     expect(robots.sitemap).toBe("https://haircraft.in/sitemap.xml");
-    expect(robots.rules).toEqual({ userAgent: "*", allow: "/", disallow: PRIVATE_PATHS });
+    expect(robots.rules).toContainEqual({ userAgent: "*", allow: "/", disallow: PRIVATE_PATHS });
     for (const path of ["/account", "/checkout", "/cart", "/bff/", "/search"])
       expect(PRIVATE_PATHS).toContain(path);
+  });
+
+  // What each crawler may fetch, read the way RFC 9309 says: the group naming the crawler
+  // (else `*`), the longest matching rule wins, Allow wins a tie.
+  const rulesOf = robotsFor({ siteUrl: SITE, allowIndexing: true }).rules;
+  const groups = (Array.isArray(rulesOf) ? rulesOf : [rulesOf]).map((g) => ({
+    agents: ([] as string[]).concat(g.userAgent ?? []).map((a) => a.toLowerCase()),
+    allow: ([] as string[]).concat(g.allow ?? []),
+    disallow: ([] as string[]).concat(g.disallow ?? []),
+  }));
+  const pattern = (p: string) =>
+    new RegExp(
+      `^${p
+        .replace(/[.+?^{}()|[\]\\]/g, "\\$&")
+        .replace(/\*/g, ".*")
+        .replace(/\\\$$/, "$")}`,
+    );
+  const mayFetch = (bot: string, path: string) => {
+    const group =
+      groups.find((g) => g.agents.includes(bot.toLowerCase())) ??
+      groups.find((g) => g.agents.includes("*"))!;
+    let best = { len: -1, allow: true };
+    for (const [list, allow] of [
+      [group.allow, true],
+      [group.disallow, false],
+    ] as const)
+      for (const rule of list)
+        if (
+          pattern(rule).test(path) &&
+          (rule.length > best.len || (rule.length === best.len && allow))
+        )
+          best = { len: rule.length, allow };
+    return best.allow;
+  };
+  const PUBLIC = [
+    "/",
+    "/product/halo-extensions",
+    "/shop/wigs",
+    "/guides/how-to-choose-hair-extensions",
+    "/sitemap.xml",
+    "/llms.txt",
+    "/_next/image?url=%2Fimages%2Fhome%2Fhero-banner-phone.webp&w=1200&q=90",
+  ];
+  const PRIVATE = [
+    "/account/orders",
+    "/checkout",
+    "/cart",
+    "/wishlist",
+    "/bff/signal",
+    "/search?q=wig",
+    "/product/x/review",
+  ];
+
+  it.each(SEARCH_AND_ANSWER_BOTS)("lets %s read the shop but not private pages", (bot) => {
+    for (const path of PUBLIC) expect(mayFetch(bot, path), path).toBe(true);
+    for (const path of PRIVATE) expect(mayFetch(bot, path), path).toBe(false);
+  });
+
+  it.each(RESTRICTED_BOTS)("keeps %s out of the whole site", (bot) => {
+    for (const path of [...PUBLIC, ...PRIVATE]) expect(mayFetch(bot, path), path).toBe(false);
+  });
+
+  it("names exactly the approved crawlers, and treats any other one like before", () => {
+    expect(SEARCH_AND_ANSWER_BOTS).toEqual([
+      "Googlebot",
+      "bingbot",
+      "OAI-SearchBot",
+      "ChatGPT-User",
+      "PerplexityBot",
+      "Perplexity-User",
+      "Claude-SearchBot",
+      "Claude-User",
+      "Applebot",
+      "Google-Extended",
+    ]);
+    expect(RESTRICTED_BOTS).toEqual(["GPTBot", "ClaudeBot", "CCBot"]);
+    for (const bot of ["DuckDuckBot", "YandexBot", "facebookexternalhit", "Applebot-Extended"]) {
+      expect(mayFetch(bot, "/product/halo-extensions")).toBe(true);
+      expect(mayFetch(bot, "/account")).toBe(false);
+    }
+  });
+
+  it("still keeps everything out when indexing is off, AI crawlers included", () => {
+    const off = robotsFor({ siteUrl: SITE, allowIndexing: false });
+    expect(off.rules).toEqual({ userAgent: "*", disallow: "/" });
   });
 });
 
