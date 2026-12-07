@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { MotionConfig, motion, type Variants } from "framer-motion";
 import { flipkartProducts } from "./links";
-import { AmazonButton, FlipkartButton } from "./marketplace-buttons";
+import { AmazonButton, FlipkartButton, InstagramButton } from "./marketplace-buttons";
 
 const container: Variants = {
   hidden: {},
@@ -86,6 +86,10 @@ export default function ShopNow() {
           >
             <AmazonButton />
             <FlipkartButton products={flipkartProducts} />
+          </motion.div>
+
+          <motion.div variants={fadeUp} className="mt-4 w-full max-w-md px-4 sm:px-5">
+            <InstagramButton />
           </motion.div>
 
           <motion.div

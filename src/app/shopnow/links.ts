@@ -10,6 +10,12 @@ export const amazon = {
   event: "Click_ShopAmazon",
 };
 
+/** HairCraft on Instagram (the same profile the shop links to). */
+export const instagram = {
+  href: "https://www.instagram.com/hair.craftindia/",
+  event: "Click_Instagram",
+};
+
 /** HairCraft on Flipkart: the general link, shown as "See all on Flipkart". */
 export const flipkart = {
   href: "https://dl.flipkart.com/s/6hqlE8NNNN",
