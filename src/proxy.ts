@@ -73,7 +73,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(new URL(decision.to, request.url));
   }
   if (decision.action === "redirect") {
-    return NextResponse.redirect(new URL(decision.to, request.url), 308);
+    return NextResponse.redirect(new URL(decision.to, request.url), decision.temporary ? 307 : 308);
   }
 
   const production = process.env.NODE_ENV === "production";

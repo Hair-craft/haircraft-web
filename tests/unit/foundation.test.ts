@@ -121,8 +121,13 @@ describe("coming-soon gate", () => {
     expect(gateDecision(COMING_SOON_PATH, true)).toEqual({ action: "redirect", to: "/" });
   });
 
-  it("with HOME_COMING_SOON, shows Coming soon at the home page only", () => {
-    expect(gateDecision("/", true, true)).toEqual({ action: "rewrite", to: COMING_SOON_PATH });
+  it("with HOME_COMING_SOON, sends the home page (only) to Coming soon, temporarily", () => {
+    expect(gateDecision("/", true, true)).toEqual({
+      action: "redirect",
+      to: COMING_SOON_PATH,
+      temporary: true,
+    });
+    expect(gateDecision(COMING_SOON_PATH, true, true)).toEqual({ action: "next" });
     for (const path of ["/shop", "/shop/wigs", "/product/halo-extensions", "/cart", "/checkout"]) {
       expect(gateDecision(path, true, true)).toEqual({ action: "next" });
     }
