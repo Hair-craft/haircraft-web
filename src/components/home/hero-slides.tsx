@@ -55,18 +55,28 @@ export function HeroSlides({ labels, children }: { labels: string[]; children: R
     setIndex(((to % count) + count) % count);
   };
 
-  // The later slides' pictures: a moment after the page has loaded.
+  // The later slides' pictures: once the page has loaded and shortly before the first change
+  // (SLIDE_SECONDS), when the browser is idle, so they don't share the connection with the
+  // rest of the page as it loads (2026-12-05: about 120 KB on phones).
   useEffect(() => {
     if (count < 2) return;
+    const shown = performance.now();
     let timer = 0;
+    let idle = 0;
     const start = () => {
-      timer = window.setTimeout(() => setLater(true), 800);
+      const wait = Math.max(800, (SLIDE_SECONDS - 2.5) * 1000 - (performance.now() - shown));
+      timer = window.setTimeout(() => {
+        if ("requestIdleCallback" in window)
+          idle = window.requestIdleCallback(() => setLater(true), { timeout: 1000 });
+        else setLater(true);
+      }, wait);
     };
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
     return () => {
       window.removeEventListener("load", start);
       window.clearTimeout(timer);
+      if (idle) window.cancelIdleCallback(idle);
     };
   }, [count]);
 

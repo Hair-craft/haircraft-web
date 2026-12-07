@@ -28,6 +28,27 @@ export function BeforeAfter({ before, after }: { before: CompareClip; after: Com
   const box = useRef<HTMLDivElement>(null);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const [position, setPosition] = useState(50);
+  // The first frames (about 70 KB) load only as the section nears the screen, so they never
+  // compete with the hero picture on the way in (2026-12-05).
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const element = box.current;
+    if (!element || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: "1200px 0px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const element = box.current;
@@ -85,7 +106,7 @@ export function BeforeAfter({ before, after }: { before: CompareClip; after: Com
             videos.current[i] = el;
           }}
           src={clip.src}
-          poster={clip.poster}
+          poster={near ? clip.poster : undefined}
           aria-label={clip.label}
           muted
           loop
