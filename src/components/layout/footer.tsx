@@ -103,16 +103,24 @@ export async function Footer() {
             </span>
             100% human hair
           </p>
-          <SocialLinks />
         </div>
-        <FooterLinks
-          title="Quick Shop"
-          links={[
-            { label: "All products", href: routes.shop },
-            ...categories,
-            { label: "Search", href: routes.search },
-          ]}
-        />
+        {/* Social logos under Quick Shop (owner, 2026-12-08). */}
+        <div className="flex flex-col gap-8">
+          <FooterLinks
+            title="Quick Shop"
+            links={[
+              { label: "All products", href: routes.shop },
+              ...categories,
+              { label: "Search", href: routes.search },
+            ]}
+          />
+          {business.socialProfiles.length > 0 ? (
+            <div>
+              <h2 className="font-display text-lg font-semibold">Follow us on</h2>
+              <SocialLinks className="mt-2 -ml-1.5" />
+            </div>
+          ) : null}
+        </div>
         <div>
           <FooterLinks title="Customer Care & Guides" links={help} />
           {whatsapp ? (
