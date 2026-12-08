@@ -6,6 +6,8 @@ import { type BrandPromise } from "./copy";
 import { heroImage, type HeroSlide, shownHeroSlides } from "./home-images";
 import { HeroSlides, LateImage } from "./hero-slides";
 import { getHomeContent } from "@/lib/api/home";
+import { getSiteAssets, type SiteAssets, siteSrc } from "@/lib/api/site-assets";
+import { getSiteTexts, siteAlt, type SiteTexts, siteWords } from "@/lib/api/site-texts";
 
 /*
  * The elegant italic of the older hero (owner, 2026-11-03), now for
@@ -100,7 +102,9 @@ function HeroPicture({
   mobileSrc,
   phoneSrc,
   first,
+  alt,
 }: {
+  alt: string;
   desktopSrc: string;
   mobileSrc: string;
   /**
@@ -146,7 +150,7 @@ function HeroPicture({
           src={phone.src}
           srcSet={phone.srcSet}
           sizes={phone.sizes}
-          alt={heroImage.alt}
+          alt={alt}
           // 16:9, the banners from 640 px up: their width is worked out from these before the
           // picture arrives, so they must match (a square here moved the desktop banner).
           width={2240}
@@ -192,24 +196,35 @@ function Badge({ children, className = "" }: { children: ReactNode; className?: 
 }
 
 /** The headline, shown on the stylist slide (and to screen readers when that slide is off). */
-function Headline({ className }: { className: string }) {
+function Headline({ className, texts }: { className: string; texts: SiteTexts }) {
   return (
     <h1 className={className}>
-      {/* The owner's banner words (2026-11-20). */}
-      Fuller Hair, A More <em className={scriptClass}>Confident You</em>
+      {/* The owner's banner words (2026-11-20); staff can change them in Site images (2026-12-08). */}
+      {siteWords(texts, "hero-stylist", "headline", "Fuller Hair, A More")}{" "}
+      <em className={scriptClass}>{siteWords(texts, "hero-stylist", "accent", "Confident You")}</em>
     </h1>
   );
 }
 
 /** The first slide: the words on the cream and the stylist at her table (see `HeroPicture`). */
-function StylistSlide({ first }: { first: boolean }) {
+function StylistSlide({
+  first,
+  assets,
+  texts,
+}: {
+  first: boolean;
+  assets: SiteAssets;
+  texts: SiteTexts;
+}) {
   return (
     <div className="relative md:flex md:h-full md:items-center">
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-6 sm:px-6 sm:pt-8 md:pt-6 md:pb-16 lg:pb-24 xl:pt-10 xl:pb-32">
         <div className="flex max-w-xl flex-col items-start gap-3 sm:gap-4 md:w-[40%] md:gap-3 lg:w-[42%] lg:gap-5 xl:w-[46%] xl:max-w-2xl min-[112.5rem]:w-[60%] min-[112.5rem]:max-w-[46rem] min-[112.5rem]:gap-6">
           {/* The badge a little higher than the headline (owner, 2026-11-20). */}
-          <Badge className="hc-rise">100% Real Human Hair</Badge>
-          <Headline className={`hc-rise hc-delay ${headlineClass}`} />
+          <Badge className="hc-rise">
+            {siteWords(texts, "hero-stylist", "badge", "100% Real Human Hair")}
+          </Badge>
+          <Headline className={`hc-rise hc-delay ${headlineClass}`} texts={texts} />
         </div>
       </div>
       {/*
@@ -220,10 +235,15 @@ function StylistSlide({ first }: { first: boolean }) {
       <div className="relative mt-3 w-full overflow-hidden bg-[#e0e9d2] pb-6 sm:mt-2 sm:pb-8 md:absolute md:inset-0 md:mt-0 md:bg-transparent md:pb-0">
         <div className="relative aspect-square w-full overflow-hidden sm:aspect-[4/3] md:absolute md:inset-0 md:aspect-auto">
           <HeroPicture
-            desktopSrc={heroImage.src}
-            mobileSrc={heroImage.mobile}
-            phoneSrc={heroImage.phone}
+            desktopSrc={siteSrc(assets, "hero-stylist-desktop", heroImage.src)}
+            mobileSrc={siteSrc(assets, "hero-stylist-tablet", heroImage.mobile)}
+            phoneSrc={siteSrc(assets, "hero-stylist-phone", heroImage.phone)}
             first={first}
+            alt={siteAlt(
+              texts,
+              ["hero-stylist-desktop", "hero-stylist-tablet", "hero-stylist-phone"],
+              heroImage.alt,
+            )}
           />
         </div>
         {/* Phones: the photo starts under the words, its top edge softened into the cream. */}
@@ -251,13 +271,21 @@ function StylistSlide({ first }: { first: boolean }) {
 function ToppersSlide({
   slide,
   first,
+  assets,
+  texts,
 }: {
   slide: Extract<HeroSlide, { key: "toppers" }>;
   first: boolean;
+  assets: SiteAssets;
+  texts: SiteTexts;
 }) {
   // As framed below: the whole width from tablets up; phones the whole width, 75% from 640 px.
-  const desktop = bannerSource(slide.desktop, "100vw");
-  const phone = bannerSource(slide.mobile, "(min-width: 640px) 75vw, 100vw");
+  // Staff can replace either picture in the admin's Site images (owner, 2026-12-08).
+  const desktop = bannerSource(siteSrc(assets, "hero-toppers-desktop", slide.desktop), "100vw");
+  const phone = bannerSource(
+    siteSrc(assets, "hero-toppers-phone", slide.mobile),
+    "(min-width: 640px) 75vw, 100vw",
+  );
   if (first)
     for (const [banner, media] of [
       [desktop, "(min-width: 768px)"],
@@ -273,11 +301,15 @@ function ToppersSlide({
     <div className="relative h-full min-h-[calc(100vw+10rem)] overflow-hidden bg-[#ecded3] sm:min-h-[calc(75vw+12rem)] md:min-h-0 md:bg-transparent">
       <div className="relative z-20 px-5 pt-6 sm:px-6 sm:pt-8 md:absolute md:top-[9%] md:right-[2.5%] md:p-0 xl:top-[10%]">
         <div className="flex max-w-xl flex-col items-start gap-3 sm:gap-4 md:gap-3 lg:gap-5 xl:max-w-2xl min-[112.5rem]:max-w-[46rem] min-[112.5rem]:gap-6">
-          <Badge>{slide.tagline}</Badge>
+          <Badge>{siteWords(texts, "hero-toppers", "badge", slide.tagline)}</Badge>
           <p className={headlineClass}>
             {/* Each line whole, as in the first banner, so the words stay in the open space. */}
-            <span className="md:whitespace-nowrap">{slide.headline[0]}</span>{" "}
-            <em className={`${scriptClass} md:whitespace-nowrap`}>{slide.headline[1]}</em>
+            <span className="md:whitespace-nowrap">
+              {siteWords(texts, "hero-toppers", "headline", slide.headline[0])}
+            </span>{" "}
+            <em className={`${scriptClass} md:whitespace-nowrap`}>
+              {siteWords(texts, "hero-toppers", "accent", slide.headline[1])}
+            </em>
           </p>
         </div>
       </div>
@@ -301,7 +333,7 @@ function ToppersSlide({
             src={phone.src}
             srcSet={phone.srcSet}
             sizes={phone.sizes}
-            alt={slide.alt}
+            alt={siteAlt(texts, ["hero-toppers-desktop", "hero-toppers-phone"], slide.alt)}
             width={1890}
             height={3780}
             fetchPriority={first ? "high" : "low"}
@@ -321,17 +353,29 @@ function ToppersSlide({
 
 export async function Hero() {
   // The slides the admin left on (owner, 2026-11-26), else every one.
-  const slides = shownHeroSlides((await getHomeContent())?.slides);
+  // Both come from the API's cache (tag `home`); either falls back to the built-in files.
+  const [content, assets, texts] = await Promise.all([
+    getHomeContent(),
+    getSiteAssets(),
+    getSiteTexts(),
+  ]);
+  const slides = shownHeroSlides(content?.slides);
   const withWords = slides.some((slide) => slide.key === "stylist");
   return (
     <section className="hc-shutter sticky top-0 z-0 w-full overflow-hidden bg-[#fbf6f2] md:h-[min(48vw,calc(100svh-7.5rem))] md:min-h-[24rem]">
-      {!withWords && <Headline className="sr-only" />}
+      {!withWords && <Headline className="sr-only" texts={texts} />}
       <HeroSlides labels={slides.map((slide) => slide.label)}>
         {slides.map((slide, i) =>
           slide.key === "stylist" ? (
-            <StylistSlide key={slide.key} first={i === 0} />
+            <StylistSlide key={slide.key} first={i === 0} assets={assets} texts={texts} />
           ) : (
-            <ToppersSlide key={slide.key} slide={slide} first={i === 0} />
+            <ToppersSlide
+              key={slide.key}
+              slide={slide}
+              first={i === 0}
+              assets={assets}
+              texts={texts}
+            />
           ),
         )}
       </HeroSlides>

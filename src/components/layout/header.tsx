@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { HeaderSearch } from "@/components/search/header-search";
@@ -14,6 +13,7 @@ import { whatsappChatHref } from "@/lib/info/contact";
 import { CategoryMenu } from "./category-menu";
 import { MobileMenu } from "./mobile-menu";
 import { categoryNav, routes, type NavItem } from "./nav";
+import { SiteLogo } from "@/components/layout/site-logo";
 
 const iconLink =
   "rounded-full p-2 transition-colors hover:bg-deep/5 focus-visible:outline-2 focus-visible:outline-deep";
@@ -62,14 +62,7 @@ export async function Header() {
           href={routes.home}
           className="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-deep"
         >
-          <Image
-            src="/images/logo.png"
-            alt="HairCraft home"
-            width={73}
-            height={64}
-            loading="eager"
-            className="h-9 w-auto lg:h-10"
-          />
+          <SiteLogo alt="HairCraft home" eager className="h-9 w-auto lg:h-10" />
           <span aria-hidden className="hidden flex-col xl:flex">
             <span className="font-display text-xl leading-none font-semibold tracking-tight text-deep">
               HairCraft

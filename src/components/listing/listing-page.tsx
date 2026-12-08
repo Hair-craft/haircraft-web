@@ -37,6 +37,9 @@ import {
 import { getShopPolicies } from "@/lib/api/shop";
 import { jsonLdScript } from "@/lib/seo/json-ld";
 import { ListingProvider, ListingResults } from "./listing-provider";
+import { ComparePhotos } from "./compare-photos";
+import { getSiteAssets, listingCompare } from "@/lib/api/site-assets";
+import { getSiteTexts, siteAlt } from "@/lib/api/site-texts";
 
 const SHOP_DESCRIPTION =
   "Clip-ins, hair toppers, tape-ins, wigs and ponytails in 100% human hair, in every length, colour and texture. Shop online with delivery across India.";
@@ -221,6 +224,20 @@ export async function ListingPage({
         ? found.category.description
         : SHOP_DESCRIPTION;
 
+  // The category's before / after photos (owner, 2026-12-08), on category pages only.
+  const topCategory = found ? (found.ancestors[0] ?? found.category) : undefined;
+  const compare =
+    !search && !concern && topCategory
+      ? listingCompare(await getSiteAssets(), topCategory.id)
+      : null;
+  // Staff's descriptions (Site images), kept after "Before:" / "After:" for screen readers.
+  const texts = compare ? await getSiteTexts() : null;
+  const photoAlt = (side: "before" | "after", word: string) =>
+    `${word}: ${
+      (texts && topCategory && siteAlt(texts, `listing-${topCategory.id}-${side}`, "")) ||
+      topCategory?.name
+    }`;
+
   const header = (
     <header>
       <Breadcrumbs trail={trail} siteUrl={siteUrl} />
@@ -230,29 +247,46 @@ export async function ListingPage({
           aria-hidden
           className="pointer-events-none absolute -top-16 -right-16 size-80 rounded-full bg-mint opacity-70 blur-3xl"
         />
-        <div className="relative max-w-3xl">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-sage px-3 py-1 text-[0.65rem] font-bold tracking-wider text-sage-ink uppercase shadow-sm">
-            <span aria-hidden className="text-gold">
-              ✦
-            </span>
-            {eyebrow}
-          </p>
-          <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight break-words sm:text-4xl">
-            {title}
-          </h1>
-          {description ? (
-            <p className="mt-4 leading-relaxed text-muted sm:text-lg">{description}</p>
+        <div
+          className={cx(
+            "relative",
+            compare &&
+              "md:grid md:grid-cols-[minmax(0,1fr)_15rem] md:items-center md:gap-10 lg:grid-cols-[minmax(0,1fr)_17rem]",
+          )}
+        >
+          <div className="min-w-0">
+            <div className="relative max-w-3xl">
+              <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-sage px-3 py-1 text-[0.65rem] font-bold tracking-wider text-sage-ink uppercase shadow-sm">
+                <span aria-hidden className="text-gold">
+                  ✦
+                </span>
+                {eyebrow}
+              </p>
+              <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight break-words sm:text-4xl">
+                {title}
+              </h1>
+              {description ? (
+                <p className="mt-4 leading-relaxed text-muted sm:text-lg">{description}</p>
+              ) : null}
+            </div>
+            {search ? (
+              <div className="relative mt-6">
+                <SearchForm q={q} />
+              </div>
+            ) : concern ? (
+              <ConcernCategoryLinks concern={concern} />
+            ) : tree ? (
+              <SubCategoryLinks tree={tree} found={found ?? null} />
+            ) : null}
+          </div>
+          {compare && topCategory ? (
+            <ComparePhotos
+              className="mx-auto mt-6 max-w-[20rem] md:mt-0 md:max-w-none"
+              before={{ src: compare.before, alt: photoAlt("before", "Before") }}
+              after={{ src: compare.after, alt: photoAlt("after", "After") }}
+            />
           ) : null}
         </div>
-        {search ? (
-          <div className="relative mt-6">
-            <SearchForm q={q} />
-          </div>
-        ) : concern ? (
-          <ConcernCategoryLinks concern={concern} />
-        ) : tree ? (
-          <SubCategoryLinks tree={tree} found={found ?? null} />
-        ) : null}
       </div>
     </header>
   );

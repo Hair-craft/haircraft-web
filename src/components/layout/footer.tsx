@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { business } from "@/content/business";
 import { INFO_PAGES } from "@/content/pages";
@@ -8,6 +7,7 @@ import { isApiError } from "@/lib/api/errors";
 import { displayPhone, whatsappChatHref } from "@/lib/info/contact";
 import { categoryNav, routes } from "./nav";
 import { CookieSettingsButton } from "@/components/analytics/consent-banner";
+import { SiteLogo } from "@/components/layout/site-logo";
 
 const link = (slug: string) => {
   const page = INFO_PAGES.find((p) => p.slug === slug)!;
@@ -62,13 +62,7 @@ export async function Footer() {
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 pt-14 pb-10 sm:px-6 lg:grid-cols-4">
         <div className="col-span-2 flex flex-col gap-4 lg:col-span-1">
           <div className="flex items-center gap-3">
-            <Image
-              src="/images/logo.png"
-              alt="HairCraft"
-              width={73}
-              height={64}
-              className="h-10 w-auto"
-            />
+            <SiteLogo alt="HairCraft" className="h-10 w-auto" />
             <span className="flex flex-col">
               <span className="font-display text-lg font-semibold tracking-tight">HairCraft</span>
               <span className="text-[0.625rem] font-bold tracking-[0.15em] text-gold-ink uppercase">

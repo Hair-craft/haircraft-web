@@ -19,7 +19,10 @@ import { getFaqs } from "@/lib/api/faqs";
 import { getHomeContent } from "@/lib/api/home";
 import { faqJsonLd } from "./content";
 import { FaqAccordion } from "./faq-accordion";
-import { storyImage } from "./home-images";
+import { compareVideos, storyImage } from "./home-images";
+import { getSiteAssets, type SiteAssets } from "@/lib/api/site-assets";
+import { getSiteTexts, siteAlt, type SiteTexts, siteWords } from "@/lib/api/site-texts";
+import { StoryVideo } from "./story-video";
 import { PhotoDeck } from "./photo-deck";
 import { HOME_REVIEW_COUNT } from "@/lib/home/review-cards";
 import { ReviewTiltCards } from "./review-tilt-cards";
@@ -153,12 +156,31 @@ export async function PromiseStrip() {
 
 // ── Before and after ────────────────────────────────────────────────
 
+/** A Before or After video: the one staff chose in Site images, else the built-in one. */
+function compareVideo(
+  assets: SiteAssets,
+  key: string,
+  builtIn: { src: string; poster: string; label: string },
+  texts: SiteTexts,
+) {
+  const file = assets[key];
+  // Staff's description (Site images, 2026-12-08), else the built-in one.
+  const label = siteAlt(texts, key, builtIn.label);
+  return file?.kind === "video"
+    ? { src: file.url, poster: file.posterUrl ?? builtIn.poster, label }
+    : { ...builtIn, label };
+}
+
 /**
  * Before and after (owner, 2026-11-25), in place of "Shop by category": the
  * owner's two videos (2026-11-26) of thinning hair and of fuller, glossy hair, compared
- * by moving across the photo (see before-after.tsx). No data to load.
+ * by moving across the photo (see before-after.tsx). Staff can replace either video in
+ * the admin's Site images (owner, 2026-12-08).
  */
-export function BeforeAfterSection() {
+export async function BeforeAfterSection() {
+  const [assets, texts] = await Promise.all([getSiteAssets(), getSiteTexts()]);
+  // Staff can change these words in Site images (owner, 2026-12-08).
+  const words = (field: string, builtIn: string) => siteWords(texts, "compare", field, builtIn);
   return (
     <section aria-labelledby="results-heading" className={`${shell} py-12`}>
       <div className="mx-auto grid max-w-5xl items-center gap-8 md:grid-cols-[1fr_minmax(0,26rem)] md:gap-12 lg:gap-16">
@@ -171,32 +193,26 @@ export function BeforeAfterSection() {
             id="results-heading"
             className="mt-3 font-display text-4xl leading-tight font-medium tracking-tight sm:text-5xl lg:text-6xl"
           >
-            See the difference
+            {words("heading", "See the difference")}
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-muted sm:text-xl">
-            From thinning to fuller, glossier hair. Move across the photo to compare before and
-            after.
+            {words(
+              "line",
+              "From thinning to fuller, glossier hair. Move across the photo to compare before and after.",
+            )}
           </p>
           <Link
             href={routes.shop}
             className="mt-7 inline-flex items-center gap-1.5 text-base font-semibold transition-colors hover:text-gold-ink focus-visible:outline-2 focus-visible:outline-deep sm:text-lg"
           >
-            Shop all human hair
+            {words("link", "Shop all human hair")}
             <ChevronRightIcon width={20} height={20} />
           </Link>
         </div>
         <div className="mx-auto w-full max-w-[22rem] md:max-w-none">
           <BeforeAfter
-            before={{
-              src: "/videos/before-hair.mp4",
-              poster: "/videos/before-hair-poster.webp",
-              label: "Before: a woman shows her thinning hair at the parting",
-            }}
-            after={{
-              src: "/videos/after-hair.mp4",
-              poster: "/videos/after-hair-poster.webp",
-              label: "After: the same woman with fuller, glossy, long hair",
-            }}
+            before={compareVideo(assets, "compare-before", compareVideos.before, texts)}
+            after={compareVideo(assets, "compare-after", compareVideos.after, texts)}
           />
         </div>
       </div>
@@ -304,25 +320,40 @@ export function ConsultSection() {
 // ── Our story ───────────────────────────────────────────────────────────
 
 /**
- * The story's photo on the left (whole, uncropped) and its words on the
- * right (owner, 2026-11-05); on phones the photo comes first. The words are
+ * The story's photo on the left (whole, uncropped) and its words on the right (owner,
+ * 2026-11-05); on phones the photo comes first. Staff can replace the photo with another
+ * 3:4 photo or a 3:4 video in the admin's Site images (owner, 2026-12-08). The words are
  * the story's opening, cut off after three lines; the rest is on /about.
  */
-export function StorySection() {
+export async function StorySection() {
+  const [assets, texts] = await Promise.all([getSiteAssets(), getSiteTexts()]);
+  const file = assets["story"];
+  // Staff can change the words and the description in Site images (owner, 2026-12-08).
+  const heading = texts.sections["story"]?.heading?.trim();
+  const description = siteAlt(texts, "story", "");
   return (
     <section
       aria-labelledby="story-heading"
       className={`${shell} grid items-center gap-8 py-10 sm:grid-cols-[minmax(0,22rem)_1fr] sm:gap-10 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16`}
     >
-      {/* The photo's own 3:4 shape, so the whole picture shows uncropped. */}
+      {/* The photo's own 3:4 shape (a replaced photo or video has it too), uncropped. */}
       <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-sand shadow-sm">
-        <Image
-          src={storyImage.src}
-          alt={storyImage.alt}
-          fill
-          sizes="(min-width: 1024px) 26rem, (min-width: 640px) 22rem, 92vw"
-          className="object-cover"
-        />
+        {file?.kind === "video" ? (
+          <StoryVideo
+            src={file.url}
+            poster={file.posterUrl}
+            label={description || "The HairCraft story"}
+          />
+        ) : (
+          <Image
+            src={file?.kind === "image" ? file.url : storyImage.src}
+            // A replaced photo isn't described by the built-in one's words.
+            alt={description || (file?.kind === "image" ? "The HairCraft story" : storyImage.alt)}
+            fill
+            sizes="(min-width: 1024px) 26rem, (min-width: 640px) 22rem, 92vw"
+            className="object-cover"
+          />
+        )}
       </div>
       <div className="flex flex-col gap-4">
         <p className="text-[0.65rem] font-bold tracking-[0.2em] text-gold-ink uppercase">
@@ -332,10 +363,16 @@ export function StorySection() {
           id="story-heading"
           className="font-display text-3xl leading-tight font-semibold sm:text-4xl"
         >
-          Crafted for the way <em className="text-gold-ink">you</em> wear your hair.
+          {heading ?? (
+            <>
+              Crafted for the way <em className="text-gold-ink">you</em> wear your hair.
+            </>
+          )}
         </h2>
         {/* The story's opening, cut off after three lines; the rest is on /about. */}
-        <p className="line-clamp-3 max-w-xl leading-relaxed text-muted">{story.paragraphs[0]}</p>
+        <p className="line-clamp-3 max-w-xl leading-relaxed text-muted">
+          {siteWords(texts, "story", "paragraph", story.paragraphs[0])}
+        </p>
         <Link
           href="/about"
           className="w-fit font-semibold underline decoration-gold underline-offset-4 hover:decoration-deep"

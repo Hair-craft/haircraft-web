@@ -57,7 +57,7 @@ test.describe("home page", () => {
       /Cormorant.?Garamond/,
     );
     // The owner's photo (2026-11-20), to the right edge, with the words on its cream left side.
-    const photo = page.locator('img[src*="%2Fimages%2Fhome%2Fhero-banner-6.jpg"]');
+    const photo = page.locator('img[src*="%2Fimages%2Fhome%2Fhero-banner-desktop.webp"]');
     await expect(photo).toHaveCount(1);
     const box = await photo.boundingBox();
     expect(box!.x + box!.width).toBeGreaterThanOrEqual((page.viewportSize()?.width ?? 0) - 1);
@@ -114,7 +114,7 @@ test.describe("home page", () => {
     ]) {
       await page.setViewportSize(viewport);
       await page.goto(OPEN + "/");
-      const photo = page.locator('img[src*="%2Fimages%2Fhome%2Fhero-banner-6.jpg"]');
+      const photo = page.locator('img[src*="%2Fimages%2Fhome%2Fhero-banner-desktop.webp"]');
       const hero = (await page.locator("section.hc-shutter").boundingBox())!;
       // The photo's frame (the photo itself zooms in gently as the page opens).
       const box = (await photo.locator("..").boundingBox())!;

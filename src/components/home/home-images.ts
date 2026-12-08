@@ -71,7 +71,25 @@ export function shownHeroSlides(
   return shown.length > 0 ? shown : [...heroSlides];
 }
 
+/**
+ * Our story's built-in photo (3:4). Staff can replace it in the admin's Site images with
+ * another photo or a video (owner, 2026-12-08); see `StorySection`.
+ */
 export const storyImage: HomeImage = {
   src: "/images/home/story.webp",
   alt: "A smiling woman wearing a long, wavy, warm brown HairCraft wig",
+};
+
+/** The Before and After videos' built-in files (replaceable in Site images). */
+export const compareVideos = {
+  before: {
+    src: "/videos/before-hair.mp4",
+    poster: "/videos/before-hair-poster.webp",
+    label: "Before: a woman shows her thinning hair at the parting",
+  },
+  after: {
+    src: "/videos/after-hair.mp4",
+    poster: "/videos/after-hair-poster.webp",
+    label: "After: the same woman with fuller, glossy, long hair",
+  },
 };
