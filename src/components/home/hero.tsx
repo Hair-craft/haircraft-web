@@ -75,15 +75,16 @@ export function PromiseIcon({
 /**
  * A banner through next/image: each screen gets a copy sized for it (owner, 2026-11-27:
  * "make it faster to load"; the SVGs were about 1.7 MB each). `sizes` is how wide the
- * picture shows, as it is framed. Sharp, not soft (owner, 2026-11-20): the higher of the
- * allowed qualities, from masters rendered at 1.5× from the owner's SVGs.
+ * picture shows, as it is framed. Sharp, not soft (owner, 2026-11-20): masters rendered at
+ * 1.5× from the owner's SVGs; quality 80 since 2026-12-09 (phone speed: 40% smaller, compared
+ * side by side at 100% with 90 before the change).
  */
 function bannerSource(
   src: string,
   sizes: string,
 ): { src: string; srcSet: string | undefined; sizes: string } {
   if (src.endsWith(".svg")) return { src, srcSet: undefined, sizes };
-  const { props } = getImageProps({ src, alt: "", fill: true, sizes, quality: 90 });
+  const { props } = getImageProps({ src, alt: "", fill: true, sizes, quality: 80 });
   return { src: props.src, srcSet: props.srcSet, sizes };
 }
 

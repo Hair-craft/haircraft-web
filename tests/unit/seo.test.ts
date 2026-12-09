@@ -134,7 +134,7 @@ describe("robots.txt", () => {
     "/guides/how-to-choose-hair-extensions",
     "/sitemap.xml",
     "/llms.txt",
-    "/_next/image?url=%2Fimages%2Fhome%2Fhero-banner-phone.webp&w=1200&q=90",
+    "/_next/image?url=%2Fimages%2Fhome%2Fhero-banner-phone.webp&w=1200&q=80",
   ];
   const PRIVATE = [
     "/account/orders",

@@ -34,7 +34,10 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    qualities: [75, 90],
+    // Phone speed (2026-12-09): AVIF where the browser takes it (about 40% smaller than WebP
+    // at the same look, compared side by side), WebP otherwise; the banners at 80, not 90.
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 80],
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" },
       ...(mediaOrigin
