@@ -53,3 +53,4 @@ dev/
 | 2026-10-31 | redesign-emerald            | [plan](plan/2026-10-31-redesign-emerald.md)              | [status](status/2026-10-31-redesign-emerald.md)            | [testing](testing/2026-10-31-redesign-emerald.md)            | Pending |
 | 2026-12-10 | phone speed: other pages (fonts) | [plan](plan/2026-12-10-phone-speed-other-pages.md) | [status](status/2026-12-10-phone-speed-other-pages.md) | | Deployed 2026-12-10 |
 | 2026-12-10 | quiet bot errors (fake server-action ids) | [plan](plan/2026-12-10-quiet-bot-errors.md) | [status](status/2026-12-10-quiet-bot-errors.md) | | Deployed 2026-12-10 |
+| 2026-12-10 | accessibility check (audit + review button name) | — | [status](status/2026-12-10-accessibility-check.md) | | Fix built, not deployed |

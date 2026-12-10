@@ -145,7 +145,9 @@ export function ReviewTiltCards({ reviews }: { reviews: FeaturedReview[] }) {
                     <button
                       type="button"
                       onClick={() => toggle(i)}
-                      aria-label={`Read ${review.reviewerName}'s review of ${product.name}`}
+                      // Starts with the words on the button, so voice control ("click Read review")
+                      // finds it (WCAG 2.5.3, label in name; Lighthouse, 2026-12-10).
+                      aria-label={`Read review by ${review.reviewerName} of ${product.name}`}
                       className="mt-1 text-[0.65rem] font-bold tracking-wider uppercase underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-white"
                     >
                       Read review ↻
