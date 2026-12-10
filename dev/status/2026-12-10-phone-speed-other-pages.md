@@ -39,3 +39,18 @@ Screenshots before and after match pixel for pixel, except the moving top bar. �
 ## After deploy
 
 Measure again with Lighthouse (mobile) on product, listing and cart, as in the plan.
+
+## Deployed 2026-12-10 (`deploy-2026-12-10a.sh`, store `fb50eae` → `74af812`)
+
+Live font downloads (Pixel 5): product, listing, cart 141 KB (were 259–335 KB); home 131 KB (was 282 KB).
+Font preloads are sent in the `Link` response header (the deploy's HTML count of 0 was the wrong place to look).
+
+Lighthouse mobile, live, 2 runs each:
+
+| Page | Score before | Score after | LCP before | LCP after | Page before | Page after |
+|---|---|---|---|---|---|---|
+| Product | 69 / 74 | 90 / 78 | 6.7 / 6.0 s | 3.5 / 5.4 s | 942 KB | 748 KB |
+| Listing | 75 / 74 | 77 / 75 | 6.4 s | 5.7 / 5.8 s | 624 KB | 506 KB |
+| Cart | 87 / 84 | 91 / 78 | 3.6 / 4.1 s | 3.2 / 5.0 s | 543 KB | 425 KB |
+
+The lower second runs had a 1.46 s server answer (vs ~0.5 s): the server distance, not the page.

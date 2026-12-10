@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { settings } from "@/lib/env";
 import { gateDecision } from "@/lib/gate";
+import { isMalformedActionRequest, NEXT_ACTION_HEADER } from "@/lib/bot-requests";
 import { clientFrom } from "@/lib/session/api";
 import {
   ACCESS_COOKIE,
@@ -60,6 +61,7 @@ const isSignInPage = (path: string) => path === "/sign-in" || path === "/registe
  * Runs before every page request (not for static files and images, see
  * `matcher`):
  *
+ * 0. made-up server-action ids from bots get a 400 (`lib/bot-requests.ts`)
  * 1. the coming-soon gate
  * 2. the session: when the access-token cookie has run out but the refresh
  *    token is there, refresh once (shared by requests arriving together),
@@ -67,6 +69,10 @@ const isSignInPage = (path: string) => path === "/sign-in" || path === "/registe
  * 3. account pages need a session; the sign-in pages don't make sense with one
  */
 export async function proxy(request: NextRequest) {
+  // Bots' made-up server-action ids: a plain 400, not a 500 and an error log line.
+  if (isMalformedActionRequest(request.headers.get(NEXT_ACTION_HEADER))) {
+    return new NextResponse(null, { status: 400 });
+  }
   const { storeOpen, homeComingSoon } = settings();
   const decision = gateDecision(request.nextUrl.pathname, storeOpen, homeComingSoon);
   if (decision.action === "rewrite") {
