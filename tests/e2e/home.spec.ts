@@ -106,8 +106,15 @@ test.describe("home page", () => {
       "aria-current",
       "true",
     );
-    // Still one h1 and one link to Shop all over the whole hero.
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    // Still one h1 (for screen readers, the first banner's words) and one link to Shop all.
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1).toHaveCount(1);
+    await expect(h1).toHaveText("Fuller Hair, A More Confident You");
+    // Back on the first banner: its own visible h1, still only one.
+    await page.getByRole("button", { name: /^Show banner 1:/ }).click();
+    await expect(slides.nth(0)).toBeVisible();
+    await expect(h1).toHaveCount(1);
+    await expect(h1).toBeVisible();
   });
 
   test("hero banner on a tablet: like desktop, the words on the left over the photo", async ({

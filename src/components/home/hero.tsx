@@ -361,11 +361,18 @@ export async function Hero() {
     getSiteTexts(),
   ]);
   const slides = shownHeroSlides(content?.slides);
-  const withWords = slides.some((slide) => slide.key === "stylist");
+  const wordsAt = slides.findIndex((slide) => slide.key === "stylist");
+  const withWords = wordsAt >= 0;
   return (
     <section className="hc-shutter sticky top-0 z-0 w-full overflow-hidden bg-[#fbf6f2] md:h-[min(48vw,calc(100svh-7.5rem))] md:min-h-[24rem]">
       {!withWords && <Headline className="sr-only" texts={texts} />}
-      <HeroSlides labels={slides.map((slide) => slide.label)}>
+      <HeroSlides
+        labels={slides.map((slide) => slide.label)}
+        // While another banner shows, the stylist slide (and its h1) is hidden from screen
+        // readers: the same headline stands in for it (2026-12-10).
+        heading={withWords ? <Headline className="sr-only" texts={texts} /> : undefined}
+        headingSlide={wordsAt}
+      >
         {slides.map((slide, i) =>
           slide.key === "stylist" ? (
             <StylistSlide key={slide.key} first={i === 0} assets={assets} texts={texts} />

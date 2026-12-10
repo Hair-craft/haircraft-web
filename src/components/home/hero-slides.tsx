@@ -41,8 +41,22 @@ export const SLIDE_SECONDS = 6;
  * on phones a swipe moves on or back.
  *
  * The whole hero opens Shop all (owner, 2026-11-20), whichever slide shows.
+ *
+ * `heading` is the page's h1 as screen-reader-only text, shown while another slide than
+ * `headingSlide` (the one with the visible h1) is on: the hidden slides are hidden from screen
+ * readers too, so the page always has exactly one h1 (2026-12-10).
  */
-export function HeroSlides({ labels, children }: { labels: string[]; children: ReactNode }) {
+export function HeroSlides({
+  labels,
+  heading,
+  headingSlide = -1,
+  children,
+}: {
+  labels: string[];
+  heading?: ReactNode;
+  headingSlide?: number;
+  children: ReactNode;
+}) {
   const slides = Children.toArray(children);
   const count = slides.length;
   const [index, setIndex] = useState(0);
@@ -113,6 +127,7 @@ export function HeroSlides({ labels, children }: { labels: string[]; children: R
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
+      {heading && index !== headingSlide ? heading : null}
       <Link
         href={routes.shop}
         aria-label="Shop all human hair"
