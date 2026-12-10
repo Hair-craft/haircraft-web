@@ -78,7 +78,11 @@ export default defineConfig({
       // A fresh compile each run (the old output would otherwise be read back in as input).
       command:
         "node -e \"require('fs').rmSync('dist-e2e',{recursive:true,force:true})\" && " +
-        "npx tsc -p tsconfig.build.json --outDir dist-e2e --incremental false && node dist-e2e/main.js",
+        "npx tsc -p tsconfig.build.json --outDir dist-e2e --incremental false && " +
+        // The test database gets the API's new migrations first (2026-12-10: it had fallen 13
+        // behind and every test failed). Only ever run, never revert; hc_e2e only (env below).
+        "node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:run -d dist-e2e/database/data-source.js && " +
+        "node dist-e2e/main.js",
       cwd: "../nestjs-haircraft",
       url: `${API}/health/live`,
       reuseExistingServer: false,

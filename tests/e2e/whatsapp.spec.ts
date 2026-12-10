@@ -14,6 +14,10 @@ test("the WhatsApp button sits bottom right on shop pages and opens the chat in 
     await expect(button(page), path).toBeVisible();
     await expect(button(page)).toHaveAttribute("href", CHAT);
     await expect(button(page)).toHaveAttribute("target", "_blank");
+    // In its own landmark, reachable like the header, main and footer (2026-12-10).
+    await expect(
+      page.getByRole("complementary", { name: "WhatsApp" }).getByRole("link"),
+    ).toHaveAttribute("href", CHAT);
   }
   const box = (await button(page).boundingBox())!;
   const viewport = page.viewportSize()!;

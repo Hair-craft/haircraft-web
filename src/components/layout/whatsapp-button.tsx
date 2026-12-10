@@ -19,21 +19,25 @@ export function WhatsAppButton() {
   const href = whatsappChatHref(business);
   if (!href) return null;
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Chat with us on WhatsApp (opens in a new tab)"
-      className="group fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg ring-4 shadow-deep/25 ring-white/70 transition hover:scale-105 hover:bg-[#1ebe5b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep active:scale-95 sm:right-6 sm:bottom-6 print:hidden"
-    >
-      <WhatsAppLogo />
-      {/* A label beside it on hover, for people with a mouse. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute right-full mr-3 hidden rounded-full bg-deep px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 sm:block"
+    // Its own landmark, so screen readers can reach it like the header, main and footer
+    // (accessibility check, 2026-12-10). The aside has no box of its own; the button is fixed.
+    <aside aria-label="WhatsApp" className="print:hidden">
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with us on WhatsApp (opens in a new tab)"
+        className="group fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg ring-4 shadow-deep/25 ring-white/70 transition hover:scale-105 hover:bg-[#1ebe5b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep active:scale-95 sm:right-6 sm:bottom-6 print:hidden"
       >
-        Chat with us
-      </span>
-    </a>
+        <WhatsAppLogo />
+        {/* A label beside it on hover, for people with a mouse. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute right-full mr-3 hidden rounded-full bg-deep px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 sm:block"
+        >
+          Chat with us
+        </span>
+      </a>
+    </aside>
   );
 }
