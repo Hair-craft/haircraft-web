@@ -273,15 +273,16 @@ test.describe("product page", () => {
     await expect(crumbs).toContainText(product.categories[0].name);
     const data = (await page.locator('script[type="application/ld+json"]').allTextContents())
       .map((text) => JSON.parse(text))
-      .find((item) => item["@type"] === "Product");
-    expect(data).toMatchObject({
-      name: product.name,
-      offers: {
-        priceCurrency: "INR",
-        lowPrice: product.priceRange.min,
-        highPrice: product.priceRange.max,
-      },
-    });
+      .find((item) => item["@type"] === "ProductGroup");
+    // Several options: one Product per option, each with its own price (SEO audit, 2026-12-02).
+    expect(data).toMatchObject({ name: product.name });
+    const prices = (data.hasVariant as { offers: { price: string; priceCurrency: string } }[]).map(
+      (variant) => variant.offers,
+    );
+    for (const offer of prices) expect(offer.priceCurrency).toBe("INR");
+    const amounts = prices.map((offer) => Number(offer.price));
+    expect(Math.min(...amounts)).toBe(Number(product.priceRange.min));
+    expect(Math.max(...amounts)).toBe(Number(product.priceRange.max));
     expect(data.aggregateRating === undefined).toBe(product.reviewCount === 0);
   });
 

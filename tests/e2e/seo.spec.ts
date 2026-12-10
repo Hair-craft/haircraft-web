@@ -93,15 +93,18 @@ test.describe("structured data", () => {
     const product = (await (await request.get(`${API}/products/${CLIP_INS}`)).json()).data;
     await page.goto(`${OPEN}/product/${CLIP_INS}`);
     const data = await structuredData(page);
-    const item = data.find((d) => d["@type"] === "Product") as {
-      offers: {
-        offers: { sku: string; shippingDetails: unknown; hasMerchantReturnPolicy: unknown }[];
-      };
+    // Several options: a ProductGroup with one Product (and Offer) per option (SEO audit, 2026-12-02).
+    const item = data.find((d) => d["@type"] === "ProductGroup") as {
+      hasVariant: {
+        sku: string;
+        offers: { sku: string; shippingDetails: unknown; hasMerchantReturnPolicy: unknown };
+      }[];
     };
-    expect(item.offers.offers.map((o) => o.sku).sort()).toEqual(
-      (product.variants as { sku: string }[]).map((v) => v.sku).sort(),
-    );
-    for (const offer of item.offers.offers) {
+    const offers = item.hasVariant.map((variant) => variant.offers);
+    const skus = (product.variants as { sku: string }[]).map((v) => v.sku);
+    expect(offers.length).toBeGreaterThan(1);
+    for (const offer of offers) expect(skus).toContain(offer.sku);
+    for (const offer of offers) {
       expect(offer.shippingDetails).toMatchObject({
         shippingDestination: { addressCountry: "IN" },
       });

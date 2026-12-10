@@ -46,9 +46,15 @@ test.describe("home page", () => {
     const heading = page.getByRole("heading", { level: 1 });
     // The owner's banner words (2026-11-20), without the logo.
     await expect(heading).toHaveText("Fuller Hair, A More Confident You");
-    await expect(page.getByText("100% Real Human Hair", { exact: true })).toBeVisible();
+    // The pill starts with a gold ✦ (owner, 2026-11-26).
+    await expect(
+      page.locator("section.hc-shutter p", { hasText: "100% Real Human Hair" }).first(),
+    ).toBeVisible();
     // No button in the hero (owner, 2026-11-03); the whole banner opens Shop all (2026-11-20).
-    await expect(page.locator("section.hc-shutter button")).toHaveCount(0);
+    // No button of its own: only the slideshow's dots (owner, 2026-11-26).
+    await expect(page.locator("section.hc-shutter button")).toHaveText(["", ""]);
+    for (const dot of await page.locator("section.hc-shutter button").all())
+      await expect(dot).toHaveAttribute("aria-label", /^Show banner \d: /);
     await expect(page.locator("section.hc-shutter a")).toHaveAttribute("href", "/shop");
     // "Confident You" in the older elegant italic.
     const italic = heading.locator("em");
@@ -57,7 +63,8 @@ test.describe("home page", () => {
       /Cormorant.?Garamond/,
     );
     // The owner's photo (2026-11-20), to the right edge, with the words on its cream left side.
-    const photo = page.locator('img[src*="%2Fimages%2Fhome%2Fhero-banner-desktop.webp"]');
+    // Found by its <source>: the <img> itself holds the phone crop (2026-12-04).
+    const photo = page.locator('picture:has(source[srcset*="hero-banner-desktop.webp"]) img');
     await expect(photo).toHaveCount(1);
     const box = await photo.boundingBox();
     expect(box!.x + box!.width).toBeGreaterThanOrEqual((page.viewportSize()?.width ?? 0) - 1);
@@ -66,8 +73,7 @@ test.describe("home page", () => {
     // The shutter: the hero stays put while the rest of the page slides up over it.
     const hero = page.locator("section.hc-shutter");
     await expect(hero).toHaveCSS("position", "sticky");
-    const panelTop = async () =>
-      (await page.getByRole("region", { name: /Concerns|What would you like/ }).boundingBox())!.y;
+    const panelTop = async () => (await page.locator("section#concerns").boundingBox())!.y;
     const before = await panelTop();
     await page.mouse.wheel(0, 300);
     await expect.poll(panelTop).toBeLessThan(before - 200);
@@ -114,10 +120,16 @@ test.describe("home page", () => {
     ]) {
       await page.setViewportSize(viewport);
       await page.goto(OPEN + "/");
-      const photo = page.locator('img[src*="%2Fimages%2Fhome%2Fhero-banner-desktop.webp"]');
+      // Tablets up get the desktop banner from its <source>; the <img> holds the phone crop
+      // (2026-12-04), so the picture is found by its source.
+      const picture = page.locator('picture:has(source[srcset*="hero-banner-desktop.webp"])');
+      await expect(picture.locator("img")).toHaveJSProperty("complete", true);
+      expect(
+        await picture.locator("img").evaluate((el: HTMLImageElement) => el.currentSrc),
+      ).toContain("hero-banner-desktop.webp");
       const hero = (await page.locator("section.hc-shutter").boundingBox())!;
       // The photo's frame (the photo itself zooms in gently as the page opens).
-      const box = (await photo.locator("..").boundingBox())!;
+      const box = (await picture.locator("..").boundingBox())!;
       const words = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
       expect(box.x + box.width).toBeGreaterThanOrEqual(viewport.width - 1);
       expect(words.x + words.width).toBeLessThan(viewport.width / 2);
@@ -261,6 +273,8 @@ test.describe("home page", () => {
 
     // The divider follows the pointer.
     const frame = section.locator(".hc-compare");
+    // On screen first: the pointer only moves within the window.
+    await frame.scrollIntoViewIfNeeded();
     const box = (await frame.boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2);
     await expect(slider).toHaveAttribute("aria-valuenow", "20");
@@ -296,6 +310,8 @@ test.describe("home page", () => {
   test("customer favourites: the description in 3 lines with Read more, everything else in place (owner, 2026-11-27)", async ({
     page,
   }) => {
+    // Reduced motion: the deck doesn't move on by itself between the measurements.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(OPEN + "/");
     const deck = page.getByRole("region", { name: "New arrivals" });
     const shopNow = deck.getByRole("link", { name: /Shop now/ });
@@ -377,14 +393,15 @@ test.describe("home page", () => {
           { timeout: 1000 },
         );
       }).toPass({ timeout: 90_000 });
-      await expect(region.getByRole("link")).toHaveCount(2);
+      // The list of concerns (the spotlight card above it has its own See More link).
+      await expect(region.getByRole("list").getByRole("link")).toHaveCount(2);
     } finally {
       await setActive(true);
       await request.put(`${API}/admin/concerns/section`, { headers, data: section });
     }
   });
 
-  test("best sellers: the products ticked in the admin, with a badge; hidden when none", async ({
+  test("best sellers: the products ticked in the admin; hidden when none", async ({
     page,
     request,
   }) => {
@@ -410,8 +427,8 @@ test.describe("home page", () => {
         await expect(section).toBeVisible({ timeout: 1000 });
       }).toPass({ timeout: 90_000 });
       const card = section.getByRole("link", { name: new RegExp(name) });
+      // Tall photo columns without badges (owner's sample, 2026-11-23): the section names them.
       await expect(card).toHaveAttribute("href", `/product/${CLIP_INS}`);
-      await expect(card.getByText("Best seller", { exact: true })).toBeVisible();
     } finally {
       await tick(false);
     }

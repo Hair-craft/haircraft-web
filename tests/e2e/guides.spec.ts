@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { API, OPEN } from "../../playwright.config";
+import { shopLinks } from "@/content/shop-links";
 import { CLIP_INS } from "./support/shop";
 
 const GUIDE = "/guides/hair-toppers-for-thinning-hair";
@@ -27,7 +28,7 @@ test("a guide has its contents, Shop the look, and is an Article for Google", as
   const shop = page.getByRole("complementary", { name: "Shop the look" });
   await expect(shop.getByRole("link", { name: "Hair toppers" })).toHaveAttribute(
     "href",
-    "/shop/toppers-on-head",
+    shopLinks.toppers,
   );
   await expect(page.getByRole("heading", { name: "Keep reading" })).toBeVisible();
 

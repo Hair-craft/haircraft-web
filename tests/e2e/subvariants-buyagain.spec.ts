@@ -298,6 +298,11 @@ test("Buy again: only that order's items that can still be bought, straight to c
 test("the home page photos are fixed", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(OPEN + "/");
-  await expect(page.locator('main img[src*="%2Fimages%2Fhome%2Fhero-banner-desktop.webp"]')).toBeVisible();
+  // The desktop banner comes from the picture's <source> (the <img> is the phone crop, 2026-12-04).
+  const hero = page.locator('main picture:has(source[srcset*="hero-banner-desktop.webp"]) img');
+  await expect(hero).toBeVisible();
+  await expect
+    .poll(() => hero.evaluate((el: HTMLImageElement) => el.currentSrc))
+    .toContain("hero-banner-desktop.webp");
   await expect(page.locator('img[src*="%2Fimages%2Fhome%2Fstory.webp"]')).toHaveCount(1);
 });

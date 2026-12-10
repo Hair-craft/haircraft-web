@@ -13,28 +13,36 @@ async function expectFitsScreen(page: import("@playwright/test").Page) {
 }
 
 test.describe("home page on a phone", () => {
-  test("product rings turn with the dots and a swipe; the page itself never scrolls sideways", async ({
+  test("new arrivals turn with the buttons and a swipe; the page itself never scrolls sideways", async ({
     page,
   }) => {
-    // Best sellers, Best rated and New arrivals stand round a 3D ring (owner, 2026-11-23).
+    // Customer favourites: the photo deck of new arrivals (owner, 2026-11-24; it replaced the
+    // 3D product rings). Reduced motion keeps it from moving on by itself during the test.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(OPEN + "/");
-    const ring = page
+    const deck = page
       .getByRole("region", { name: "Customer favourites" })
-      .getByRole("tabpanel")
-      .locator("[aria-roledescription=carousel]");
-    await ring.scrollIntoViewIfNeeded();
-    await expect(ring).toHaveAttribute("data-front", "0");
-    await ring.getByRole("button", { name: /^Show product 2 of/ }).click();
-    await expect(ring).toHaveAttribute("data-front", "1");
-    // A sideways swipe turns it on (and opens no product).
-    const box = await ring.locator(".hc-ring-stage").boundingBox();
-    if (!box) throw new Error("no ring");
-    const y = box.y + box.height / 2;
-    await page.mouse.move(box.x + box.width * 0.7, y);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width * 0.2, y + 4, { steps: 12 });
-    await page.mouse.up();
-    await expect(ring).not.toHaveAttribute("data-front", "1");
+      .getByRole("region", { name: "New arrivals" });
+    await deck.scrollIntoViewIfNeeded();
+    const caption = deck.locator("[aria-live=polite]");
+    await expect(caption).toHaveText(/^1 of \d+:/);
+    await deck.getByRole("button", { name: "Next favourite" }).click();
+    await expect(caption).toHaveText(/^2 of \d+:/);
+    // A sideways swipe on the top photo goes on to the next (and opens no product). The
+    // photos are back on screen first: on phones the buttons sit well below them.
+    const stack = deck.locator('div[class*="aspect-[4/5]"]');
+    // Retried: a swipe while the photos are still settling after the press is ignored.
+    await expect(async () => {
+      await stack.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      const box = await stack.boundingBox();
+      if (!box) throw new Error("no photo stack");
+      const y = box.y + box.height / 2;
+      await page.mouse.move(box.x + box.width * 0.8, y);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.1, y + 4, { steps: 12 });
+      await page.mouse.up();
+      await expect(caption).toHaveText(/^3 of \d+:/, { timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
     await expect(page).toHaveURL(OPEN + "/");
     await expectFitsScreen(page);
   });
