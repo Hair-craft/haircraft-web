@@ -56,4 +56,4 @@ dev/
 | 2026-12-10 | accessibility check (audit + review button name) | — | [status](status/2026-12-10-accessibility-check.md) | | Deployed 2026-12-10 |
 | 2026-12-10 | launch readiness for search (read-only) | — | [status](status/2026-12-10-launch-readiness-seo.md) | | 67/68 ready (4 text fixes deployed); concern text (admin) and Merchant Center shipping for the owner |
 | 2026-12-10 | browser tests catch-up | [plan](plan/2026-12-10-browser-tests-catch-up.md) | [status](status/2026-12-10-browser-tests-catch-up.md) | | Done: 245/247 (1 kept on purpose: hero h1 finding) |
-| 2026-12-10 | hero heading on every banner | [plan](plan/2026-12-10-hero-heading.md) | [status](status/2026-12-10-hero-heading.md) | | Built, not deployed; JS budget decision open |
+| 2026-12-10 | hero heading on every banner | [plan](plan/2026-12-10-hero-heading.md) | [status](status/2026-12-10-hero-heading.md) | | Deployed 2026-12-10 (`386695e`); JS budgets raised (test only) |

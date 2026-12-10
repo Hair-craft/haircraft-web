@@ -21,8 +21,12 @@ import { API, OPEN } from "../../playwright.config";
 const CPU_SLOWDOWN = Number(process.env.VITALS_CPU_SLOWDOWN ?? 4);
 const BUDGET = { lcpMs: 2500, cls: 0.1 };
 const TBT_GUARD_MS: Record<string, number> = { home: 900, default: 650 };
-/** JavaScript downloaded (compressed, kB) per page. */
-const JS_BUDGET_KB: Record<string, number> = { home: 240, default: 185 };
+/**
+ * JavaScript downloaded (compressed, kB) per page. Owner, 2026-12-10: raised to the sizes measured
+ * that day plus a small margin (home 246, product 189; set 2026-10-07 at 240 / 185), so growth
+ * from here is still caught.
+ */
+const JS_BUDGET_KB: Record<string, number> = { home: 255, default: 195 };
 
 interface Vitals {
   lcpMs: number;
