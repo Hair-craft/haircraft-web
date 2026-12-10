@@ -10,6 +10,11 @@ export interface Guide {
   title: string;
   /** One or two sentences: the guide's card, its search description and its intro. */
   summary: string;
+  /**
+   * The search description, when the summary is longer than Google shows (about 155 characters;
+   * `DESCRIPTION_MAX`). The page and card keep showing the full summary (2026-12-10).
+   */
+  searchDescription?: string;
   /** "YYYY-MM-DD", shown as "Last updated". */
   updated: string;
   /** Categories this guide is about (paths from `shopLinks`), shown as "Shop the look". */

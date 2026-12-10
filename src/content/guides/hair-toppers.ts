@@ -6,6 +6,8 @@ export const hairToppers: Guide = {
   title: "Hair toppers for thinning hair: a complete guide for women",
   summary:
     "A widening parting or thinner hair at the crown is common, and a human hair topper can cover it in minutes. Here's how toppers work, who they suit, and how to choose one.",
+  searchDescription:
+    "A widening parting or thinning crown is common. Learn how human hair toppers cover it in minutes, who they suit, and how to choose the right one.",
   updated: "2026-10-08",
   shop: [
     { label: "Hair toppers", href: l.toppers },

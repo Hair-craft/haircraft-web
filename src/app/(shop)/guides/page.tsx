@@ -8,7 +8,8 @@ import { itemListJsonLd } from "@/lib/seo/item-list";
 import { jsonLdScript } from "@/lib/seo/json-ld";
 import { openGraph } from "@/lib/seo/open-graph";
 
-const title = "Hair Guides: Choosing, Wearing and Caring for Human Hair";
+// Fits the 60 characters Google shows, with " | HairCraft" (2026-12-10).
+const title = "Hair Guides: Choosing and Caring for Human Hair";
 const description =
   "Expert guides to human hair extensions, toppers and wigs: how to choose length and shade, clip-in vs tape-in vs topper, care, and wedding hair.";
 

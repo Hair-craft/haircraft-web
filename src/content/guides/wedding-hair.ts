@@ -6,6 +6,8 @@ export const weddingHair: Guide = {
   title: "Wedding hair: adding length and volume for your big day",
   summary:
     "Long braids, full buns and soft waves all need more hair than most of us have. Here's how brides and guests use human hair extensions for wedding hairstyles, and how to plan ahead.",
+  searchDescription:
+    "Braids, buns and soft waves need extra hair. Here's how brides and guests use human hair extensions for wedding styles, and how to plan ahead.",
   updated: "2026-10-08",
   shop: [
     { label: "Clip-in extensions", href: l.clipIns },

@@ -193,3 +193,11 @@ describe("Bing verification setting", () => {
     ).toThrow(/BING_SITE_VERIFICATION/);
   });
 });
+
+describe("search descriptions fit what Google shows (launch review, 2026-12-10)", () => {
+  it.each(GUIDES.map((g) => [g.slug, g] as const))("%s", (_slug, guide) => {
+    const description = guide.searchDescription ?? guide.summary;
+    expect(description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+    expect(description.length).toBeGreaterThanOrEqual(70);
+  });
+});

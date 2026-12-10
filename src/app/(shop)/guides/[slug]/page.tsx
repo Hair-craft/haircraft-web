@@ -20,14 +20,15 @@ export async function generateMetadata({ params }: PageProps<"/guides/[slug]">):
   const guide = findGuide((await params).slug);
   if (!guide) return { title: "Hair guide" };
   const path = `/guides/${guide.slug}`;
+  const description = guide.searchDescription ?? guide.summary;
   return {
     // Long headlines are shortened for the results page; the page shows them whole.
     title: { absolute: `${clip(guide.title, TITLE_MAX - 12)} | HairCraft` },
-    description: guide.summary,
+    description,
     alternates: { canonical: path },
     // The guide's own share image comes from its opengraph-image file.
     openGraph: {
-      ...openGraph({ title: guide.title, description: guide.summary, url: path, image: false }),
+      ...openGraph({ title: guide.title, description, url: path, image: false }),
       type: "article",
     },
   };
