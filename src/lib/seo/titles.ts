@@ -140,10 +140,22 @@ export function concernDescription(
 ): string {
   const own = line?.trim() ? (/[.!?]$/.test(line.trim()) ? line.trim() : `${line.trim()}.`) : "";
   const lead = own ? `${title}? ${own}` : `${title}?`;
-  const offer = `Shop ${categories.join(", ").toLowerCase()} in 100% human hair.`;
   const promise = servicePromise(policies);
-  for (const text of [`${lead} ${offer} ${promise}`, `${lead} ${offer}`, lead])
-    if (text.length <= DESCRIPTION_MAX) return text;
+  // Every category, else as many as fit followed by "and more" (2026-12-10: a concern with 7
+  // categories had lost the whole sentence and was left with just its title).
+  const offers = categories.map(
+    (_, i) =>
+      `Shop ${categories
+        .slice(0, categories.length - i)
+        .join(", ")
+        .toLowerCase()}${i > 0 ? " and more" : ""} in 100% human hair.`,
+  );
+  const candidates = [
+    ...offers.map((offer) => `${lead} ${offer} ${promise}`),
+    ...offers.map((offer) => `${lead} ${offer}`),
+    lead,
+  ];
+  for (const text of candidates) if (text.length <= DESCRIPTION_MAX) return text;
   return clip(lead, DESCRIPTION_MAX);
 }
 

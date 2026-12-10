@@ -113,4 +113,38 @@ describe("concern pages for search engines", () => {
       160,
     );
   });
+
+  it("with many categories, lists as many as fit and then 'and more' (2026-12-10)", () => {
+    const categories = [
+      "Butterfly Hair Topper",
+      "Frontline Hair Patch",
+      "Side Hair Patch",
+      "Silk Base Hair Topper",
+      "Bangs",
+      "Crown Hair Topper",
+      "Hairline Topper",
+    ];
+    const text = concernDescription(
+      "Hairline Thinning",
+      "Fill in a thinning or receding hairline",
+      categories,
+      {
+        currency: "INR",
+        shippingFee: "49.00",
+        freeShippingThreshold: "599.00",
+        gstRatePercent: 18,
+        paymentWindowMinutes: 30,
+        cashOnDelivery: { enabled: false, maxOrderAmount: null },
+      },
+    );
+    expect(text).toMatch(
+      /^Hairline Thinning\? Fill in a thinning or receding hairline\. Shop butterfly hair topper(, [a-z ]+)* and more in 100% human hair\./,
+    );
+    expect(text.length).toBeLessThanOrEqual(160);
+    expect(text.length).toBeGreaterThan(100);
+    // A short list is unchanged: every category, no "and more".
+    expect(concernDescription("Styling", null, ["Bangs", "Claw Clip"], null)).not.toContain(
+      "and more",
+    );
+  });
 });

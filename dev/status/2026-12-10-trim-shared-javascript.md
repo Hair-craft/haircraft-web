@@ -29,3 +29,17 @@ Built, not committed or deployed.
   704, 714; the last two on this busy computer (dev servers running, after sleep). Not caused by
   this change (less JavaScript, same work). To confirm on the live site after deploy (Lighthouse,
   three runs), before deciding anything about the guard.
+
+## Live check after deploy (2026-12-10, `12cb88a`)
+
+Lighthouse 12.8 (mobile, three runs) on `/product/halo-extensions`, straight to the server (Cloudflare
+skipped in the test browser: Cloudflare maintenance in India made it slow that afternoon):
+
+| Run | Performance | Accessibility | LCP | TBT | CLS | JS |
+|---|---|---|---|---|---|---|
+| 1 | 92 | 100 | 3.0 s | 132 ms | 0 | 180 kB |
+| 2 | 97 | 100 | 2.3 s | 18 ms | 0 | 180 kB |
+| 3 | 94 | 100 | 2.9 s | 13 ms | 0 | 180 kB |
+
+TBT 13–132 ms in Lighthouse's slow-phone simulation: the 704/714 ms in the local phone speed test
+came from this busy computer, not the page. The 650 ms guard stays as it is.

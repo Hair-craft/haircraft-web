@@ -58,4 +58,5 @@ dev/
 | 2026-12-10 | browser tests catch-up | [plan](plan/2026-12-10-browser-tests-catch-up.md) | [status](status/2026-12-10-browser-tests-catch-up.md) | | Done: 245/247 (1 kept on purpose: hero h1 finding) |
 | 2026-12-10 | hero heading on every banner | [plan](plan/2026-12-10-hero-heading.md) | [status](status/2026-12-10-hero-heading.md) | | Deployed 2026-12-10 (`386695e`); JS budgets raised (test only) |
 | 2026-12-10 | test DB auto-migrate; WhatsApp landmark | [plan](plan/2026-12-10-test-db-and-whatsapp-landmark.md) | [status](status/2026-12-10-test-db-and-whatsapp-landmark.md) | | Deployed 2026-12-10 (`9941e61`); 247/247 |
-| 2026-12-10 | less JavaScript on every page | [plan](plan/2026-12-10-trim-shared-javascript.md) | [status](status/2026-12-10-trim-shared-javascript.md) | | Built: ~8 kB less per page, not deployed |
+| 2026-12-10 | less JavaScript on every page | [plan](plan/2026-12-10-trim-shared-javascript.md) | [status](status/2026-12-10-trim-shared-javascript.md) | | Deployed 2026-12-10 (`12cb88a`); product Lighthouse 92–97, TBT 13–132 ms |
+| 2026-12-10 | concern description with many categories | [plan](plan/2026-12-10-concern-description.md) | [status](status/2026-12-10-concern-description.md) | | Built, not deployed (staff fix the title in the admin) |
