@@ -57,4 +57,5 @@ dev/
 | 2026-12-10 | launch readiness for search (read-only) | — | [status](status/2026-12-10-launch-readiness-seo.md) | | 67/68 ready (4 text fixes deployed); concern text (admin) and Merchant Center shipping for the owner |
 | 2026-12-10 | browser tests catch-up | [plan](plan/2026-12-10-browser-tests-catch-up.md) | [status](status/2026-12-10-browser-tests-catch-up.md) | | Done: 245/247 (1 kept on purpose: hero h1 finding) |
 | 2026-12-10 | hero heading on every banner | [plan](plan/2026-12-10-hero-heading.md) | [status](status/2026-12-10-hero-heading.md) | | Deployed 2026-12-10 (`386695e`); JS budgets raised (test only) |
-| 2026-12-10 | test DB auto-migrate; WhatsApp landmark | [plan](plan/2026-12-10-test-db-and-whatsapp-landmark.md) | [status](status/2026-12-10-test-db-and-whatsapp-landmark.md) | | Built: 247/247, not deployed |
+| 2026-12-10 | test DB auto-migrate; WhatsApp landmark | [plan](plan/2026-12-10-test-db-and-whatsapp-landmark.md) | [status](status/2026-12-10-test-db-and-whatsapp-landmark.md) | | Deployed 2026-12-10 (`9941e61`); 247/247 |
+| 2026-12-10 | less JavaScript on every page | [plan](plan/2026-12-10-trim-shared-javascript.md) | [status](status/2026-12-10-trim-shared-javascript.md) | | Built: ~8 kB less per page, not deployed |

@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   changeGuestCart,
   clampQuantity,
-  decodeGuestCart,
-  encodeGuestCart,
   freeShipping,
   fromPaise,
   MAX_CART_LINES,
@@ -14,6 +12,7 @@ import {
   type Cart,
   type CartLine,
 } from "@/lib/cart/rules";
+import { decodeGuestCart, encodeGuestCart } from "@/lib/cart/guest-cookie";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";

@@ -6,13 +6,11 @@
  * share the same names and rules.
  */
 import { accessCookieSeconds, refreshCookieSeconds } from "./rules";
+import { ACCESS_COOKIE, FLASH_COOKIE, REFRESH_COOKIE, WHO_COOKIE } from "./cookie-names";
 
-export const ACCESS_COOKIE = "hc_at";
-export const REFRESH_COOKIE = "hc_rt";
-/** First name and email for the header. Display only: never trusted for access. */
-export const WHO_COOKIE = "hc_who";
-/** A one-time note for the next page ("signed-out"), readable by the page's script. */
-export const FLASH_COOKIE = "hc_flash";
+// The names live in `cookie-names.ts`, which browser code can import without the helpers
+// below (they use Node's Buffer, 2026-12-10).
+export { ACCESS_COOKIE, FLASH_COOKIE, REFRESH_COOKIE, WHO_COOKIE } from "./cookie-names";
 
 export interface SessionCookieOptions {
   httpOnly: boolean;

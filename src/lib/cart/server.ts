@@ -11,15 +11,8 @@ import {
   removeCartItem,
   setCartItemQuantity,
 } from "./api";
-import {
-  changeGuestCart,
-  decodeGuestCart,
-  encodeGuestCart,
-  EMPTY_CART,
-  type Cart,
-  type GuestChange,
-  type GuestLine,
-} from "./rules";
+import { changeGuestCart, EMPTY_CART, type Cart, type GuestChange, type GuestLine } from "./rules";
+import { decodeGuestCart, encodeGuestCart } from "./guest-cookie";
 
 /** A guest's bag: variant ids and quantities only (D6), httpOnly. */
 export const GUEST_CART_COOKIE = "hc_cart";

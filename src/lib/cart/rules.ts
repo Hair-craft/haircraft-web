@@ -1,7 +1,8 @@
 /**
- * Cart rules that need no server or browser, so they are unit-tested: the
- * guest cart cookie, quantity limits, the free-shipping line and price-change
- * notes. The API stays the authority on prices and stock (D3); these only
+ * Cart rules that need no server or browser, so they are unit-tested: quantity
+ * limits, the free-shipping line and price-change notes (the guest cookie's format is in
+ * `guest-cookie.ts`, server only, 2026-12-10: it uses Node's Buffer, which this file would
+ * otherwise bring into every page's JavaScript). The API stays the authority on prices and stock (D3); these only
  * shape what is sent and shown.
  */
 import type { ImageUrls, Money } from "@/lib/api/types";
@@ -57,36 +58,10 @@ export interface GuestLine {
   quantity: number;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** A quantity the API accepts: a whole number from 1 to 10. */
 export function clampQuantity(quantity: number): number {
   if (!Number.isFinite(quantity)) return 1;
   return Math.min(MAX_LINE_QUANTITY, Math.max(1, Math.round(quantity)));
-}
-
-/** The guest cookie's value: compact JSON (`[["<variantId>",2],…]`), base64url so it is cookie-safe. */
-export function encodeGuestCart(lines: GuestLine[]): string {
-  const data = lines.slice(0, MAX_CART_LINES).map((l) => [l.variantId, l.quantity]);
-  return Buffer.from(JSON.stringify(data)).toString("base64url");
-}
-
-/** Reads the guest cookie, ignoring anything malformed (a bad cookie is just an empty bag). */
-export function decodeGuestCart(value: string | undefined): GuestLine[] {
-  if (!value) return [];
-  try {
-    const data: unknown = JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
-    if (!Array.isArray(data)) return [];
-    const lines: GuestLine[] = [];
-    for (const entry of data) {
-      if (!Array.isArray(entry) || typeof entry[0] !== "string" || !UUID.test(entry[0])) continue;
-      if (typeof entry[1] !== "number" || !Number.isFinite(entry[1])) continue;
-      lines.push({ variantId: entry[0].toLowerCase(), quantity: clampQuantity(entry[1]) });
-    }
-    return mergeGuestLines(lines);
-  } catch {
-    return [];
-  }
 }
 
 /** The same variant twice becomes one line (quantities added, at most 10); at most 50 lines. */

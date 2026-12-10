@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { UserIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 import { signOutAction } from "@/lib/session/actions";
-import { FLASH_COOKIE } from "@/lib/session/cookies";
+import { FLASH_COOKIE } from "@/lib/session/cookie-names";
 
 /**
  * The header's account control. Guests: a "Sign in" icon link. Signed in:
