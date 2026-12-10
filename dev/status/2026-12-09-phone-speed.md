@@ -30,3 +30,17 @@ Plan: [2026-12-09-phone-speed](../plan/2026-12-09-phone-speed.md).
 ## Tests
 
 Storefront unit 385/385 (robots test path updated to q=80); type check and lint clean.
+
+## Deployed 2026-12-09 (`deploy-2026-12-09c.sh`, store `ebfa422` → `fb50eae`)
+
+262 picture sizes warmed in 134 s. Phone banner w=750: AVIF 23.4 KB (WebP-only browsers 39.8 KB).
+
+Lighthouse mobile, live, 3 runs each:
+
+| | Score | LCP | Server answer | Page | Images |
+|---|---|---|---|---|---|
+| Before | 64 / 60 / 71 | 9.7 / 4.4 / 7.0 s | 1655 / 530 / 554 ms | 1302 / 1256 / 1246 KB | 689 / 651 / 633 KB |
+| After | 73 / 59 / 74 | 6.3 / 10.7 / 6.7 s | 1438 / 1443 / 599 ms | 994 / 1028 / 970 KB | 381 / 362 / 357 KB |
+
+Images −45%, page −22%. Scores swing with the server's answer time (0.6–1.4 s from Sydney via
+Cloudflare), which now dominates.

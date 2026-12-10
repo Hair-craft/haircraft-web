@@ -34,7 +34,17 @@ const accent = Roboto_Slab({
 const sans = Merriweather({
   variable: "--font-body",
   subsets: ["latin"],
-  style: ["normal", "italic"],
+});
+
+/**
+ * Merriweather italic on its own, not preloaded (phone speed, 2026-12-10): only pages that show
+ * quotes or emphasis in written content download it (`.rich-text` in globals.css).
+ */
+const sansItalic = Merriweather({
+  variable: "--font-body-italic",
+  subsets: ["latin"],
+  style: "italic",
+  preload: false,
 });
 
 const description =
@@ -126,7 +136,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-IN"
-      className={`${display.variable} ${accent.variable} ${sans.variable} h-full antialiased`}
+      className={`${display.variable} ${accent.variable} ${sans.variable} ${sansItalic.variable} h-full antialiased`}
     >
       {running.length > 0 ? (
         <head>

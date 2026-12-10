@@ -51,3 +51,4 @@ dev/
 | 2026-10-08 | phase-s15b-seo-content      | [plan](plan/2026-10-08-phase-s15b-seo-content.md)        | [status](status/2026-10-08-phase-s15b-seo-content.md)      | [testing](testing/2026-10-08-phase-s15b-seo-content.md)      | Pending |
 | 2026-10-08 | phase-s16-launch-readiness  | [plan](plan/2026-10-08-phase-s16-launch-readiness.md)    | —                                                          | —                                                            | Pending |
 | 2026-10-31 | redesign-emerald            | [plan](plan/2026-10-31-redesign-emerald.md)              | [status](status/2026-10-31-redesign-emerald.md)            | [testing](testing/2026-10-31-redesign-emerald.md)            | Pending |
+| 2026-12-10 | phone speed: other pages (fonts) | [plan](plan/2026-12-10-phone-speed-other-pages.md) | [status](status/2026-12-10-phone-speed-other-pages.md) | | Built, not deployed |
