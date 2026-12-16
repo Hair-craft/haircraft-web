@@ -60,4 +60,4 @@ dev/
 | 2026-12-10 | test DB auto-migrate; WhatsApp landmark | [plan](plan/2026-12-10-test-db-and-whatsapp-landmark.md) | [status](status/2026-12-10-test-db-and-whatsapp-landmark.md) | | Deployed 2026-12-10 (`9941e61`); 247/247 |
 | 2026-12-10 | less JavaScript on every page | [plan](plan/2026-12-10-trim-shared-javascript.md) | [status](status/2026-12-10-trim-shared-javascript.md) | | Deployed 2026-12-10 (`12cb88a`); product Lighthouse 92–97, TBT 13–132 ms |
 | 2026-12-10 | concern description with many categories | [plan](plan/2026-12-10-concern-description.md) | [status](status/2026-12-10-concern-description.md) | | Deployed 2026-12-10 (`ab6ee63`); staff fix the title in the admin |
-| 2026-12-16 | forward common policy and sign-in addresses | [plan](plan/2026-12-16-policy-and-login-redirects.md) | [status](status/2026-12-16-policy-and-login-redirects.md) | | Built and tested; not committed or deployed |
+| 2026-12-16 | forward common policy and sign-in addresses | [plan](plan/2026-12-16-policy-and-login-redirects.md) | [status](status/2026-12-16-policy-and-login-redirects.md) | | Deployed 2026-12-16 (`30e0d9e`); 7 sample addresses 308 on live |

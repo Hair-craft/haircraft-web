@@ -1,7 +1,7 @@
 # Status: forward common policy and sign-in addresses (2026-12-16)
 
 Owner, 2026-12-16: "Add redirects for common policy and login URLs." See [the plan](../plan/2026-12-16-policy-and-login-redirects.md).
-Built and tested, not committed or deployed.
+Deployed 2026-12-16 (`30e0d9e`, `deployment/deploy-2026-12-16.sh`): all 7 sample addresses answer 308 to the real page on shop.haircraft.in; error log empty, noindex and tracking unchanged. Rollback commit `ab6ee63`.
 
 - `src/lib/seo/legacy-redirects.ts`: 25 guessed addresses → 8 real pages, all permanent (308).
 - `next.config.ts`: `redirects: async () => legacyRedirects`.
