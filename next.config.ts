@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { legacyRedirects } from "./src/lib/seo/legacy-redirects";
 
 /**
  * Product photos come from the API's image storage: S3 behind CloudFront
@@ -12,6 +13,8 @@ const mediaOrigin = process.env.MEDIA_BASE_URL ? new URL(process.env.MEDIA_BASE_
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Guessed policy, contact and sign-in addresses (/privacy-policy, /login…) → the real page.
+  redirects: async () => legacyRedirects,
   // The end-to-end tests build into their own folder (NEXT_DIST_DIR=.next-e2e), so a
   // test build never rewrites the files a running `next dev` is using (2026-11-07:
   // "Failed to load chunk" and "Jest worker encountered 2 child process exceptions").
