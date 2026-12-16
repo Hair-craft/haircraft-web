@@ -3,6 +3,7 @@ import { routes } from "@/components/layout/nav";
 import { ProductCard } from "@/components/product/product-card";
 import { SearchIcon } from "@/components/ui/icons";
 import { getNewArrivals, getSuggestions } from "@/lib/api/catalog";
+import { correctedResults } from "@/lib/search/corrected";
 import { isApiError } from "@/lib/api/errors";
 import type { Category } from "@/lib/api/types";
 import { MAX_SEARCH_LENGTH } from "@/lib/listing/query";
@@ -90,10 +91,55 @@ async function YouMightLike() {
   );
 }
 
-/** Nothing matched the search: a correction if there is one, tips, categories and a few products. */
+/**
+ * Nothing matched the search. When a spelling correction finds products, they
+ * are shown straight away ("Showing results for wig"; plan 2026-12-16), with a
+ * link to all of them. Otherwise: tips, categories and a few products.
+ */
 export async function SearchHelp({ q, tree }: { q: string; tree: Category[] | null }) {
-  const suggestions = await quietly(() => getSuggestions(q), null);
-  const didYouMean = suggestions?.didYouMean ?? null;
+  const corrected = await correctedResults(q);
+  if (corrected) {
+    const href = `${routes.search}?q=${encodeURIComponent(corrected.q)}`;
+    return (
+      <div className="rounded-2xl bg-white px-6 py-10 sm:px-10">
+        <div role="status" className="text-center">
+          <h2 className="font-display text-3xl">No results for &ldquo;{q}&rdquo;</h2>
+          <p className="mt-3 text-lg">
+            Showing results for{" "}
+            <Link
+              href={href}
+              className="font-medium text-deep underline decoration-gold decoration-2 underline-offset-4 hover:decoration-deep"
+            >
+              {corrected.q}
+            </Link>
+          </p>
+        </div>
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+          {corrected.products.map((product, i) => (
+            <li key={product.id}>
+              <ProductCard
+                product={product}
+                priority={i < 4}
+                sizes="(min-width: 1024px) 22vw, (min-width: 640px) 31vw, 46vw"
+              />
+            </li>
+          ))}
+        </ul>
+        {corrected.total > corrected.products.length ? (
+          <p className="mt-8 text-center">
+            <Link
+              href={href}
+              className="font-medium text-deep underline decoration-gold decoration-2 underline-offset-4 hover:decoration-deep"
+            >
+              See all {corrected.total} results for &ldquo;{corrected.q}&rdquo;
+            </Link>
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+  // No correction that finds anything: the help (the suggestions are cached, so asking again is free).
+  const didYouMean = (await quietly(() => getSuggestions(q), null))?.didYouMean ?? null;
   return (
     <div className="rounded-2xl bg-white px-6 py-12 text-center sm:px-10">
       {/* Announced on arrival; the tips and products below are read normally. */}

@@ -113,6 +113,19 @@ export function findCategory(
   return null;
 }
 
+/**
+ * "You may also like" for a product (plan 2026-12-16): the API scores other
+ * products by shared tags, categories and attributes, then fills up with the
+ * newest. Tags themselves never reach the storefront.
+ */
+export function getRelatedProducts(slug: string, limit = 4): Promise<ProductCard[]> {
+  return apiFetch<ProductCard[]>(`/products/${encodeURIComponent(slug)}/related`, {
+    query: { limit },
+    revalidate: PRODUCT_LIST_REVALIDATE_SECONDS,
+    tags: ["products"],
+  });
+}
+
 /** The newest products, newest first. */
 export async function getNewArrivals(limit = 8): Promise<ProductCard[]> {
   return (await getProducts({ sort: "createdAt:desc", limit })).items;

@@ -9,16 +9,15 @@ import { descriptionHtml } from "@/lib/product/description-html";
 import { Reviews } from "@/components/product-page/reviews";
 import {
   getCategories,
-  getNewArrivals,
   getProduct,
-  getProducts,
   getReviewPage,
   getReviewSummary,
 } from "@/lib/api/catalog";
 import { isApiError } from "@/lib/api/errors";
-import type { ProductCard as ProductCardData, PublicProduct } from "@/lib/api/types";
+import type { PublicProduct } from "@/lib/api/types";
 import { settings } from "@/lib/env";
 import { galleryFor, variantFromSku } from "@/lib/product/variants";
+import { relatedProducts } from "@/lib/product/related";
 import { productJsonLd } from "@/lib/product/structured-data";
 import { getShopPolicies } from "@/lib/api/shop";
 import { jsonLdScript } from "@/lib/seo/json-ld";
@@ -82,21 +81,6 @@ export async function generateMetadata({
   };
 }
 
-/** Up to 4 other products from the product's category, topped up with the newest. */
-async function relatedTo(product: PublicProduct): Promise<ProductCardData[]> {
-  const category = product.categories[0]?.slug;
-  const [sameCategory, newest] = await Promise.all([
-    category
-      ? quietly(async () => (await getProducts({ category, limit: 5 })).items)
-      : Promise.resolve([]),
-    quietly(() => getNewArrivals(8)),
-  ]);
-  const seen = new Set([product.id]);
-  return [...(sameCategory ?? []), ...(newest ?? [])]
-    .filter((p) => !seen.has(p.id) && seen.add(p.id))
-    .slice(0, 4);
-}
-
 export default async function ProductPage({ params, searchParams }: PageProps<"/product/[slug]">) {
   const { slug } = await params;
   const query = await searchParams;
@@ -130,7 +114,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const [summary, firstReviews, related, mine, policies] = await Promise.all([
     quietly(() => getReviewSummary(slug)),
     quietly(() => getReviewPage(slug, "relevant", 1)),
-    relatedTo(product),
+    relatedProducts(product),
     // Signed in: the shopper's own review, if any (to offer Edit and show its status).
     accessToken
       ? quietly(async () => {
