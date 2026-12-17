@@ -169,8 +169,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next.js internals and files from /public (images, logo…).
+  // Everything except Next.js internals, files from /public (images, logo…) and the
+  // request form's uploads (proxy would buffer their body and cut it at 10 MB).
   matcher: [
-    "/((?!_next/static|_next/image|images/|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|images/|api/requests/upload|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|txt|xml)$).*)",
   ],
 };
