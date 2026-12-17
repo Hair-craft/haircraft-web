@@ -12,7 +12,6 @@ const LINKS = [
   { href: "/account/orders", label: "My orders" },
   { href: "/account/profile", label: "Profile" },
   { href: "/account/addresses", label: "Addresses" },
-  { href: "/account/reviews", label: "My reviews" },
   { href: "/wishlist", label: "My wishlist" },
   { href: "/account/security", label: "Password and security" },
 ] as const;

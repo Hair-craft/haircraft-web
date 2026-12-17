@@ -56,10 +56,8 @@ test("write a review with photos; once approved they show on the product and hom
 
   const [review] = await mine(request, token);
   expect(review.photos).toHaveLength(2);
-  await page.goto(OPEN + "/account/reviews");
-  await expect(main(page).getByRole("list", { name: "Your photos" }).getByRole("img")).toHaveCount(
-    2,
-  );
+  await page.goto(`${OPEN}/product/${TAPES.slug}/review`);
+  await expect(page.getByRole("list", { name: "Your photos" }).getByRole("img")).toHaveCount(2);
 
   await approve(request, review.id);
   await page.goto(`${OPEN}/product/${TAPES.slug}`);
@@ -99,13 +97,13 @@ test("edit: remove a photo and add another; it goes back for approval", async ({
   await approve(request, before.id);
 
   await page.goto(
-    `${OPEN}/product/${TAPES.slug}/review?back=${encodeURIComponent("/account/reviews")}`,
+    `${OPEN}/product/${TAPES.slug}/review?back=${encodeURIComponent("/account/orders")}`,
   );
   await expect(page.getByRole("list", { name: "Your photos" }).getByRole("img")).toHaveCount(2);
   await page.getByRole("checkbox", { name: "Remove photo 1" }).check();
   await photoInput(page).setInputFiles([pngFile("c.png")]);
   await page.getByRole("button", { name: "Save review" }).click();
-  await expect(page).toHaveURL(OPEN + "/account/reviews");
+  await expect(page).toHaveURL(OPEN + "/account/orders");
   const [after] = await mine(request, token);
   expect(after.status).toBe("PENDING");
   expect(after.photos).toHaveLength(2);

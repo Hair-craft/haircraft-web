@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ApiUnavailable } from "@/components/api-unavailable";
-import { ReviewForm } from "@/components/reviews/review-form";
+import { DeleteReview, ReviewForm } from "@/components/reviews/review-form";
 import { getProduct } from "@/lib/api/catalog";
 import { isApiError } from "@/lib/api/errors";
 import type { PublicProduct } from "@/lib/api/types";
@@ -67,9 +67,11 @@ export default async function ReviewPage({
   const photo = galleryFor(product.images, undefined)[0];
   // After saving, a photo problem comes back as a code (never text from the address).
   const problem =
-    typeof query.problem === "string" && Object.hasOwn(PHOTO_PROBLEMS, query.problem)
-      ? PHOTO_PROBLEMS[query.problem as PhotoProblemCode]
-      : null;
+    query.problem === "delete-failed"
+      ? "We couldn't delete your review just now. Please try again in a minute."
+      : typeof query.problem === "string" && Object.hasOwn(PHOTO_PROBLEMS, query.problem)
+        ? PHOTO_PROBLEMS[query.problem as PhotoProblemCode]
+        : null;
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6 lg:py-14">
       <div className="flex items-center gap-4">
@@ -106,6 +108,12 @@ export default async function ReviewPage({
           here={here}
         />
       </div>
+      {existing ? (
+        // My reviews was removed (owner, 2026-12-17): a review is deleted here.
+        <div className="mt-4 px-2">
+          <DeleteReview reviewId={existing.id} productName={product.name} back={back} here={here} />
+        </div>
+      ) : null}
     </div>
   );
 }

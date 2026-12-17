@@ -129,7 +129,6 @@ test.describe("accessibility: signed in", () => {
       "/cart",
       "/checkout",
       `/product/${CLIP_INS}/review`,
-      "/account/reviews",
     ]) {
       await page.goto(OPEN + path);
       await settle(page);

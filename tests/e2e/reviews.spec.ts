@@ -80,8 +80,6 @@ test.describe("writing a review", () => {
       await (await request.get(`${API}/products/${CLIP_INS}/reviews?sort=newest`)).json()
     ).data as { id: string }[];
     expect(published.map((r) => r.id)).toContain(review.id);
-    await page.goto(OPEN + "/account/reviews");
-    await expect(main(page).getByText("Published")).toBeVisible();
   });
 
   test("a buyer's review is a verified purchase, written from the delivered order", async ({
@@ -121,7 +119,11 @@ test.describe("writing a review", () => {
 });
 
 test.describe("my reviews", () => {
-  test("edit sends it back for approval; delete asks first", async ({ page, request }) => {
+  // My reviews was removed (owner, 2026-12-17): reviews are edited and deleted on their review page.
+  test("no My reviews page; edit sends it back for approval; delete asks first", async ({
+    page,
+    request,
+  }) => {
     const { email, token } = await shopper(request, "review.mine");
     const clip = await product(request, CLIP_INS);
     const created = await request.post(`${API}/products/${clip.id}/reviews`, {
@@ -134,36 +136,36 @@ test.describe("my reviews", () => {
 
     await signIn(page, email);
     await page.goto(OPEN + "/account");
-    await page
-      .getByRole("navigation", { name: "My account" })
-      .getByRole("link", { name: "My reviews" })
-      .click();
-    await expect(page).toHaveURL(OPEN + "/account/reviews");
-    const card = main(page).getByRole("list", { name: "Reviews" }).getByRole("listitem");
-    await expect(card).toHaveCount(1);
-    await expect(card).toContainText("Published");
-    await expect(card).toContainText("A bit thin.");
+    await expect(
+      page
+        .getByRole("navigation", { name: "My account" })
+        .getByRole("link", { name: "My reviews" }),
+    ).toHaveCount(0);
+    await page.goto(OPEN + "/account/reviews");
+    await expect(page).toHaveURL(OPEN + "/account/orders");
 
-    await card.getByRole("link", { name: /^Edit/ }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Classic Straight Clip-in Set",
-    );
+    const reviewPage = `${OPEN}/product/${CLIP_INS}/review?back=${encodeURIComponent("/account/orders")}`;
+    await page.goto(reviewPage);
     await expect(page.getByText("Edit your review")).toBeVisible();
     await expect(page.getByLabel("Title (optional)")).toHaveValue("Okay");
     await expect(page.getByText("Changes are checked again before they appear.")).toBeVisible();
     await page.getByLabel("Title (optional)").fill("Better than I thought");
     await page.getByRole("button", { name: "Save review" }).click();
-    await expect(page).toHaveURL(OPEN + "/account/reviews");
+    await expect(page).toHaveURL(OPEN + "/account/orders");
     await expect(
       page.getByText("Review saved. It will appear again once it's approved."),
     ).toBeVisible();
-    await expect(card).toContainText("Waiting for approval");
-    await expect(card).toContainText("Better than I thought");
+    expect((await mine(request, token))[0]).toMatchObject({
+      status: "PENDING",
+      title: "Better than I thought",
+    });
 
-    await card.locator("summary", { hasText: "Delete" }).click();
-    await card.getByRole("button", { name: "Delete review" }).click();
+    await page.goto(reviewPage);
+    await main(page).locator("summary", { hasText: "Delete" }).click();
+    await main(page).getByRole("button", { name: "Delete review" }).click();
+    await expect(page).toHaveURL(OPEN + "/account/orders");
     await expect(page.getByText("Review deleted.")).toBeVisible();
-    await expect(main(page).getByText("No reviews yet")).toBeVisible();
+    expect(await mine(request, token)).toHaveLength(0);
   });
 
   test("a rejected review shows as not published, to edit", async ({ page, request }) => {
@@ -180,9 +182,6 @@ test.describe("my reviews", () => {
     });
     expect(rejected.ok()).toBe(true);
     await signIn(page, email);
-    await page.goto(OPEN + "/account/reviews");
-    await expect(main(page)).toContainText("Not published");
-    await expect(main(page)).toContainText("You can edit it and send it again, or delete it.");
     await page.goto(`${OPEN}/product/${CLIP_INS}`);
     await expect(
       main(page).getByText("Your review wasn't published. You can edit it."),
@@ -214,11 +213,11 @@ test("without JavaScript, a review can be written", async ({ browser, request })
   await context.close();
 });
 
-test("with the API down My reviews is calm", async ({ page, context }) => {
+test("with the API down the review page is calm", async ({ page, context }) => {
   await context.addCookies([
     { name: "hc_at", value: "not-a-real-token", url: API_DOWN, httpOnly: true },
   ]);
-  const response = await page.goto(API_DOWN + "/account/reviews");
+  const response = await page.goto(`${API_DOWN}/product/${CLIP_INS}/review`);
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "We'll be right back" })).toBeVisible();
 });

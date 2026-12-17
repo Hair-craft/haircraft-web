@@ -273,7 +273,19 @@ function PhotoPicker({ saved, error }: { saved: ReviewPhoto[]; error?: string })
 }
 
 /** Delete, asking first (a plain form inside <details>, so it works without JavaScript). */
-export function DeleteReview({ reviewId, productName }: { reviewId: string; productName: string }) {
+export function DeleteReview({
+  reviewId,
+  productName,
+  back,
+  here,
+}: {
+  reviewId: string;
+  productName: string;
+  /** Where to go after deleting. */
+  back: string;
+  /** This review page, to come back to if deleting fails. */
+  here: string;
+}) {
   return (
     <details className="text-sm">
       <summary className="cursor-pointer list-none text-red-800 underline-offset-4 hover:underline">
@@ -281,6 +293,8 @@ export function DeleteReview({ reviewId, productName }: { reviewId: string; prod
       </summary>
       <form action={deleteReviewAction} className="mt-3 flex flex-wrap items-center gap-3">
         <input type="hidden" name="reviewId" value={reviewId} />
+        <input type="hidden" name="back" value={back} />
+        <input type="hidden" name="here" value={here} />
         <span className="text-muted">Delete this review? This can&apos;t be undone.</span>
         <Button type="submit" size="sm" variant="secondary">
           Delete review

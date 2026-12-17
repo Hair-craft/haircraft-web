@@ -42,8 +42,8 @@ export async function saveReviewAction(
 ): Promise<ReviewFormState> {
   const productId = String(form.get("productId") ?? "");
   const reviewId = String(form.get("reviewId") ?? "");
-  const here = safeNext(String(form.get("here") ?? "")) ?? "/account/reviews";
-  const back = safeNext(String(form.get("back") ?? "")) ?? "/account/reviews";
+  const here = safeNext(String(form.get("here") ?? "")) ?? "/account/orders";
+  const back = safeNext(String(form.get("back") ?? "")) ?? "/account/orders";
   const values = {
     rating: String(form.get("rating") ?? "").slice(0, 2),
     title: String(form.get("title") ?? "").slice(0, 400),
@@ -97,20 +97,25 @@ export async function saveReviewAction(
   redirect(back);
 }
 
-/** Delete one of my reviews (from My reviews; it asks first). */
+/**
+ * Delete one of my reviews (from its review page; it asks first), then back
+ * where the shopper came from. On failure, back to the review page with a note.
+ */
 export async function deleteReviewAction(form: FormData): Promise<void> {
   const reviewId = String(form.get("reviewId") ?? "");
-  if (!UUID.test(reviewId)) redirect("/account/reviews");
+  const here = safeNext(String(form.get("here") ?? "")) ?? "/account/orders";
+  const back = safeNext(String(form.get("back") ?? "")) ?? "/account/orders";
+  if (!UUID.test(reviewId)) redirect(back);
   const token = (await cookies()).get(ACCESS_COOKIE)?.value;
-  if (!token) return endSession("/account/reviews");
+  if (!token) return endSession(here);
   try {
     await deleteReview(token, reviewId);
   } catch (error) {
     if (!isApiError(error)) throw error;
-    if (error.status === 401 || error.code === "ACCOUNT_SUSPENDED")
-      return endSession("/account/reviews");
-    if (error.status !== 404) redirect("/account/reviews?problem=failed");
+    if (error.status === 401 || error.code === "ACCOUNT_SUSPENDED") return endSession(here);
+    if (error.status !== 404)
+      redirect(`${here}${here.includes("?") ? "&" : "?"}problem=delete-failed`);
   }
   await flash("review-deleted");
-  redirect("/account/reviews");
+  redirect(back);
 }

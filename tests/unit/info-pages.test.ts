@@ -174,7 +174,6 @@ describe("the pages' text", () => {
     "/shop",
     "/account",
     "/account/orders",
-    "/account/reviews",
     "/guides",
     ...GUIDES.map((g) => `/guides/${g.slug}`),
   ]);

@@ -21,6 +21,8 @@ const FORWARDS: Record<string, readonly string[]> = {
   "/register": ["/signup", "/sign-up"],
   "/contact": ["/contact-us"],
   "/about": ["/about-us"],
+  // My reviews was removed (owner, 2026-12-17); reviews are written and edited from each order.
+  "/account/orders": ["/account/reviews"],
 };
 
 export const legacyRedirects = Object.entries(FORWARDS).flatMap(([destination, sources]) =>

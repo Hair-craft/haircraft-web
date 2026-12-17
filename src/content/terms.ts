@@ -64,7 +64,7 @@ export function termsContent(policies: ShopPolicies | null): InfoContent {
         heading: "Reviews and photos you post",
         blocks: [
           "Reviews must be honest, about the product, and your own, without offensive content or other people's personal details. Photos must be yours to share and show only the product, yourself, or people who have agreed.",
-          "We check every review before it appears and may decline any that don't follow these rules. By posting, you allow us to show your review and photos on this website, with your first name and the first letter of your surname. You can edit or delete them in [My reviews](/account/reviews).",
+          "We check every review before it appears and may decline any that don't follow these rules. By posting, you allow us to show your review and photos on this website, with your first name and the first letter of your surname. You can edit or delete a review from the order it belongs to, in [My orders](/account/orders).",
         ],
       },
       {
