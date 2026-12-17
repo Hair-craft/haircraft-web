@@ -10,9 +10,20 @@ export const ORDER_STATUSES = [
   "PROCESSING",
   "SHIPPED",
   "DELIVERED",
+  // Exchange and doorstep return (owner, 2026-12-17).
+  "EXCHANGE_REQUESTED",
+  "EXCHANGED",
+  "RETURNED",
   "CANCELLED",
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+/** Delivered, as far as the customer is concerned (an exchange doesn't undo delivery). */
+export const DELIVERED_STATUSES: readonly string[] = [
+  "DELIVERED",
+  "EXCHANGE_REQUESTED",
+  "EXCHANGED",
+];
 
 /** The customer's words for each status. */
 export const STATUS_LABELS: Record<OrderStatus, string> = {
@@ -21,14 +32,18 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   PROCESSING: "Being packed",
   SHIPPED: "Shipped",
   DELIVERED: "Delivered",
+  EXCHANGE_REQUESTED: "Exchange requested",
+  EXCHANGED: "Exchanged",
+  RETURNED: "Returned to us",
   CANCELLED: "Cancelled",
 };
 
 export type BadgeTone = "gold" | "deep" | "mint" | "muted";
 
 export function statusTone(status: string): BadgeTone {
-  if (status === "PENDING_PAYMENT") return "gold";
-  if (status === "DELIVERED") return "mint";
+  if (status === "PENDING_PAYMENT" || status === "EXCHANGE_REQUESTED" || status === "RETURNED")
+    return "gold";
+  if (status === "DELIVERED" || status === "EXCHANGED") return "mint";
   if (status === "CANCELLED") return "muted";
   return "deep";
 }
@@ -114,6 +129,9 @@ export interface ProgressStep {
 /**
  * The progress line: Placed → Confirmed → Packed → Shipped → Delivered,
  * each with its date once reached. Cancelled orders show no progress line.
+ * An exchange adds Exchange requested → Exchanged after Delivered; a parcel
+ * the courier brought back shows Returned to us in place of Delivered
+ * (owner, 2026-12-17).
  */
 export function progressSteps(order: {
   status: string;
@@ -124,7 +142,15 @@ export function progressSteps(order: {
   // then back to shipped) shows when it last got there.
   const reached = (status: string) =>
     order.timeline.findLast((t) => t.status === status)?.at ?? null;
-  const order_ = ["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"];
+  const exchange = order.status === "EXCHANGE_REQUESTED" || order.status === "EXCHANGED";
+  const returned = order.status === "RETURNED";
+  const order_ = [
+    "CONFIRMED",
+    "PROCESSING",
+    "SHIPPED",
+    returned ? "RETURNED" : "DELIVERED",
+    ...(exchange ? ["EXCHANGE_REQUESTED", "EXCHANGED"] : []),
+  ];
   const current = order_.indexOf(order.status);
   const step = (label: string, status: string, index: number): ProgressStep => {
     // Nothing past the order's status is done, even if its history once got there
@@ -138,8 +164,24 @@ export function progressSteps(order: {
     step("Confirmed", "CONFIRMED", 0),
     step("Packed", "PROCESSING", 1),
     step("Shipped", "SHIPPED", 2),
-    step("Delivered", "DELIVERED", 3),
+    returned ? step("Returned to us", "RETURNED", 3) : step("Delivered", "DELIVERED", 3),
+    ...(exchange
+      ? [step("Exchange requested", "EXCHANGE_REQUESTED", 4), step("Exchanged", "EXCHANGED", 5)]
+      : []),
   ];
+}
+
+/** A line under the progress line for the steps that need explaining. */
+export function statusMessage(status: string): string | null {
+  switch (status) {
+    case "EXCHANGE_REQUESTED":
+      return "We've registered your exchange. We'll arrange the pickup and send your replacement; please keep the item unused and in its original packaging.";
+    case "EXCHANGED":
+      return "Your replacement has been delivered. We hope you love it.";
+    case "RETURNED":
+      return "The courier brought this parcel back to us. We'll be in touch to send it again or to cancel the order.";
+  }
+  return null;
 }
 
 /** The reasons offered when cancelling. */

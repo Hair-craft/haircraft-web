@@ -15,7 +15,14 @@ import { settings } from "@/lib/env";
 import { buyAgainAction } from "@/lib/orders/actions";
 import { getOrderDetail, type OrderDetail, type OrderTracking } from "@/lib/orders/api";
 import { invoiceHref } from "@/lib/orders/invoice";
-import { orderDate, orderDateTime, progressSteps, refundText } from "@/lib/orders/rules";
+import {
+  DELIVERED_STATUSES,
+  orderDate,
+  orderDateTime,
+  progressSteps,
+  refundText,
+  statusMessage,
+} from "@/lib/orders/rules";
 import { getSession } from "@/lib/session/session";
 
 export const metadata: Metadata = {
@@ -79,6 +86,11 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
         ) : (
           <AccountCard>
             <ProgressLine steps={progressSteps(order)} />
+            {statusMessage(order.status) ? (
+              <p className="mt-6 rounded-2xl bg-cream px-4 py-3 text-sm">
+                {statusMessage(order.status)}
+              </p>
+            ) : null}
             {order.tracking ? (
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mint px-4 py-3 text-sm">
                 <p>
@@ -137,7 +149,7 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
             }}
             couponCode={order.couponCode}
           />
-          {order.status === "DELIVERED" ? (
+          {DELIVERED_STATUSES.includes(order.status) ? (
             <div className="rounded-2xl bg-mint px-4 py-3 text-sm">
               <p className="font-medium">How was it?</p>
               <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1">

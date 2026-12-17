@@ -29,6 +29,9 @@ describe("order statuses", () => {
       "Being packed",
       "Shipped",
       "Delivered",
+      "Exchange requested",
+      "Exchanged",
+      "Returned to us",
       "Cancelled",
     ]);
   });

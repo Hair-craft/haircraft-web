@@ -165,7 +165,15 @@ export function bagProblems(preview: CheckoutPreview): CheckoutProblem[] {
 export const isFree = (amount: string) => Number(amount) === 0;
 
 export type OrderStatus =
-  "PENDING_PAYMENT" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+  | "PENDING_PAYMENT"
+  | "CONFIRMED"
+  | "PROCESSING"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "CANCELLED"
+  | "EXCHANGE_REQUESTED"
+  | "EXCHANGED"
+  | "RETURNED";
 
 /** What the confirmation page says happens next. */
 export function nextSteps(order: { status: string; paymentMethod: string }): {
