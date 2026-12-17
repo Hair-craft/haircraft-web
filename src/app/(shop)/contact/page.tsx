@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContactCards } from "@/components/info/contact-cards";
 import { InfoPage } from "@/components/info/info-page";
+import { ContactRequestSection } from "@/components/requests/contact-request-section";
 import { SocialLinks } from "@/components/layout/social-links";
 import { RichText } from "@/components/info/rich-text";
 import { business, sellerName } from "@/content/business";
@@ -37,6 +38,8 @@ export default function ContactPage() {
           <SocialLinks />
         </div>
       ) : null}
+
+      <ContactRequestSection />
 
       <section aria-labelledby="business" className="mt-12">
         <h2 id="business" className="scroll-mt-28 font-display text-2xl md:text-3xl">

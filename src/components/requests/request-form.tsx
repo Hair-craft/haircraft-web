@@ -81,7 +81,14 @@ function uploadFile(
  * upload one by one as they are picked. An exchange needs at least 3 photos
  * and 1 video.
  */
-export function RequestForm({ onDone }: { onDone: () => void }) {
+export function RequestForm({
+  onDone,
+  doneLabel = "Close",
+}: {
+  onDone: () => void;
+  /** The button shown after sending: "Close" in the dialog. */
+  doneLabel?: string;
+}) {
   const [fields, setFields] = useState<RequestFields>(EMPTY);
   const [website, setWebsite] = useState("");
   const [uploads, setUploads] = useState<Upload[]>([]);
@@ -206,7 +213,7 @@ export function RequestForm({ onDone }: { onDone: () => void }) {
           phone or email. Please keep your request number handy.
         </p>
         <Button type="button" onClick={onDone}>
-          Close
+          {doneLabel}
         </Button>
       </div>
     );

@@ -137,6 +137,18 @@ test("Contact: one tap to email; the grievance officer is listed", async ({ page
   await expect(page).toHaveURL(OPEN + "/contact#grievance");
 });
 
+test("Contact: the request form is on the page (owner, 2026-12-17)", async ({ page }) => {
+  await page.goto(OPEN + "/contact");
+  const section = page.getByTestId("contact-request");
+  await expect(section.getByRole("heading", { name: "Send us a request" })).toBeVisible();
+  await expect(section.getByLabel(/Your name/)).toBeVisible();
+  await expect(section.getByLabel(/What is it about/)).toBeVisible();
+  await expect(section.getByRole("button", { name: "Send request" })).toBeVisible();
+  // An empty send shows the problems instead of sending.
+  await section.getByRole("button", { name: "Send request" }).click();
+  await expect(section.getByText("Please check the highlighted fields.")).toBeVisible();
+});
+
 test("the home page links to the full FAQ and the story", async ({ page }) => {
   await page.goto(OPEN + "/");
   await page.getByRole("link", { name: "See all questions" }).click();
