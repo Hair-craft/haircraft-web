@@ -9,8 +9,15 @@ export const REQUEST_ISSUES = [
   { value: "EXCHANGE", label: "Exchange" },
   { value: "ORDER", label: "Order" },
   { value: "DELIVERY", label: "Delivery issue" },
+  { value: "ENQUIRY", label: "Enquiry related" },
+  { value: "OTHER", label: "Other" },
 ] as const;
 export type RequestIssue = (typeof REQUEST_ISSUES)[number]["value"];
+
+/** Issues sent without an order number: questions that may come before any order (owner, 2026-12-17). */
+export const ISSUES_WITHOUT_ORDER: readonly string[] = ["PAYMENT", "ENQUIRY", "OTHER"];
+/** Whether the order number is needed for this issue. */
+export const needsOrderNumber = (issue: string) => !ISSUES_WITHOUT_ORDER.includes(issue);
 
 export const MEDIA_RULES = {
   minExchangeImages: 3,
@@ -85,7 +92,7 @@ export function checkRequest(
   if (!EMAIL.test(fields.email.trim())) errors.email = "Enter a valid email address.";
   if (!REQUEST_ISSUES.some((issue) => issue.value === fields.issue))
     errors.issue = "Choose what your request is about.";
-  if (fields.issue !== "PAYMENT" && !fields.orderNumber.trim())
+  if (needsOrderNumber(fields.issue) && !fields.orderNumber.trim())
     errors.orderNumber = "Enter your order number.";
   if (!fields.message.trim()) errors.message = "Tell us what happened.";
   else if (fields.message.trim().length > 1000) errors.message = "Keep it under 1000 characters.";

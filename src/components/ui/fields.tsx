@@ -109,7 +109,9 @@ type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
   label: string;
   hint?: string;
   error?: string;
-  options: { value: string; label: string }[];
+  options: readonly { value: string; label: string }[];
+  /** Grey text shown while nothing is chosen; it can't be picked itself. */
+  placeholder?: string;
 };
 
 export function Select({
@@ -120,6 +122,7 @@ export function Select({
   className,
   options,
   required,
+  placeholder,
   ...props
 }: SelectProps) {
   const generated = useId();
@@ -135,10 +138,17 @@ export function Select({
           control,
           "h-12 appearance-none",
           error ? "border-red-600" : "border-line",
+          // Options keep the normal colour; only the closed field looks like a placeholder.
+          placeholder && props.value === "" ? "text-muted/70 [&_option]:text-deep" : null,
           className,
         )}
         {...props}
       >
+        {placeholder ? (
+          <option value="" disabled hidden>
+            {placeholder}
+          </option>
+        ) : null}
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

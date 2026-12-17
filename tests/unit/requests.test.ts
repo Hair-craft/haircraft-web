@@ -20,12 +20,14 @@ const none = { images: 0, videos: 0, uploading: 0 };
 const MB = 1024 * 1024;
 
 describe("the request form", () => {
-  it("offers the four issues, in the owner's words", () => {
+  it("offers the issues, in the owner's words", () => {
     expect(REQUEST_ISSUES.map((i) => i.label)).toEqual([
       "Payment related",
       "Exchange",
       "Order",
       "Delivery issue",
+      "Enquiry related",
+      "Other",
     ]);
   });
 
@@ -50,9 +52,19 @@ describe("the request form", () => {
     });
   });
 
-  it("needs the order number except for payment questions", () => {
+  it("needs the order number except for payment, enquiry and other questions", () => {
     expect(checkRequest({ ...fields, orderNumber: "" }, none).orderNumber).toBeDefined();
-    expect(checkRequest({ ...fields, issue: "PAYMENT", orderNumber: "" }, none)).toEqual({});
+    expect(
+      checkRequest({ ...fields, issue: "DELIVERY", orderNumber: "" }, none).orderNumber,
+    ).toBeDefined();
+    for (const issue of ["PAYMENT", "ENQUIRY", "OTHER"])
+      expect(checkRequest({ ...fields, issue, orderNumber: "" }, none)).toEqual({});
+  });
+
+  it("needs photos and a video only for an exchange", () => {
+    for (const issue of ["PAYMENT", "ORDER", "DELIVERY", "ENQUIRY", "OTHER"])
+      expect(checkRequest({ ...fields, issue }, none).media).toBeUndefined();
+    expect(checkRequest({ ...fields, issue: "EXCHANGE" }, none).media).toBeDefined();
   });
 
   it("needs 3 photos and 1 video for an exchange, and finished uploads", () => {

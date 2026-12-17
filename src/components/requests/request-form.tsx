@@ -12,6 +12,7 @@ import {
   IMAGE_ACCEPT,
   MEDIA_RULES,
   mediaKindOf,
+  needsOrderNumber,
   REQUEST_ISSUES,
   VIDEO_ACCEPT,
   type FieldErrors,
@@ -265,17 +266,18 @@ export function RequestForm({
         value={fields.issue}
         onChange={(e) => set("issue")(e.target.value)}
         error={errors.issue}
-        options={[{ value: "", label: "Choose an issue" }, ...REQUEST_ISSUES]}
+        placeholder="Choose an issue"
+        options={REQUEST_ISSUES}
       />
       <Input
         label="Order ID"
-        required={fields.issue !== "PAYMENT"}
+        required={needsOrderNumber(fields.issue)}
         placeholder="e.g. HC-105144"
         autoCapitalize="characters"
         maxLength={30}
         hint={
-          fields.issue === "PAYMENT"
-            ? "Optional for payment questions."
+          fields.issue && !needsOrderNumber(fields.issue)
+            ? "Optional for this request."
             : "On your order email and in My orders."
         }
         value={fields.orderNumber}
