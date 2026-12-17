@@ -1376,3 +1376,14 @@ label {
     transition: none;
   }
 }
+
+/* Scrolls without a visible scroll bar (request form, owner 2026-12-17). */
+.hc-no-scrollbar,
+.hc-no-scrollbar * {
+  scrollbar-width: none;
+}
+
+.hc-no-scrollbar::-webkit-scrollbar,
+.hc-no-scrollbar *::-webkit-scrollbar {
+  display: none;
+}

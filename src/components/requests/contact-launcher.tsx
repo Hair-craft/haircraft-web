@@ -2,12 +2,54 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Dialog } from "@/components/ui/dialog";
+import { CloseIcon } from "@/components/ui/icons";
 import { RequestForm } from "./request-form";
 
+/** A support headset: the closed contact button. */
+function SupportIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-7"
+    >
+      <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+      <path d="M4 14a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2v-2Z" />
+      <path d="M20 14a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2v-2Z" />
+      <path d="M18 18v.5a2.5 2.5 0 0 1-2.5 2.5H12" />
+    </svg>
+  );
+}
+
+/** A note with a pencil: the request form. */
+function RequestIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-6"
+    >
+      <path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
+      <path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8 8 16l1.2-4 9.2-9.4Z" />
+    </svg>
+  );
+}
+
 /**
- * The floating WhatsApp button (owner, 2026-12-17): it opens a small menu,
- * "Chat on WhatsApp" (the chat link, new tab) or "Send us a request" (the
- * request form, full screen on phones).
+ * The floating contact button (owner, 2026-12-17): a round support button that
+ * opens two round buttons, "Chat on WhatsApp" (the chat link, new tab) and
+ * "Send us a request" (the request form, full screen on phones), and turns
+ * into a close button while they show.
  */
 export function ContactLauncher({ href, logo }: { href: string; logo: ReactNode }) {
   const [menu, setMenu] = useState(false);
@@ -36,58 +78,40 @@ export function ContactLauncher({ href, logo }: { href: string; logo: ReactNode 
     };
   }, [menu]);
 
-  const item =
-    "flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-deep";
+  // Round icon buttons only (owner, 2026-12-17); the name is in aria-label and the hover tooltip.
+  const round =
+    "flex size-12 items-center justify-center rounded-full text-white shadow-lg ring-4 shadow-deep/25 ring-white/70 transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep active:scale-95";
 
   return (
     <>
       <div
         ref={box}
-        className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6 print:hidden"
+        className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex flex-col items-center gap-3 sm:right-6 sm:bottom-6 print:hidden"
       >
         {menu ? (
-          <div
-            id="contact-menu"
-            className="w-64 rounded-3xl bg-white p-2 text-deep shadow-2xl ring-1 shadow-deep/20 ring-line"
-          >
+          <div id="contact-menu" className="flex flex-col items-center gap-3">
             <a
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className={item}
+              aria-label="Chat on WhatsApp (opens in a new tab)"
+              title="Chat on WhatsApp"
+              className={`${round} bg-[#25d366] hover:bg-[#1ebe5b]`}
               onClick={() => setMenu(false)}
             >
-              <span
-                aria-hidden
-                className="flex size-8 items-center justify-center rounded-full bg-[#25d366] text-white"
-              >
-                <span className="scale-75">{logo}</span>
-              </span>
-              <span>
-                Chat on WhatsApp
-                <span className="block text-xs font-normal text-muted">Opens in a new tab</span>
-              </span>
+              {logo}
             </a>
             <button
               type="button"
-              className={item}
+              aria-label="Send us a request"
+              title="Send us a request"
+              className={`${round} bg-gold hover:brightness-110`}
               onClick={() => {
                 setMenu(false);
                 setForm(true);
               }}
             >
-              <span
-                aria-hidden
-                className="flex size-8 items-center justify-center rounded-full bg-deep text-base text-white"
-              >
-                ✎
-              </span>
-              <span>
-                Send us a request
-                <span className="block text-xs font-normal text-muted">
-                  Exchange, order, delivery or payment
-                </span>
-              </span>
+              <RequestIcon />
             </button>
           </div>
         ) : null}
@@ -97,19 +121,11 @@ export function ContactLauncher({ href, logo }: { href: string; logo: ReactNode 
           aria-expanded={menu}
           aria-controls="contact-menu"
           aria-label={menu ? "Close contact options" : "Contact us: WhatsApp chat or a request"}
+          title={menu ? "Close" : "Need help?"}
           onClick={() => setMenu((open) => !open)}
-          className="group relative flex size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg ring-4 shadow-deep/25 ring-white/70 transition hover:scale-105 hover:bg-[#1ebe5b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep active:scale-95"
+          className="flex size-14 items-center justify-center rounded-full bg-deep text-white shadow-lg ring-4 shadow-deep/25 ring-white/70 transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep active:scale-95"
         >
-          {logo}
-          {/* A label beside it on hover, for people with a mouse. */}
-          {!menu ? (
-            <span
-              aria-hidden
-              className="pointer-events-none absolute right-full mr-3 hidden rounded-full bg-deep px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 sm:block"
-            >
-              Chat with us
-            </span>
-          ) : null}
+          {menu ? <CloseIcon width={26} height={26} aria-hidden /> : <SupportIcon />}
         </button>
       </div>
       <Dialog
@@ -117,7 +133,7 @@ export function ContactLauncher({ href, logo }: { href: string; logo: ReactNode 
         onClose={() => setForm(false)}
         title="Send us a request"
         // Full screen on phones; a box from the small breakpoint up.
-        className="max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:w-screen max-sm:rounded-none sm:max-h-[90dvh] sm:w-[min(36rem,calc(100vw-2rem))]"
+        className="hc-no-scrollbar overflow-x-hidden max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:w-screen max-sm:rounded-none sm:max-h-[90dvh] sm:w-[min(36rem,calc(100vw-2rem))]"
       >
         <RequestForm
           key={formKey}

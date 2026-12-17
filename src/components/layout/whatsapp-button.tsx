@@ -12,9 +12,9 @@ function WhatsAppLogo() {
 }
 
 /**
- * The floating WhatsApp button, bottom right of every shop page (not
- * checkout, where it could cover the Pay button). It opens a small menu:
- * the WhatsApp chat (new tab) or the request form (owner, 2026-12-17).
+ * The floating contact button, bottom right of every shop page (not
+ * checkout, where it could cover the Pay button). A support button that opens
+ * two round buttons: the WhatsApp chat (new tab) and the request form (owner, 2026-12-17).
  * Hidden when the shop has no WhatsApp number, and when printing.
  */
 export function WhatsAppButton() {
