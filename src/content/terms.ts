@@ -1,5 +1,6 @@
 import { gstLine, paymentWindowLine, type ShopPolicies } from "@/lib/info/policies";
-import { business, sellerName } from "./business";
+import { business, ownedBy, sellerName } from "./business";
+import { RETURNS_POLICY_NAME, returnRules as r } from "./returns-rules";
 import type { InfoContent } from "./types";
 
 /**
@@ -11,13 +12,13 @@ import type { InfoContent } from "./types";
 export function termsContent(policies: ShopPolicies | null): InfoContent {
   const seller = sellerName();
   return {
-    intro: `These terms apply when you use this website or buy from ${seller}. By creating an account or placing an order, you agree to them. Please read them with our [Privacy policy](/privacy) and [Exchange policy](/returns).`,
+    intro: `These terms apply when you use this website or buy from ${seller}. By creating an account or placing an order, you agree to them. Please read them with our [Privacy policy](/privacy) and [${RETURNS_POLICY_NAME}](/returns).`,
     sections: [
       {
         id: "seller",
         heading: "Who you're buying from",
         blocks: [
-          `This shop is run by ${seller}${business.address ? `, ${business.address.join(", ")}` : ""}${business.gstin ? ` (GSTIN ${business.gstin})` : ""}. You can contact us at [${business.email}](mailto:${business.email}) or through the [Contact](/contact) page.`,
+          `This shop is ${ownedBy()}${business.cin ? ` (CIN ${business.cin})` : ""}${business.address ? `, ${business.address.join(", ")}` : ""}${business.gstin ? ` (GSTIN ${business.gstin})` : ""}. You can contact us at [${business.email}](mailto:${business.email}) or through the [Contact](/contact) page.`,
         ],
       },
       {
@@ -32,7 +33,8 @@ export function termsContent(policies: ShopPolicies | null): InfoContent {
         heading: "Products and prices",
         blocks: [
           "We describe and photograph our products as accurately as we can, but colours can look different on different screens, and because it's natural hair, each piece can vary slightly.",
-          `${gstLine(policies)} The delivery charge, if any, is shown before you pay.`,
+          gstLine(),
+          "Products are only available while in stock. If an item you ordered turns out to be unavailable, we'll tell you and refund it in full.",
           "If a price on the website is clearly wrong, we'll tell you before shipping and you can cancel for a full refund.",
         ],
       },
@@ -41,7 +43,7 @@ export function termsContent(policies: ShopPolicies | null): InfoContent {
         heading: "Orders and payment",
         blocks: [
           "Your order is accepted when we confirm it by showing its order number. We reserve the stock for you at that moment.",
-          `Online payments are handled securely by Razorpay. ${paymentWindowLine()}`,
+          `Online payments (UPI, card, net banking and wallets) are handled securely by Razorpay. ${policies?.cashOnDelivery.enabled ? "Cash on delivery is available where shown at checkout." : "Cash on delivery isn't available at the moment."} ${paymentWindowLine()}`,
           "We may cancel an order, with a full refund, if an item turns out to be out of stock, a price was wrong, we can't deliver to the address, or we suspect fraud. We'll tell you why.",
         ],
       },
@@ -49,14 +51,14 @@ export function termsContent(policies: ShopPolicies | null): InfoContent {
         id: "delivery",
         heading: "Delivery",
         blocks: [
-          "We deliver within India. Delivery times are estimates; see [Shipping](/shipping). The products are your responsibility once delivered to the address you gave.",
+          `We deliver within India. Most orders arrive within ${r.totalDeliveryDays} business days; delivery times are estimates, and the delivery charge for your order is shown before you pay. See [Shipping and delivery](/shipping). The products are your responsibility once delivered to the address you gave.`,
         ],
       },
       {
         id: "cancel-return",
         heading: "Cancelling, returns and refunds",
         blocks: [
-          "You can cancel an order until it ships. Exchanges and refunds follow our [Exchange policy](/returns), which is part of these terms. Nothing in these terms takes away your rights under consumer law.",
+          `You can cancel an order until it ships, with a full refund. If an item arrives defective, damaged, wrong or not as described, we collect it free of charge and replace it or refund you, as you prefer; we don't accept returns for a change of mind. The details are in our [${RETURNS_POLICY_NAME}](/returns), which is part of these terms. Nothing in these terms takes away your rights under consumer protection law.`,
         ],
       },
       {
@@ -85,7 +87,7 @@ export function termsContent(policies: ShopPolicies | null): InfoContent {
         id: "complaints",
         heading: "Complaints and disputes",
         blocks: [
-          "If something goes wrong, [contact us](/contact) first; most problems are sorted quickly. You can also write to our grievance officer ([details](/contact#grievance)), who will acknowledge your complaint within 48 hours and aim to resolve it within one month.",
+          "If something goes wrong, [contact us](/contact) first; most problems are sorted quickly. You can also follow our [complaints process](/contact#grievance): we acknowledge your complaint within 48 hours and aim to resolve it within one month.",
           "These terms are governed by the laws of India, and disputes are settled by the courts of India.",
         ],
       },

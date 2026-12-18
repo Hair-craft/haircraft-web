@@ -3,8 +3,12 @@ import { API, API_DOWN, CLOSED, OPEN } from "../../playwright.config";
 import { placeOrderByApi, shopper, signIn } from "./support/shop";
 
 const PAGES = [
-  { link: "Shipping", path: "/shipping", heading: "Shipping and delivery" },
-  { link: "Exchange policy", path: "/returns", heading: "Exchange policy and cancellations" },
+  { link: "Shipping and delivery", path: "/shipping", heading: "Shipping and delivery" },
+  {
+    link: "Return, Refund, Exchange & Cancellation Policy",
+    path: "/returns",
+    heading: "Return, Refund, Exchange & Cancellation Policy",
+  },
   { link: "FAQ", path: "/faq", heading: "Frequently asked questions" },
   { link: "Contact us", path: "/contact", heading: "Contact us" },
   { link: "About HairCraft", path: "/about", heading: "About HairCraft" },
@@ -113,7 +117,8 @@ test.describe("without JavaScript", () => {
 test("Contact: one tap to email; the grievance officer is listed", async ({ page }) => {
   await page.goto(OPEN + "/contact");
   await expect(page.getByRole("link", { name: /^Email/ })).toHaveAttribute("href", /^mailto:.+@.+/);
-  await expect(page.getByRole("heading", { name: "Grievance officer" })).toBeVisible();
+  // No officer appointed yet (owner, 2026-12-17): complaints go to customer support.
+  await expect(page.getByRole("heading", { name: "Complaints" })).toBeVisible();
   // Email and phone (owner, 2026-11-03).
   const officer = page.locator("#grievance + p + dl");
   await expect(officer.getByRole("link", { name: "contact@haircraft.in" })).toHaveAttribute(
@@ -168,7 +173,7 @@ test("the bag, checkout and an order link to the policies", async ({ page, reque
     "href",
     "/shipping",
   );
-  await expect(summary.getByRole("link", { name: "Exchange policy" })).toHaveAttribute(
+  await expect(summary.getByRole("link", { name: "Return & refund policy" })).toHaveAttribute(
     "href",
     "/returns",
   );
@@ -177,13 +182,13 @@ test("the bag, checkout and an order link to the policies", async ({ page, reque
   const terms = page.getByRole("link", { name: "Terms of use (opens in a new tab)" });
   await expect(terms).toHaveAttribute("target", "_blank");
   await expect(
-    page.getByRole("link", { name: "Exchange policy (opens in a new tab)", exact: true }),
+    page.getByRole("link", { name: "Return & refund policy (opens in a new tab)", exact: true }),
   ).toHaveAttribute("href", "/returns");
 
   const order = await placeOrderByApi(request, token, addressId, { pay: "COD", skipAdd: true });
   await page.goto(`${OPEN}/account/orders/${order.orderNumber}`);
   await expect(
-    page.locator("#main").getByRole("link", { name: "Exchange policy" }),
+    page.locator("#main").getByRole("link", { name: "Return & refund policy" }),
   ).toHaveAttribute("href", "/returns");
 });
 
@@ -196,7 +201,7 @@ test("the product page links to both policies under the buttons", async ({ page 
     "href",
     "/shipping",
   );
-  await expect(page.getByRole("link", { name: "Exchange policy" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Return & refund policy" }).first()).toBeVisible();
 });
 
 test("with the API down, Shipping still shows, without numbers", async ({ page }) => {

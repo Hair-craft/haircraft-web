@@ -182,7 +182,7 @@ const wigs: CategoryGuide = {
     {
       question: "Can I return a wig?",
       answer:
-        "For hygiene reasons, wigs can't be returned. A wig that arrives defective can be exchanged within 4 days of delivery if it hasn't been tried on without its protective cap or worn. See [Exchange policy](" +
+        "For hygiene reasons, wigs can't be returned for a change of mind once tried on without their protective cap or worn. A wig that arrives defective, damaged or wrong is collected free and replaced or refunded, as you prefer; please tell us within 4 days of delivery. See the [Return & refund policy](" +
         l.returns +
         ").",
     },

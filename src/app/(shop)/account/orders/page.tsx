@@ -42,20 +42,20 @@ const pageLink =
 /** The shop's real promises, under the list (src/content/returns-rules.ts). */
 const promises = [
   {
-    title: "Exchange for defective items",
-    text: `If an item arrives defective (or isn't what you ordered), it can be exchanged within ${returnRules.exchangeDays} days of delivery, as long as it is unused.`,
+    title: "Defective, damaged or wrong?",
+    text: `Tell us within ${returnRules.reportDays} days of delivery: we collect it free and replace it or refund you, as you prefer.`,
   },
   {
     title: "Quick, tracked dispatch",
-    text: `Orders are packed and handed to the courier in ${returnRules.dispatchWorkingDays} working days, with tracking once shipped.`,
+    text: `Orders are packed in ${returnRules.dispatchWorkingDays} business days and usually arrive within ${returnRules.totalDeliveryDays}, with tracking once shipped.`,
   },
   {
     title: "Secure payments",
-    text: "UPI, cards, net banking and wallets through Razorpay, or pay on delivery where offered.",
+    text: "UPI, cards, net banking and wallets through Razorpay.",
   },
   {
-    title: "100% human hair",
-    text: "Soft, natural human hair you can wash, style, curl and colour like your own.",
+    title: "Human hair you can style",
+    text: "Our hair pieces are human hair you can wash, style, curl and colour like your own.",
   },
 ];
 
@@ -279,7 +279,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/account/o
               href="/returns"
               className="py-2 text-xs font-semibold text-sage-ink hover:underline focus-visible:outline-2 focus-visible:outline-deep"
             >
-              Exchange policy
+              Return &amp; refund policy
             </Link>
           </div>
         </section>

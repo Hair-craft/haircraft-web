@@ -174,7 +174,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
           <span aria-hidden className="text-gold">
             ✦
           </span>
-          Secure payments by Razorpay · 100% human hair
+          Secure payments by Razorpay · Checked by hand
         </p>
       </div>
       {notice ? (
@@ -318,10 +318,10 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
             <span className="flex flex-col gap-1.5">
               <span className="font-display text-lg font-semibold">Checked before it ships</span>
               <span className="text-sm leading-relaxed text-[#424843]">
-                Every piece is checked before dispatch. If something arrives defective or isn&apos;t
-                what you ordered, it can be exchanged within {returnRules.exchangeDays} days of
-                delivery, as long as it is unused.{" "}
-                <PolicyLink href="/returns">Read the exchange policy</PolicyLink>
+                Every piece is checked before dispatch. If something arrives defective, damaged or
+                isn&apos;t what you ordered, tell us within {returnRules.reportDays} days of
+                delivery: we collect it free and replace it or refund you, as you prefer.{" "}
+                <PolicyLink href="/returns">Read the return &amp; refund policy</PolicyLink>
               </span>
             </span>
           </div>
@@ -357,7 +357,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
               </span>
             </span>
             <span className="rounded-full bg-sage px-2.5 py-1 text-[0.625rem] font-semibold text-sage-ink">
-              100% human hair
+              Checked by hand
             </span>
           </div>
           <div className="hidden flex-col gap-4 lg:flex">{summary}</div>
@@ -454,13 +454,13 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
           <p className="text-center text-xs leading-relaxed text-muted">
             By placing your order you agree to our{" "}
             <PolicyLink href="/terms">Terms of use</PolicyLink> and{" "}
-            <PolicyLink href="/returns">Exchange policy</PolicyLink>.
+            <PolicyLink href="/returns">Return &amp; refund policy</PolicyLink>.
           </p>
           <div className="grid grid-cols-3 gap-2 text-center">
             {[
-              `Exchange within ${returnRules.exchangeDays} days if defective`,
-              "100% human hair",
-              `Ships in ${returnRules.dispatchWorkingDays} working days`,
+              "Defective? Free pickup",
+              "Checked by hand",
+              `Delivered in ${returnRules.totalDeliveryDays} business days`,
             ].map((promise) => (
               <p
                 key={promise}

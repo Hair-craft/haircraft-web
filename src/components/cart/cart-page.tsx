@@ -66,7 +66,7 @@ export function CartPageView({
               </Link>{" "}
               ·{" "}
               <Link href="/returns" className="underline underline-offset-2 hover:text-deep">
-                Exchange policy
+                Return &amp; refund policy
               </Link>
             </p>
           </aside>

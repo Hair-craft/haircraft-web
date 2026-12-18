@@ -1,3 +1,4 @@
+import { business } from "./business";
 import type { InfoContent } from "./types";
 
 /**
@@ -13,26 +14,56 @@ export const story = {
   ],
 };
 
+/**
+ * The About page (owner's brief, 2026-12-17): who the brand belongs to, what it sells and how it
+ * looks after customers. No years in business, manufacturing, certifications, awards, customer
+ * numbers or testimonials are claimed until management provides them.
+ */
 export const aboutContent: InfoContent = {
-  intro: story.paragraphs[0],
+  intro: `${business.tradingName} is a premium human hair solutions brand owned and operated by ${business.legalName ?? business.tradingName}, based in Kolkata, India. We specialise in human hair extensions, hair toppers, wigs, volumizers, hair patches and complementary hair accessories, designed to help you achieve natural-looking hair with confidence.`,
   sections: [
     {
-      id: "story",
-      heading: "Our story",
-      blocks: [story.paragraphs[1]],
+      id: "company",
+      heading: "Our brand and company",
+      blocks: [
+        `${business.tradingName} is the name you shop with; ${business.legalName ?? business.tradingName} is the registered company that sells to you, issues your invoice and handles your orders${business.cin ? ` (CIN ${business.cin})` : ""}. Our office is at ${business.address ? business.address.join(", ") : "Kolkata, West Bengal"}.`,
+        story.paragraphs[0],
+      ],
     },
     {
-      id: "promise",
-      heading: "What we promise",
+      id: "range",
+      heading: "What we offer",
       blocks: [
         {
           list: [
-            "**Real human hair**, which looks, feels and moves like your own, and can be washed and styled.",
-            "**Checked by hand** before every order leaves us.",
-            "**Honest help** choosing a length, shade and texture. Ask us before you buy.",
-            "**Secure payments and tracked delivery** across India.",
+            "**Hair extensions**, including clip-ins, for length and volume",
+            "**Hair toppers and volumizers** for thinning hair or extra fullness at the crown",
+            "**Wigs and hair patches** for a complete or partial change",
+            "**Hair accessories** to wear and look after your hair (these are not made of human hair unless their description says so)",
           ],
         },
+        "Each product page lists its length, shade, texture and what it's made of, with photos.",
+      ],
+    },
+    {
+      id: "promise",
+      heading: "Quality and care",
+      blocks: [
+        {
+          list: [
+            "**Human hair** in our hair pieces, which looks, feels and moves like your own, and can be washed and styled.",
+            "**Checked by hand** before every order leaves us.",
+            "**Honest help** choosing a length, shade and texture. Ask us before you buy.",
+          ],
+        },
+        story.paragraphs[1],
+      ],
+    },
+    {
+      id: "shopping",
+      heading: "Shopping with us",
+      blocks: [
+        "We sell directly to you through this website, with secure online payments through Razorpay and tracked delivery across India. If something arrives defective, damaged or wrong, we collect it free and replace it or refund you; see our [Return & refund policy](/returns).",
       ],
     },
     {

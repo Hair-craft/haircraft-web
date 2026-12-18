@@ -117,16 +117,17 @@ test("a product's description shows the admin's formatting, safely; card names a
   ).toBeGreaterThanOrEqual(600);
 });
 
-test("the Exchange policy page says exchange only, within 4 days, defective and unused", async ({
+test("the returns page offers a free pickup and a replacement or refund (owner, 2026-12-17)", async ({
   page,
 }) => {
   await page.goto(OPEN + "/returns");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Exchange policy and cancellations" }),
+    page.getByRole("heading", { level: 1, name: "Return, Refund, Exchange & Cancellation Policy" }),
   ).toBeVisible();
   await expect(
-    page.getByText("Defective and unused? Exchange within 4 days of delivery"),
+    page.getByText("Defective, damaged or wrong? Free pickup, then a replacement or refund"),
   ).toBeVisible();
-  await expect(page.getByText("No returns or refunds after delivery").first()).toBeVisible();
-  await expectAccessible(page, "exchange policy");
+  await expect(page.getByText("No returns for a change of mind (hygiene)").first()).toBeVisible();
+  await expect(page.getByText("No returns or refunds after delivery")).toHaveCount(0);
+  await expectAccessible(page, "returns policy");
 });

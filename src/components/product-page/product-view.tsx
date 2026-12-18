@@ -375,7 +375,7 @@ export function ProductView({
               href="/returns"
               className="underline decoration-gold underline-offset-4 hover:decoration-deep"
             >
-              Exchange policy
+              Return &amp; refund policy
             </Link>
           </p>
           {variant ? <p className="mt-3 text-xs text-muted">SKU: {variant.sku}</p> : null}

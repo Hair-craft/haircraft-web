@@ -4,21 +4,23 @@ import { InfoPage } from "@/components/info/info-page";
 import { ContactRequestSection } from "@/components/requests/contact-request-section";
 import { SocialLinks } from "@/components/layout/social-links";
 import { RichText } from "@/components/info/rich-text";
-import { business, sellerName } from "@/content/business";
+import { business, ownedBy } from "@/content/business";
 import { displayPhone, telHref } from "@/lib/info/contact";
 
 export const metadata: Metadata = {
   title: "Contact us",
-  description: "Email or call HairCraft about an order, a product, or choosing your hair.",
+  description:
+    "Email, call or WhatsApp HairCraft, send a request with photos, and find the seller's business details and how to make a complaint.",
   alternates: { canonical: "/contact" },
 };
 
 const linkClass =
   "font-medium underline decoration-gold/60 underline-offset-2 hover:decoration-deep";
 
-/** `/contact`: ways to reach us, the business details and the grievance officer. */
+/** `/contact`: ways to reach us, the request form, the business details and complaints. */
 export default function ContactPage() {
   const officer = business.grievanceOfficer;
+  const contactFor = officer ?? business.complaints;
   return (
     <InfoPage slug="contact" eyebrow="We're here to help" title="Contact us">
       <p className="mt-6 text-lg leading-relaxed text-muted">
@@ -47,7 +49,7 @@ export default function ContactPage() {
         </h2>
         <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 leading-relaxed">
           <dt className="text-muted">Seller</dt>
-          <dd>{sellerName()}</dd>
+          <dd>{ownedBy()}</dd>
           {business.address ? (
             <>
               <dt className="text-muted">Address</dt>
@@ -106,32 +108,35 @@ export default function ContactPage() {
 
       <section aria-labelledby="grievance" className="mt-12">
         <h2 id="grievance" className="scroll-mt-28 font-display text-2xl md:text-3xl">
-          Grievance officer
+          {officer ? "Grievance officer" : "Complaints"}
         </h2>
         <p className="mt-4 leading-relaxed text-muted">
-          If we haven&apos;t resolved a complaint about an order or your personal data, you can
-          write to our grievance officer. They acknowledge complaints within 48 hours and aim to
-          resolve them within one month.
+          {officer
+            ? "If we haven't resolved a complaint about an order or your personal data, you can write to our grievance officer."
+            : "If you're unhappy with an order, our service or how we use your personal data, contact our customer support team below and say it's a complaint. You can also send it as a request above, which gives you a reference number to follow it up."}{" "}
+          We acknowledge complaints within 48 hours and aim to resolve them within one month.
         </p>
         <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 leading-relaxed">
-          {officer.name ? (
+          {officer ? (
             <>
               <dt className="text-muted">Name</dt>
               <dd>{officer.name}</dd>
+              <dt className="text-muted">Designation</dt>
+              <dd>{officer.designation}</dd>
             </>
           ) : null}
           <dt className="text-muted">Email</dt>
           <dd>
-            <a href={`mailto:${officer.email}`} className={linkClass}>
-              {officer.email}
+            <a href={`mailto:${contactFor.email}`} className={linkClass}>
+              {contactFor.email}
             </a>
           </dd>
-          {officer.phone ? (
+          {contactFor.phone ? (
             <>
               <dt className="text-muted">Phone</dt>
               <dd>
-                <a href={telHref(officer.phone)} className={linkClass}>
-                  {displayPhone(officer.phone)}
+                <a href={telHref(contactFor.phone)} className={linkClass}>
+                  {displayPhone(contactFor.phone)}
                 </a>
               </dd>
             </>

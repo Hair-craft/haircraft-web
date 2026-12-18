@@ -38,10 +38,9 @@ test.describe("product page, 2026-11-06", () => {
       "href",
       "/shipping",
     );
-    await expect(page.getByRole("link", { name: "Exchange policy" }).first()).toHaveAttribute(
-      "href",
-      "/returns",
-    );
+    await expect(
+      page.getByRole("link", { name: "Return & refund policy" }).first(),
+    ).toHaveAttribute("href", "/returns");
   });
 
   test("colours are round swatches and lengths compact pills, named in full", async ({ page }) => {

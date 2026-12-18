@@ -75,7 +75,10 @@ export async function Footer() {
           </p>
           <address className="flex flex-col gap-1 text-sm text-muted not-italic">
             {business.legalName ? (
-              <span className="font-semibold text-deep">{business.legalName}</span>
+              <span>
+                A brand owned and operated by{" "}
+                <span className="font-semibold text-deep">{business.legalName}</span>
+              </span>
             ) : null}
             {business.cin ? <span>CIN: {business.cin}</span> : null}
             <a
@@ -181,8 +184,8 @@ export async function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-5 text-sm text-muted sm:px-6 md:flex-row">
           <p>
-            © {year} {business.legalName ?? "HairCraft"}. All prices in INR, inclusive of all GST
-            taxes.
+            © {year} {business.legalName ?? "HairCraft"}. All prices in INR, inclusive of applicable
+            GST.
           </p>
           <ul className="flex items-center gap-6">
             {legal.map((item) => (

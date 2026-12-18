@@ -47,14 +47,19 @@ export function shippingDetails(policies: ShopPolicies, price: string) {
   };
 }
 
-/** schema.org returns policy: exchange only, for defective items, within a few days (`returns-rules.ts`). */
+/**
+ * schema.org returns policy (`returns-rules.ts`, owner 2026-12-17): returns are for items that
+ * arrive defective, damaged, wrong or not as described, reported within a few days; the item is
+ * collected free and replaced or fully refunded. No change-of-mind returns (schema.org has no
+ * field for "defects only"; the linked page says so). Must match Merchant Center's return policy.
+ */
 export function returnPolicy(siteUrl: string) {
   return {
     "@type": "MerchantReturnPolicy",
     applicableCountry: "IN",
     returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-    merchantReturnDays: returnRules.exchangeDays,
-    refundType: "https://schema.org/ExchangeRefund",
+    merchantReturnDays: returnRules.reportDays,
+    refundType: "https://schema.org/FullRefund",
     returnMethod: "https://schema.org/ReturnByMail",
     returnFees: "https://schema.org/FreeReturn",
     merchantReturnLink: new URL("/returns", siteUrl).toString(),

@@ -4,7 +4,7 @@ import {
   paymentWindowLine,
   type ShopPolicies,
 } from "@/lib/info/policies";
-import { returnRules as r } from "./returns-rules";
+import { RETURNS_POLICY_NAME, returnRules as r } from "./returns-rules";
 
 /**
  * DRAFT — OWNER TO CONFIRM: every question and answer. Answers may use
@@ -46,7 +46,7 @@ const care: Faq[] = [
   {
     question: "Can I colour, curl or straighten them?",
     answer:
-      "Yes. Because it is real human hair, you can style it with heat tools, and a professional colourist can tone or darken it. Lightening isn't recommended, as it weakens the hair. Hair that has been coloured or styled can't be returned.",
+      "Yes. Because it is real human hair, you can style it with heat tools, and a professional colourist can tone or darken it. Lightening isn't recommended, as it weakens the hair. Hair that has been coloured or styled can't be returned for a change of mind.",
   },
 ];
 
@@ -60,12 +60,12 @@ export function faqGroups(policies: ShopPolicies | null): FaqGroup[] {
       faqs: [
         {
           question: "How can I pay?",
-          answer: `Online by UPI, card, net banking or wallet, through Razorpay's secure payment window.${cod ? ` ${cod}` : ""} We never see or keep your card details.`,
+          answer: `Online by UPI, card, net banking or wallet, through Razorpay's secure payment window. ${cod ?? "Cash on delivery isn't available at the moment."} We never see or keep your card details.`,
         },
         {
           question: "Do prices include GST?",
           answer:
-            "Yes. Every price is in Indian rupees and includes GST. What you see at checkout is what you pay.",
+            "Yes. Every price is in Indian rupees and includes applicable GST. Any delivery charge is shown in your bag and at checkout before you pay, and nothing is added afterwards.",
         },
         {
           question: "My payment failed. Was I charged?",
@@ -84,11 +84,11 @@ export function faqGroups(policies: ShopPolicies | null): FaqGroup[] {
       faqs: [
         {
           question: "How much does delivery cost?",
-          answer: `${deliveryLine(policies)} See [Shipping](/shipping) for details.`,
+          answer: `${deliveryLine(policies)} Free delivery is counted on your order total after any discount. See [Shipping and delivery](/shipping) for details.`,
         },
         {
           question: "How long does delivery take?",
-          answer: `We pack orders within ${r.dispatchWorkingDays} working days, and most arrive ${r.deliveryWorkingDays} working days after that. You can follow your order in [My orders](/account/orders).`,
+          answer: `Most orders arrive within ${r.totalDeliveryDays} business days: we pack them within ${r.dispatchWorkingDays} business days and the courier takes ${r.deliveryWorkingDays} more, depending on your PIN code. You can follow your order in [My orders](/account/orders).`,
         },
         {
           question: "Do you deliver outside India?",
@@ -98,7 +98,7 @@ export function faqGroups(policies: ShopPolicies | null): FaqGroup[] {
     },
     {
       id: "returns",
-      heading: "Cancellations and exchanges",
+      heading: "Cancellations, returns and refunds",
       faqs: [
         {
           question: "Can I cancel my order?",
@@ -107,11 +107,11 @@ export function faqGroups(policies: ShopPolicies | null): FaqGroup[] {
         },
         {
           question: "Can I return or exchange my order?",
-          answer: `We don't accept returns or give refunds after delivery. If an item arrives defective, you can exchange it within ${r.exchangeDays} days of delivery, as long as it's unused and in its original packaging. See [Exchange policy](/returns).`,
+          answer: `We don't accept returns for a change of mind (for example a shade or length you no longer want), because hair is a personal-care product. If an item arrives defective, damaged, wrong or not as described, we collect it free of charge and replace it or refund you, as you prefer. Please tell us within ${r.reportDays} days of delivery. See our [${RETURNS_POLICY_NAME}](/returns).`,
         },
         {
           question: "My order arrived defective or wrong. What do I do?",
-          answer: `Tell us within ${r.exchangeDays} days of delivery, with photos, and keep it unused: we'll collect it and send a replacement. [Here's how](/returns#exchange).`,
+          answer: `Send us a request from the [Contact us](/contact#request) page within ${r.reportDays} days of delivery, with your order number, photos and a short video, and keep the item as it arrived. We arrange a free pickup, check it, and send a replacement or refund you within ${r.inspectedRefundWorkingDays} working days of the check, as you prefer. [Here's how](/returns#how).`,
         },
         {
           question: "When will I get my refund for a cancelled order?",
@@ -131,10 +131,10 @@ export const homeFaqs: Faq[] = [
   care[0],
   {
     question: "How long does delivery take?",
-    answer: `We pack orders within ${r.dispatchWorkingDays} working days and deliver across India with tracking; most orders arrive ${r.deliveryWorkingDays} working days after that. See [Shipping](/shipping).`,
+    answer: `We deliver across India with tracking, and most orders arrive within ${r.totalDeliveryDays} business days (packed within ${r.dispatchWorkingDays}, then ${r.deliveryWorkingDays} with the courier). See [Shipping and delivery](/shipping).`,
   },
   {
     question: "Can I return or exchange my order?",
-    answer: `We don't accept returns after delivery, but a defective item can be exchanged within ${r.exchangeDays} days of delivery if it's unused. See [Exchange policy](/returns).`,
+    answer: `No returns for a change of mind (hygiene), but if an item arrives defective, damaged or wrong, we collect it free and replace it or refund you. Please tell us within ${r.reportDays} days of delivery. [See the policy](/returns).`,
   },
 ];

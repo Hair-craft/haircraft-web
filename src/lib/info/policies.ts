@@ -54,8 +54,7 @@ export function paymentWindowLine(): string {
 }
 
 /** "Prices include GST." with the rate when known. */
-export function gstLine(policies: ShopPolicies | null): string {
-  return policies
-    ? `All prices are in Indian rupees and include GST (${policies.gstRatePercent}%).`
-    : "All prices are in Indian rupees and include GST.";
+export function gstLine(): string {
+  // Wording from the owner's brief (2026-12-17): no single GST rate, as rates can differ by product.
+  return "All prices are displayed in Indian rupees (INR) and are inclusive of applicable GST. Any applicable delivery charges or other permitted charges are disclosed before order confirmation.";
 }

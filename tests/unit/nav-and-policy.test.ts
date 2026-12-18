@@ -32,17 +32,19 @@ describe("category bar", () => {
 });
 
 describe("exchange policy", () => {
-  it("is exchange only, within 4 days, for defective and unused items", () => {
-    expect(returnRules.exchangeDays).toBe(4);
+  // Owner, 2026-12-17 (Merchant Center review): remedies for defective items, no change-of-mind returns.
+  it("collects defective, damaged or wrong items free and replaces or refunds them", () => {
+    expect(returnRules.reportDays).toBe(4);
     const text = JSON.stringify(returnsContent);
     expect(returnsContent.summary).toContain(
-      "Defective and unused? Exchange within 4 days of delivery",
+      "Defective, damaged or wrong? Free pickup, then a replacement or refund",
     );
-    expect(returnsContent.summary).toContain("No returns or refunds after delivery");
+    expect(returnsContent.summary).toContain("No returns for a change of mind (hygiene)");
     expect(text).toContain("within **4 days of delivery**");
+    expect(text).toContain("doesn't take away any right you have under consumer protection law");
     expect(text).not.toMatch(/change of mind, you can return|return within/i);
     expect(deliveryAndReturns[1]).toBe(
-      "Defective items can be exchanged within 4 days of delivery if unused. No returns or refunds after delivery. [Exchange policy](/returns)",
+      "Defective, damaged or wrong items are collected free and replaced or refunded. No returns for a change of mind. [Return & refund policy](/returns)",
     );
   });
 

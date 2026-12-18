@@ -225,7 +225,7 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
               </Link>{" "}
               or read{" "}
               <Link href="/returns" className="underline underline-offset-4 hover:text-deep">
-                Exchange policy
+                Return &amp; refund policy
               </Link>
               .
             </p>

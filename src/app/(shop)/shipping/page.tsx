@@ -4,8 +4,9 @@ import { shippingContent } from "@/content/shipping";
 import { getShopPolicies } from "@/lib/api/shop";
 
 export const metadata: Metadata = {
-  title: "Shipping",
-  description: "Delivery charges, times and tracking for HairCraft orders across India.",
+  title: "Shipping and delivery",
+  description:
+    "Delivery across India in 5–8 business days with tracking: the delivery charge, free delivery threshold and what happens if something goes wrong.",
   alternates: { canonical: "/shipping" },
 };
 

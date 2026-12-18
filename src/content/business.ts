@@ -32,15 +32,28 @@ export interface Business {
   hours: string;
   /** How soon we reply. */
   replyTime: string;
-  grievanceOfficer: { name: string | null; email: string; phone: string | null };
+  /**
+   * The grievance officer (Consumer Protection (E-Commerce) Rules 2020, rule
+   * 4(4)). `null` until management appoints one (2026-12-17: not yet
+   * appointed): the pages then name customer support for complaints and never
+   * claim an officer exists.
+   */
+  grievanceOfficer: {
+    name: string;
+    designation: string;
+    email: string;
+    phone: string | null;
+  } | null;
+  /** Where complaints go while no officer is named (and alongside one). */
+  complaints: { email: string; phone: string | null };
   /** Instagram, Facebook, YouTube… profile addresses (search engines link them to the shop). */
   socialProfiles: string[];
 }
 
 export const business: Business = {
   tradingName: "HairCraft",
-  // Owner, 2026-11-03.
-  legalName: "House of Jana Private Limited",
+  // Owner, 2026-12-17 (Merchant Center review): the registered company's full name.
+  legalName: "House of Jana Ventures Private Limited",
   // Owner, 2026-11-06.
   address: [
     "7th Floor, Auto Mall, Unit 709",
@@ -57,14 +70,23 @@ export const business: Business = {
   whatsappChat: "https://wa.me/message/5EXU5MQ2N5Y3B1",
   hours: "Monday to Saturday, 10 am to 6 pm (IST)",
   replyTime: "We reply within one working day.",
-  grievanceOfficer: { name: null, email: "contact@haircraft.in", phone: "+919903411497" },
+  // Not yet appointed (owner, 2026-12-17): fill in name, designation, email and phone once approved.
+  grievanceOfficer: null,
+  complaints: { email: "contact@haircraft.in", phone: "+919903411497" },
   socialProfiles: [
     "https://www.instagram.com/hair.craftindia/",
     "https://www.facebook.com/profile.php?id=61594478737855",
   ],
 };
 
-/** "HairCraft" or "HairCraft (HairCraft Private Limited)". */
+/** "HairCraft, owned and operated by …": the seller as customers should read it. */
+export function ownedBy(b: Business = business): string {
+  return b.legalName && b.legalName !== b.tradingName
+    ? `${b.tradingName}, owned and operated by ${b.legalName}`
+    : b.tradingName;
+}
+
+/** "HairCraft" or "HairCraft (House of Jana Ventures Private Limited)". */
 export function sellerName(b: Business = business): string {
   return b.legalName && b.legalName !== b.tradingName
     ? `${b.tradingName} (${b.legalName})`

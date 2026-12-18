@@ -241,7 +241,7 @@ describe("delivery and returns for search engines", () => {
       shippingDestination: { addressCountry: "IN" },
       deliveryTime: {
         handlingTime: { minValue: 1, maxValue: 2, unitCode: "DAY" },
-        transitTime: { minValue: 3, maxValue: 7, unitCode: "DAY" },
+        transitTime: { minValue: 4, maxValue: 6, unitCode: "DAY" },
       },
     });
   });
@@ -251,7 +251,7 @@ describe("delivery and returns for search engines", () => {
       "@type": "MerchantReturnPolicy",
       applicableCountry: "IN",
       merchantReturnDays: 4,
-      refundType: "https://schema.org/ExchangeRefund",
+      refundType: "https://schema.org/FullRefund",
       returnFees: "https://schema.org/FreeReturn",
       merchantReturnLink: "https://haircraft.in/returns",
     });

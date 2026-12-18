@@ -75,7 +75,9 @@ describe("policy wording from the API's settings", () => {
   it("Shipping follows the settings, and shows cash on delivery only when it's on", () => {
     const text = (c: InfoContent) => JSON.stringify(c);
     expect(text(shippingContent(policies()))).toMatch(/₹1,999/);
-    expect(text(shippingContent(policies()))).not.toMatch(/Cash on delivery/);
+    // Said plainly when it's off (owner, 2026-12-17).
+    expect(text(shippingContent(policies()))).toMatch(/Cash on delivery isn't available/);
+    expect(text(shippingContent(policies()))).not.toMatch(/Cash on delivery is available/);
     expect(
       text(
         shippingContent(policies({ cashOnDelivery: { enabled: true, maxOrderAmount: "5000.00" } })),
@@ -204,8 +206,39 @@ describe("the pages' text", () => {
     expect(JSON.stringify(data)).not.toMatch(/\]\(|\*\*/);
   });
 
-  it("the terms and privacy policy name the grievance officer's contact", () => {
-    expect(JSON.stringify(privacyContent())).toContain(business.grievanceOfficer.email);
+  it("the terms and privacy policy point to the complaints contact", () => {
+    const contact = business.grievanceOfficer ?? business.complaints;
+    expect(JSON.stringify(privacyContent())).toContain(contact.email);
     expect(JSON.stringify(termsContent(null))).toContain("/contact#grievance");
+  });
+
+  // Merchant Center review (owner, 2026-12-17).
+  it("names the legal seller, and never claims an officer who isn't appointed", () => {
+    expect(business.legalName).toBe("House of Jana Ventures Private Limited");
+    if (!business.grievanceOfficer)
+      expect(JSON.stringify([privacyContent(), termsContent(null)])).not.toMatch(
+        /grievance officer/i,
+      );
+  });
+
+  it("the privacy policy lists the tools that really run, and no longer Cloudinary", () => {
+    const text = JSON.stringify(privacyContent());
+    for (const name of [
+      "Google Tag Manager",
+      "Meta Pixel",
+      "Razorpay",
+      "Amazon Web Services",
+      "Cloudflare",
+    ])
+      expect(text).toContain(name);
+    expect(text).not.toContain("Cloudinary");
+    expect(text).not.toMatch(/don't use advertising or tracking cookies/);
+  });
+
+  it("returns: remedies for defective items, no blanket 'no refunds', no forced alternative", () => {
+    const text = JSON.stringify(returnsContent);
+    expect(text).toContain("full refund");
+    expect(text).not.toMatch(/No returns or refunds after delivery/);
+    expect(text).toMatch(/never have to accept a different product or store credit/);
   });
 });

@@ -295,7 +295,7 @@ export default async function AccountPage() {
               href="/returns"
               className="ml-auto text-xs font-bold text-gold-ink hover:text-deep hover:underline"
             >
-              Exchange policy
+              Return &amp; refund policy
             </Link>
           </div>
         </Section>
