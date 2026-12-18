@@ -8,8 +8,16 @@
 export interface Business {
   /** The name customers know. */
   tradingName: string;
-  /** The registered business name (e.g. "Hair Craft Private Limited"). */
+  /**
+   * The company's name as customers read it everywhere (pages, footer, structured
+   * data), e.g. "House of Jana Ventures Pvt. Ltd." (owner, 2026-12-18).
+   */
   legalName: string | null;
+  /**
+   * The full name on the company register, shown only with the CIN, where the
+   * company is identified for statutory or legal verification (owner, 2026-12-18).
+   */
+  registeredName: string | null;
   /** Registered address, one line per entry. */
   address: string[] | null;
   /** The address on Google Maps (shown as a link, e.g. while there is no written address). */
@@ -52,8 +60,9 @@ export interface Business {
 
 export const business: Business = {
   tradingName: "Hair Craft",
-  // Owner, 2026-12-17 (Merchant Center review): the registered company's full name.
-  legalName: "House of Jana Ventures Private Limited",
+  // Owner, 2026-12-18: "Pvt. Ltd." everywhere customers read it; the full registered name beside the CIN.
+  legalName: "House of Jana Ventures Pvt. Ltd.",
+  registeredName: "House of Jana Ventures Private Limited",
   // Owner, 2026-11-06.
   address: [
     "7th Floor, Auto Mall, Unit 709",
@@ -86,9 +95,17 @@ export function ownedBy(b: Business = business): string {
     : b.tradingName;
 }
 
-/** "Hair Craft" or "Hair Craft (House of Jana Ventures Private Limited)". */
+/** "Hair Craft" or "Hair Craft (House of Jana Ventures Pvt. Ltd.)". */
 export function sellerName(b: Business = business): string {
   return b.legalName && b.legalName !== b.tradingName
     ? `${b.tradingName} (${b.legalName})`
     : b.tradingName;
+}
+
+/** "CIN U32…, registered as House of Jana Ventures Private Limited": the company as on its register. */
+export function registration(b: Business = business): string | null {
+  if (!b.cin) return null;
+  return b.registeredName && b.registeredName !== b.legalName
+    ? `registered as ${b.registeredName}, CIN ${b.cin}`
+    : `CIN ${b.cin}`;
 }

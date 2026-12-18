@@ -5,7 +5,7 @@ import { aboutContent } from "@/content/about";
 export const metadata: Metadata = {
   title: "About Hair Craft",
   description:
-    "Hair Craft, owned and operated by House of Jana Ventures Private Limited in Kolkata, sells human hair extensions, toppers, wigs, volumizers and hair patches across India.",
+    "Hair Craft, owned and operated by House of Jana Ventures Pvt. Ltd. in Kolkata, sells human hair extensions, toppers, wigs, volumizers and hair patches across India.",
   alternates: { canonical: "/about" },
 };
 

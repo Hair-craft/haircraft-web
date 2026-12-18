@@ -1,5 +1,5 @@
 import { gstLine, paymentWindowLine, type ShopPolicies } from "@/lib/info/policies";
-import { business, ownedBy, sellerName } from "./business";
+import { business, ownedBy, registration, sellerName } from "./business";
 import { RETURNS_POLICY_NAME, returnRules as r } from "./returns-rules";
 import type { InfoContent } from "./types";
 
@@ -18,7 +18,7 @@ export function termsContent(policies: ShopPolicies | null): InfoContent {
         id: "seller",
         heading: "Who you're buying from",
         blocks: [
-          `This shop is ${ownedBy()}${business.cin ? ` (CIN ${business.cin})` : ""}${business.address ? `, ${business.address.join(", ")}` : ""}${business.gstin ? ` (GSTIN ${business.gstin})` : ""}. You can contact us at [${business.email}](mailto:${business.email}) or through the [Contact](/contact) page.`,
+          `This shop is ${ownedBy()}${registration() ? ` (${registration()})` : ""}${business.address ? `, ${business.address.join(", ")}` : ""}${business.gstin ? ` (GSTIN ${business.gstin})` : ""}. You can contact us at [${business.email}](mailto:${business.email}) or through the [Contact](/contact) page.`,
         ],
       },
       {

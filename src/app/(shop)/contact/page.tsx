@@ -91,6 +91,12 @@ export default function ContactPage() {
               </dd>
             </>
           ) : null}
+          {business.registeredName && business.registeredName !== business.legalName ? (
+            <>
+              <dt className="text-muted">Registered name</dt>
+              <dd>{business.registeredName}</dd>
+            </>
+          ) : null}
           {business.cin ? (
             <>
               <dt className="text-muted">CIN</dt>

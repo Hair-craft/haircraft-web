@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aboutContent } from "@/content/about";
 import { GUIDES } from "@/content/guides";
-import { business, sellerName, type Business } from "@/content/business";
+import { business, registration, sellerName, type Business } from "@/content/business";
 import { faqGroups, homeFaqs } from "@/content/faq";
 import { INFO_PAGES, LAST_UPDATED } from "@/content/pages";
 import { privacyContent } from "@/content/privacy";
@@ -214,11 +214,27 @@ describe("the pages' text", () => {
 
   // Merchant Center review (owner, 2026-12-17).
   it("names the legal seller, and never claims an officer who isn't appointed", () => {
-    expect(business.legalName).toBe("House of Jana Ventures Private Limited");
+    expect(business.legalName).toBe("House of Jana Ventures Pvt. Ltd.");
     if (!business.grievanceOfficer)
       expect(JSON.stringify([privacyContent(), termsContent(null)])).not.toMatch(
         /grievance officer/i,
       );
+  });
+
+  // Owner, 2026-12-18: "Pvt. Ltd." for customers; the full registered name only beside the CIN.
+  it("writes the company as Pvt. Ltd., keeping the registered name with the CIN", () => {
+    const pages = JSON.stringify([privacyContent(), termsContent(null), aboutContent]);
+    expect(pages).toContain("House of Jana Ventures Pvt. Ltd.");
+    const terms = JSON.stringify(termsContent(null));
+    expect(terms).toContain(
+      "registered as House of Jana Ventures Private Limited, CIN U32904WB2024PTC273691",
+    );
+    // Nowhere else.
+    expect(pages.split("Private Limited")).toHaveLength(2);
+    expect(registration({ ...business, registeredName: business.legalName })).toBe(
+      `CIN ${business.cin}`,
+    );
+    expect(registration({ ...business, cin: null })).toBeNull();
   });
 
   it("the privacy policy lists the tools that really run, and no longer Cloudinary", () => {
