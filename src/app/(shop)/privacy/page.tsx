@@ -4,7 +4,8 @@ import { privacyContent } from "@/content/privacy";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description: "What personal data HairCraft collects, why, who we share it with, and your rights.",
+  description:
+    "What personal data Hair Craft collects, why, who we share it with, and your rights.",
   alternates: { canonical: "/privacy" },
 };
 

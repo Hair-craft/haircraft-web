@@ -35,7 +35,7 @@ describe("llms.txt", () => {
       guides: [{ slug: "care", title: "Care", summary: "How to wash." }],
       infoPages: [{ label: "Shipping", href: "/shipping" }],
     });
-    expect(text.startsWith("# HairCraft\n\n> Human hair in India.")).toBe(true);
+    expect(text.startsWith("# Hair Craft\n\n> Human hair in India.")).toBe(true);
     expect(text).toContain("- [Wigs](https://shop.haircraft.in/shop/wigs): Full wigs.");
     expect(text).toContain("- [Care](https://shop.haircraft.in/guides/care): How to wash.");
     expect(text).toContain("- [Shipping](https://shop.haircraft.in/shipping)");

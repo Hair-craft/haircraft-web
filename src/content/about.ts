@@ -2,14 +2,14 @@ import { business } from "./business";
 import type { InfoContent } from "./types";
 
 /**
- * DRAFT — OWNER TO CONFIRM: HairCraft's story. The first two paragraphs also
+ * DRAFT — OWNER TO CONFIRM: Hair Craft's story. The first two paragraphs also
  * appear in the home page's "Our story". No claims about founders, years in
  * business or manufacturing are made until the owner provides them.
  */
 export const story = {
   heading: "Crafted for the way you wear your hair",
   paragraphs: [
-    "HairCraft started with a simple idea: hair extensions should feel like your own hair, not a costume. So we choose real human hair, in lengths, shades and textures that suit Indian hair, and finish every piece with care.",
+    "Hair Craft started with a simple idea: hair extensions should feel like your own hair, not a costume. So we choose real human hair, in lengths, shades and textures that suit Indian hair, and finish every piece with care.",
     "Whether you want a little volume for a wedding or a whole new look every day, we're here to help you find it, and to make you feel confident wearing it.",
   ],
 };

@@ -24,7 +24,7 @@ export const heroImage: HomeImage & { mobile: string; phone: string } = {
   // Phones under 640 px: the square window of the mobile banner phones show, cut from the
   // same master (1580 × 1580; SEO/performance review, 2026-12-04).
   phone: "/images/home/hero-banner-phone.webp",
-  alt: "A smiling HairCraft stylist holds up a dark human hair piece beside two long-haired mannequins and a HairCraft box",
+  alt: "A smiling Hair Craft stylist holds up a dark human hair piece beside two long-haired mannequins and a Hair Craft box",
 };
 
 /**
@@ -50,7 +50,7 @@ export const heroSlides = [
     // WebP masters rendered from the SVGs (owner, 2026-11-27: faster to load).
     desktop: "/images/home/hero-toppers-desktop.webp",
     mobile: "/images/home/hero-toppers-phone.webp",
-    alt: "Smiling women showing HairCraft hair toppers, the clips on their bases, and long wavy human hair",
+    alt: "Smiling women showing Hair Craft hair toppers, the clips on their bases, and long wavy human hair",
     // Its words (owner, 2026-11-26), styled like the first banner's, at the top right.
     tagline: "Crafted for Seamless Confidence",
     headline: ["Beautifully Yours.", "Confidently You."],
@@ -77,7 +77,7 @@ export function shownHeroSlides(
  */
 export const storyImage: HomeImage = {
   src: "/images/home/story.webp",
-  alt: "A smiling woman wearing a long, wavy, warm brown HairCraft wig",
+  alt: "A smiling woman wearing a long, wavy, warm brown Hair Craft wig",
 };
 
 /** The Before and After videos' built-in files (replaceable in Site images). */

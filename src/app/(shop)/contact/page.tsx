@@ -10,7 +10,7 @@ import { displayPhone, telHref } from "@/lib/info/contact";
 export const metadata: Metadata = {
   title: "Contact us",
   description:
-    "Email, call or WhatsApp HairCraft, send a request with photos, and find the seller's business details and how to make a complaint.",
+    "Email, call or WhatsApp Hair Craft, send a request with photos, and find the seller's business details and how to make a complaint.",
   alternates: { canonical: "/contact" },
 };
 

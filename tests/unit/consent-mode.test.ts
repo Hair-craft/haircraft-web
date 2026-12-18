@@ -109,7 +109,7 @@ describe("Tag Manager snippet: consent first, container once", () => {
 describe("What GA4 may see (Consent Mode v2 review)", () => {
   it("Analytics only is labelled; referrers and titles are cleaned", () => {
     const signal = pageSignal(`${SHOP}/shop?page=2&email=a%40b.in`, "hc_consent=analytics", {
-      title: "Shop all | HairCraft",
+      title: "Shop all | Hair Craft",
       referrer: `${SHOP}/checkout/placed/HC-100041`,
     });
     expect(signal.consent_status).toBe("analytics_only");
@@ -138,7 +138,7 @@ describe("Signals and events by choice", () => {
     const gtag = vi.fn();
     const fbq = vi.fn();
     const url = new URL(href);
-    vi.stubGlobal("document", { cookie, referrer: "", title: "Shop | HairCraft" });
+    vi.stubGlobal("document", { cookie, referrer: "", title: "Shop | Hair Craft" });
     vi.stubGlobal("location", { href, pathname: url.pathname, search: url.search });
     vi.stubGlobal("window", { dataLayer: layer, gtag, fbq });
     vi.stubGlobal("dataLayer", layer);
@@ -157,7 +157,7 @@ describe("Signals and events by choice", () => {
     expect(gtag).toHaveBeenCalledWith("set", {
       page_location: `${SHOP}/shop`,
       page_referrer: "",
-      page_title: "Shop | HairCraft",
+      page_title: "Shop | Hair Craft",
     });
   });
 

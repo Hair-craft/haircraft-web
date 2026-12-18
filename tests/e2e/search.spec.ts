@@ -152,7 +152,7 @@ test.describe("search results", () => {
       "clip in",
     );
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    await expect(page).toHaveTitle("Search results for “clip in” | HairCraft");
+    await expect(page).toHaveTitle("Search results for “clip in” | Hair Craft");
   });
 
   test("filters, sort and Clear all work on results and keep the search", async ({

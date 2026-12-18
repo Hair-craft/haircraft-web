@@ -223,7 +223,7 @@ describe("structured data", () => {
       productGroupID: "p",
       name: "Silky Tape-ins",
       url: "https://haircraft.in/product/silky-tape-ins",
-      brand: { name: "HairCraft" },
+      brand: { name: "Hair Craft" },
       aggregateRating: { ratingValue: 4.5, reviewCount: 2 },
     });
     const options = "hasVariant" in data ? data.hasVariant : [];

@@ -10,10 +10,10 @@ test.describe("coming-soon gate (shop closed)", () => {
       const response = await page.goto(CLOSED + path);
       expect(response?.status(), path).toBe(200);
       await expect(page).toHaveURL(CLOSED + path);
-      await expect(page.getByText("HairCraft · Launching soon")).toBeVisible();
+      await expect(page.getByText("Hair Craft · Launching soon")).toBeVisible();
       await expect(page.getByRole("heading", { name: /Coming\s+soon/ })).toBeVisible();
     }
-    await expect(page).toHaveTitle("HairCraft — Premium Hair Extensions | Coming Soon");
+    await expect(page).toHaveTitle("Hair Craft — Premium Hair Extensions | Coming Soon");
     // No shop header behind the curtain.
     await expect(page.getByRole("navigation", { name: "Categories" })).toHaveCount(0);
   });
@@ -30,7 +30,7 @@ test.describe("coming-soon gate (shop closed)", () => {
 test.describe("shop layout (shop open)", () => {
   test("home page with the real categories from the API", async ({ page }) => {
     await page.goto(OPEN + "/");
-    await expect(page).toHaveTitle("HairCraft — Human Hair Extensions, Toppers & Wigs in India");
+    await expect(page).toHaveTitle("Hair Craft — Human Hair Extensions, Toppers & Wigs in India");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Fuller Hair");
     const nav = page.getByRole("navigation", { name: "Categories" });
     for (const name of TOP_CATEGORIES) {
@@ -110,7 +110,7 @@ test.describe("when the API can't be reached", () => {
     await expect(page.getByRole("heading", { name: "We'll be right back" }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Try again" }).first()).toBeVisible();
     // The rest of the layout still works.
-    await expect(page.getByRole("link", { name: "HairCraft home" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Hair Craft home" })).toBeVisible();
   });
 
   test("the health check says so (503) with a friendly message", async ({ request }) => {

@@ -70,7 +70,7 @@ describe("titles", () => {
     // The name alone is already long, so no facts are added (the name is never cut).
     expect(long).toBe("Brazilian Body Wave Seamless Clip-in Extensions Set");
     const fits = productTitle(product({ name: "Seamless Clip-in Set" }));
-    expect(fits.length + " | HairCraft".length).toBeLessThanOrEqual(TITLE_MAX);
+    expect(fits.length + " | Hair Craft".length).toBeLessThanOrEqual(TITLE_MAX);
   });
 
   it("names categories with the words people search for", () => {
@@ -166,7 +166,7 @@ describe("guides", () => {
       "@type": "Article",
       headline: GUIDES[0].title,
       url: `https://haircraft.in/guides/${GUIDES[0].slug}`,
-      author: { "@type": "Organization", name: "HairCraft" },
+      author: { "@type": "Organization", name: "Hair Craft" },
       image: ["https://haircraft.in/opengraph-image"],
     });
   });

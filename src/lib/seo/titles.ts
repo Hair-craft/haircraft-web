@@ -7,15 +7,15 @@ import { alwaysFree, type ShopPolicies } from "@/lib/info/policies";
 /**
  * Keyword-led titles and descriptions for search results (S15b). Built from
  * the catalogue, so they stay true. Google shows about 60 characters of a
- * title and 155–160 of a description; "| HairCraft" is added to titles by
+ * title and 155–160 of a description; "| Hair Craft" is added to titles by
  * the root layout's template.
  */
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 160;
-const BRAND_SUFFIX = " | HairCraft".length;
+const BRAND_SUFFIX = " | Hair Craft".length;
 
-/** The home page's title (used as-is, without the "| HairCraft" suffix). */
-export const HOME_TITLE = "HairCraft — Human Hair Extensions, Toppers & Wigs in India";
+/** The home page's title (used as-is, without the "| Hair Craft" suffix). */
+export const HOME_TITLE = "Hair Craft — Human Hair Extensions, Toppers & Wigs in India";
 
 export const HOME_DESCRIPTION =
   "Shop 100% human hair extensions in India: clip-ins, toppers for thinning hair, tape-ins, wigs and ponytails in every length and shade. Tracked delivery.";
@@ -66,7 +66,7 @@ export function humanHairName(name: string): string {
 
 /**
  * "Wrap-around Ponytail — Human Hair, 22 inch". Facts are dropped from
- * the end when the title (with "| HairCraft") would be too long.
+ * the end when the title (with "| Hair Craft") would be too long.
  */
 export function productTitle(
   product: Pick<PublicProduct, "name" | "options">,
@@ -181,8 +181,8 @@ export function categoryDescription(
       ? `Shop ${name.toLowerCase()} in 100% human hair.`
       : `Shop ${name.toLowerCase()} for wearing and styling hair pieces.`;
   const shop = hair
-    ? `Shop HairCraft's 100% ${humanHairName(name).toLowerCase()} online.`
-    : `Shop HairCraft's ${name.toLowerCase()} online.`;
+    ? `Shop Hair Craft's 100% ${humanHairName(name).toLowerCase()} online.`
+    : `Shop Hair Craft's ${name.toLowerCase()} online.`;
   // The delivery promise goes first if it doesn't fit, so the text ends on a whole sentence.
   for (const text of [`${lead} ${shop} ${servicePromise(policies)}`, `${lead} ${shop}`])
     if (text.length <= DESCRIPTION_MAX) return text;

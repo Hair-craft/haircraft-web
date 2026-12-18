@@ -112,7 +112,7 @@ export default async function AccountPage() {
             </span>
             <div>
               <h1 className="font-display text-2xl leading-tight font-medium sm:text-[1.75rem] sm:leading-10">
-                {profile.firstName ? `Welcome back, ${profile.firstName}` : "Welcome to HairCraft"}
+                {profile.firstName ? `Welcome back, ${profile.firstName}` : "Welcome to Hair Craft"}
               </h1>
               <p className="mt-1 text-sm text-muted">
                 {name}

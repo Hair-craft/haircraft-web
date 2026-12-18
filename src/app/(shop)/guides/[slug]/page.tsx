@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/guides/[slug]">):
   const description = guide.searchDescription ?? guide.summary;
   return {
     // Long headlines are shortened for the results page; the page shows them whole.
-    title: { absolute: `${clip(guide.title, TITLE_MAX - 12)} | HairCraft` },
+    title: { absolute: `${clip(guide.title, TITLE_MAX - 12)} | Hair Craft` },
     description,
     alternates: { canonical: path },
     // The guide's own share image comes from its opengraph-image file.

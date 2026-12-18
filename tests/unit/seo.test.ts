@@ -201,7 +201,7 @@ describe("settings for search engines", () => {
 describe("link previews", () => {
   it("fills in the site name, locale and the default image", () => {
     expect(openGraph({ title: "Shop" })).toEqual({
-      siteName: "HairCraft",
+      siteName: "Hair Craft",
       locale: "en_IN",
       type: "website",
       title: "Shop",

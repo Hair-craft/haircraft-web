@@ -4,7 +4,7 @@ import { socialName } from "@/lib/info/social";
 
 /**
  * `/llms.txt` (SEO audit, 2026-12-02, GEO): a short Markdown map of the shop for AI
- * assistants and answer engines (the llmstxt.org format): who HairCraft is, where the
+ * assistants and answer engines (the llmstxt.org format): who Hair Craft is, where the
  * categories, guides and policies are, and how to reach the shop. Only public pages and
  * facts the site already shows; built from the live catalogue, so it never goes stale.
  * Pure, so it is unit-tested.

@@ -59,10 +59,10 @@ test("category pages show no buying guide under the products (owner, 2026-11-04:
 
 test("titles and descriptions use the words people search for", async ({ page, request }) => {
   await page.goto(OPEN + "/");
-  await expect(page).toHaveTitle("HairCraft — Human Hair Extensions, Toppers & Wigs in India");
+  await expect(page).toHaveTitle("Hair Craft — Human Hair Extensions, Toppers & Wigs in India");
 
   await page.goto(OPEN + "/shop/clip-in-extensions");
-  await expect(page).toHaveTitle("Human Hair Clip-in Extensions in India | HairCraft");
+  await expect(page).toHaveTitle("Human Hair Clip-in Extensions in India | Hair Craft");
   const categoryDescription = await page
     .locator('meta[name="description"]')
     .getAttribute("content");

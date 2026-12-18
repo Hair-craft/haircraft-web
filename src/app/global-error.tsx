@@ -32,7 +32,7 @@ export default function GlobalError({
           padding: "1rem",
         }}
       >
-        <title>Something went wrong | HairCraft</title>
+        <title>Something went wrong | Hair Craft</title>
         <main>
           <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: "2.5rem" }}>
             Something went wrong

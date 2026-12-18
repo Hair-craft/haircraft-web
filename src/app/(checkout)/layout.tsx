@@ -27,10 +27,10 @@ export default async function CheckoutLayout({ children }: LayoutProps<"/">) {
             href="/"
             className="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-deep"
           >
-            <SiteLogo alt="HairCraft home" eager className="h-9 w-auto" />
+            <SiteLogo alt="Hair Craft home" eager className="h-9 w-auto" />
             <span aria-hidden className="hidden flex-col sm:flex">
               <span className="font-display text-xl leading-none font-semibold tracking-tight">
-                HairCraft
+                Hair Craft
               </span>
               <span className="mt-1 text-[0.625rem] font-bold tracking-[0.15em] text-gold-ink uppercase">
                 Luxury Human Hair Co.

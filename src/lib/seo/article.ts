@@ -6,7 +6,7 @@ export function articleJsonLd(
   const url = new URL(`/guides/${guide.slug}`, siteUrl).toString();
   const organization = {
     "@type": "Organization",
-    name: "HairCraft",
+    name: "Hair Craft",
     url: new URL("/", siteUrl).toString(),
     logo: new URL("/images/logo.png", siteUrl).toString(),
   };

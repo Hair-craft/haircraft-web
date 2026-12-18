@@ -60,7 +60,7 @@ export function SocialLinks({ className = "" }: { className?: string }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   if (business.socialProfiles.length === 0) return null;
   return (
-    <ul aria-label="HairCraft on social media" className={`flex flex-wrap gap-2 ${className}`}>
+    <ul aria-label="Hair Craft on social media" className={`flex flex-wrap gap-2 ${className}`}>
       {business.socialProfiles.map((url) => {
         const name = socialName(url);
         const icon = SocialIcon({ name, id });

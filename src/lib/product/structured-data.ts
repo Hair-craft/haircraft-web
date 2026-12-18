@@ -128,7 +128,7 @@ export function productJsonLd(
     description: descriptionText(product.description) || undefined,
     ...(images.length > 0 ? { image: images } : {}),
     url,
-    brand: { "@type": "Brand", name: "HairCraft" },
+    brand: { "@type": "Brand", name: "Hair Craft" },
     category: product.categories[0]?.name,
     ...(product.reviewCount > 0
       ? {

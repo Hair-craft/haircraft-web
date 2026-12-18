@@ -46,7 +46,7 @@ test.describe("product page", () => {
       await page.goto(`${OPEN}/product/${slug}`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(product.name);
       // The name, then key facts (S15b), then the brand.
-      await expect(page).toHaveTitle(new RegExp(`^${product.name}( — .+)? \\| HairCraft$`));
+      await expect(page).toHaveTitle(new RegExp(`^${product.name}( — .+)? \\| Hair Craft$`));
       await expect(buyBox(page)).toContainText(price(first));
       const photo = page
         .getByRole("button", { name: /^View photo 1 of/ })

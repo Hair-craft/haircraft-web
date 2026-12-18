@@ -149,9 +149,9 @@ describe("contact details", () => {
   });
 
   it("names the seller, with the legal name when it differs", () => {
-    expect(sellerName({ ...base, legalName: null })).toBe("HairCraft");
-    expect(sellerName({ ...base, legalName: "HairCraft Private Limited" })).toBe(
-      "HairCraft (HairCraft Private Limited)",
+    expect(sellerName({ ...base, legalName: null })).toBe("Hair Craft");
+    expect(sellerName({ ...base, legalName: "Hair Craft Private Limited" })).toBe(
+      "Hair Craft (Hair Craft Private Limited)",
     );
   });
 });

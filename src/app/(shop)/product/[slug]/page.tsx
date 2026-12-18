@@ -73,7 +73,7 @@ export async function generateMetadata({
     // Every option (`?variant=`) shares the product's own address.
     alternates: { canonical: productPath(slug) },
     openGraph: openGraph({
-      title: `${title} | HairCraft`,
+      title: `${title} | Hair Craft`,
       description,
       url: productPath(slug),
       images: photo ? [{ url: photo.urls.large, alt: photo.altText ?? product.name }] : undefined,

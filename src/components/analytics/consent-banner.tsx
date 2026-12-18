@@ -161,7 +161,7 @@ export function ConsentBanner({
       className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-2xl rounded-2xl bg-white p-5 shadow-xl ring-1 ring-deep/10 sm:inset-x-6 sm:p-6"
     >
       <h2 id="consent-title" className="font-display text-lg font-semibold text-deep">
-        Cookies on HairCraft
+        Cookies on Hair Craft
       </h2>
       <p className="mt-2 text-sm text-muted">
         With your permission we use <strong className="font-semibold text-deep">analytics</strong>{" "}

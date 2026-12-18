@@ -59,7 +59,7 @@ test.describe("sign in with a code", () => {
     // No details form: signed in, then the phone step (SMS codes are on in the test API).
     await verifyPhoneOnForm(page, request, freshMobile());
     await expect(page).toHaveURL(OPEN + "/account");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome to HairCraft");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome to Hair Craft");
     await expect(page.getByRole("link", { name: /create an account/i })).toHaveCount(0);
   });
 

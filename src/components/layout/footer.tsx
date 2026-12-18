@@ -62,9 +62,9 @@ export async function Footer() {
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 pt-14 pb-10 sm:px-6 lg:grid-cols-4">
         <div className="col-span-2 flex flex-col gap-4 lg:col-span-1">
           <div className="flex items-center gap-3">
-            <SiteLogo alt="HairCraft" className="h-10 w-auto" />
+            <SiteLogo alt="Hair Craft" className="h-10 w-auto" />
             <span className="flex flex-col">
-              <span className="font-display text-lg font-semibold tracking-tight">HairCraft</span>
+              <span className="font-display text-lg font-semibold tracking-tight">Hair Craft</span>
               <span className="text-[0.625rem] font-bold tracking-[0.15em] text-gold-ink uppercase">
                 Luxury Human Hair Co.
               </span>
@@ -139,7 +139,7 @@ export async function Footer() {
           ) : null}
         </div>
         <div className="col-span-2 flex flex-col gap-8 lg:col-span-1">
-          <FooterLinks title="HairCraft" links={company} />
+          <FooterLinks title="Hair Craft" links={company} />
           <div>
             <h2 className="text-[0.65rem] font-bold tracking-[0.15em] text-muted uppercase">
               Secure domestic payments
@@ -184,8 +184,8 @@ export async function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-5 text-sm text-muted sm:px-6 md:flex-row">
           <p>
-            © {year} {business.legalName ?? "HairCraft"}. All prices in INR, inclusive of applicable
-            GST.
+            © {year} {business.legalName ?? "Hair Craft"}. All prices in INR, inclusive of
+            applicable GST.
           </p>
           <ul className="flex items-center gap-6">
             {legal.map((item) => (

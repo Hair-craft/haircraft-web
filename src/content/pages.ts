@@ -4,7 +4,7 @@ export const INFO_PAGES = [
   { slug: "returns", label: "Return, Refund, Exchange & Cancellation Policy", href: "/returns" },
   { slug: "faq", label: "FAQ", href: "/faq" },
   { slug: "contact", label: "Contact us", href: "/contact" },
-  { slug: "about", label: "About HairCraft", href: "/about" },
+  { slug: "about", label: "About Hair Craft", href: "/about" },
   { slug: "privacy", label: "Privacy policy", href: "/privacy" },
   { slug: "terms", label: "Terms of use", href: "/terms" },
 ] as const;

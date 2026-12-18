@@ -3,7 +3,7 @@ import { cx } from "@/lib/cx";
 
 /**
  * Stands in for a product photo when a product has none (photos are
- * optional): the HairCraft logo, softly, on the shop's mint. Decorative, so
+ * optional): the Hair Craft logo, softly, on the shop's mint. Decorative, so
  * it is hidden from screen readers (the product's name is next to it).
  */
 export function PhotoPlaceholder({

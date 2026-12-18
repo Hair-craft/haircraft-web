@@ -50,7 +50,7 @@ export default function ComingSoon() {
               <h1>
                 <Image
                   src="/images/logo.png"
-                  alt="HairCraft"
+                  alt="Hair Craft"
                   width={176}
                   height={154}
                   preload
@@ -64,7 +64,7 @@ export default function ComingSoon() {
             variants={fadeUp}
             className="mt-10 rounded-full bg-deep px-5 py-2 text-[0.65rem] uppercase tracking-[0.3em] text-white sm:text-xs"
           >
-            HairCraft · Launching soon
+            Hair Craft · Launching soon
           </motion.p>
 
           <motion.h2

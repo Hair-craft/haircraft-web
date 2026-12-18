@@ -58,7 +58,7 @@ export function PromiseIcon({
 /**
  * The hero banner, after the owner's design and photo (2026-11-04: the words
  * on the LEFT; 2026-11-20: the stylist with a hair piece, two mannequins and
- * the HairCraft box, on a cream ground the section matches). The photo at the
+ * the Hair Craft box, on a cream ground the section matches). The photo at the
  * full width; from tablets up the banner is 48% of the screen's width (at
  * least 24rem; owner, 2026-11-21), so the whole photo fits on wide screens too. From tablets up the words sit over the photo's open cream space on
  * the left, a little above the middle (owner, 2026-11-20). No button (owner).

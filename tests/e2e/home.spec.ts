@@ -42,7 +42,7 @@ async function expectPhotosLoad(images: Locator, where: string) {
 test.describe("home page", () => {
   test("hero banner: the wide photo, the words on the left, no button", async ({ page }) => {
     await page.goto(OPEN + "/");
-    await expect(page).toHaveTitle("HairCraft — Human Hair Extensions, Toppers & Wigs in India");
+    await expect(page).toHaveTitle("Hair Craft — Human Hair Extensions, Toppers & Wigs in India");
     const heading = page.getByRole("heading", { level: 1 });
     // The owner's banner words (2026-11-20), without the logo.
     await expect(heading).toHaveText("Fuller Hair, A More Confident You");
@@ -445,13 +445,13 @@ test.describe("home page", () => {
     }).toPass({ timeout: 90_000 });
   });
 
-  test("no Why HairCraft; WhatsApp advice, our story (photo left, words right), then the FAQ", async ({
+  test("no Why Hair Craft; WhatsApp advice, our story (photo left, words right), then the FAQ", async ({
     page,
   }) => {
     await page.goto(OPEN + "/");
     // Removed (owner, 2026-11-05).
-    await expect(page.getByRole("region", { name: "Why women choose HairCraft" })).toHaveCount(0);
-    await expect(page.getByText("The HairCraft promise")).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Why women choose Hair Craft" })).toHaveCount(0);
+    await expect(page.getByText("The Hair Craft promise")).toHaveCount(0);
     const consult = page.getByRole("region", { name: "Unsure about your shade or length?" });
     await expect(consult.getByRole("link", { name: /Chat on WhatsApp/ })).toHaveAttribute(
       "href",

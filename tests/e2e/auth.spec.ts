@@ -60,7 +60,7 @@ test.describe("first sign-in (no separate create account)", () => {
     const local = await verifyPhoneOnForm(page, request);
 
     await expect(page).toHaveURL(OPEN + "/account");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome to HairCraft");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome to Hair Craft");
     await expect(page.locator("main")).toContainText(email);
     await expect(page.locator("main")).toContainText(`${local.slice(0, 5)} ${local.slice(5)}`);
 

@@ -145,7 +145,7 @@ export async function PromiseStrip() {
   return (
     <Marquee
       items={lines}
-      label="Why HairCraft"
+      label="Why Hair Craft"
       repeat={2}
       speedSeconds={36}
       className="bg-deep py-2.5 text-white sm:py-3"
@@ -300,7 +300,7 @@ export async function TestimonialsSection() {
         <h2 id="reviews-heading" className="font-display text-3xl font-semibold sm:text-4xl">
           Loved by women like you
         </h2>
-        <p className="mt-2 text-muted">What customers say about HairCraft, in their own words.</p>
+        <p className="mt-2 text-muted">What customers say about Hair Craft, in their own words.</p>
       </div>
       <ReviewTiltCards reviews={featured} />
     </section>
@@ -342,13 +342,13 @@ export async function StorySection() {
           <StoryVideo
             src={file.url}
             poster={file.posterUrl}
-            label={description || "The HairCraft story"}
+            label={description || "The Hair Craft story"}
           />
         ) : (
           <Image
             src={file?.kind === "image" ? file.url : storyImage.src}
             // A replaced photo isn't described by the built-in one's words.
-            alt={description || (file?.kind === "image" ? "The HairCraft story" : storyImage.alt)}
+            alt={description || (file?.kind === "image" ? "The Hair Craft story" : storyImage.alt)}
             fill
             sizes="(min-width: 1024px) 26rem, (min-width: 640px) 22rem, 92vw"
             className="object-cover"

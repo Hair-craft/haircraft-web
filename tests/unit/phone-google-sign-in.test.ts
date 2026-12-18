@@ -7,7 +7,7 @@ describe("phone and Google sign-in (owner, 2026-11-04)", () => {
   it("reads a 6-digit code from what was typed or pasted", () => {
     expect(smsCode("123456")).toBe("123456");
     expect(smsCode(" 123 456 ")).toBe("123456");
-    expect(smsCode("Your HairCraft code: 123-456")).toBe("123456");
+    expect(smsCode("Your Hair Craft code: 123-456")).toBe("123456");
     expect(smsCode("12345")).toBeNull();
     expect(smsCode("1234567")).toBeNull();
     expect(smsCode("")).toBeNull();

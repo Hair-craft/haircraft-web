@@ -32,7 +32,7 @@ export const metadata: Metadata = {
  * hero, shop by concern, best sellers, before and after (in place of the
  * categories, owner 2026-11-25), customer favourites, a
  * real review, WhatsApp advice, our story (photo left, words right), then the
- * FAQ (owner, 2026-11-05: "Why HairCraft" removed). The hero renders first; each data
+ * FAQ (owner, 2026-11-05: "Why Hair Craft" removed). The hero renders first; each data
  * section streams in on its own, so a slow or failing section never holds
  * up (or blanks) the page.
  */

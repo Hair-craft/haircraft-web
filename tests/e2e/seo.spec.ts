@@ -78,7 +78,7 @@ test.describe("link previews", () => {
       const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
       const trim = (url: string) => (url.endsWith("/") ? url.slice(0, -1) : url);
       expect(trim(canonical ?? ""), path).toBe(trim(OPEN + path));
-      expect(await meta(page, 'meta[property="og:site_name"]'), path).toBe("HairCraft");
+      expect(await meta(page, 'meta[property="og:site_name"]'), path).toBe("Hair Craft");
       expect(await meta(page, 'meta[name="twitter:card"]'), path).toBe("summary_large_image");
     }
     expect(await page.locator("html").getAttribute("lang")).toBe("en-IN");
@@ -137,7 +137,7 @@ test("the sitemap lists the information pages and product photos", async ({ requ
 
 test("the logo downloads at the size it's shown", async ({ page }) => {
   await page.goto(OPEN + "/faq");
-  const src = await page.getByRole("img", { name: "HairCraft home" }).getAttribute("src");
+  const src = await page.getByRole("img", { name: "Hair Craft home" }).getAttribute("src");
   const width = Number(new URL(src!, OPEN).searchParams.get("w"));
   expect(width).toBeLessThanOrEqual(256);
 });

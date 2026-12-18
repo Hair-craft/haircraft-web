@@ -7,7 +7,7 @@ export const DEFAULT_SHARE_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "HairCraft: premium human hair extensions, wigs and ponytails",
+  alt: "Hair Craft: premium human hair extensions, wigs and ponytails",
 };
 
 /**
@@ -20,7 +20,7 @@ export function openGraph(fields: OpenGraph & { image?: false }): OpenGraph {
   const { image, images, ...rest } = fields;
   const shareImages = images ?? (image === false ? undefined : [DEFAULT_SHARE_IMAGE]);
   return {
-    siteName: "HairCraft",
+    siteName: "Hair Craft",
     locale: "en_IN",
     type: "website",
     ...rest,

@@ -8,7 +8,7 @@
 export interface Business {
   /** The name customers know. */
   tradingName: string;
-  /** The registered business name (e.g. "HairCraft Private Limited"). */
+  /** The registered business name (e.g. "Hair Craft Private Limited"). */
   legalName: string | null;
   /** Registered address, one line per entry. */
   address: string[] | null;
@@ -51,7 +51,7 @@ export interface Business {
 }
 
 export const business: Business = {
-  tradingName: "HairCraft",
+  tradingName: "Hair Craft",
   // Owner, 2026-12-17 (Merchant Center review): the registered company's full name.
   legalName: "House of Jana Ventures Private Limited",
   // Owner, 2026-11-06.
@@ -79,14 +79,14 @@ export const business: Business = {
   ],
 };
 
-/** "HairCraft, owned and operated by …": the seller as customers should read it. */
+/** "Hair Craft, owned and operated by …": the seller as customers should read it. */
 export function ownedBy(b: Business = business): string {
   return b.legalName && b.legalName !== b.tradingName
     ? `${b.tradingName}, owned and operated by ${b.legalName}`
     : b.tradingName;
 }
 
-/** "HairCraft" or "HairCraft (House of Jana Ventures Private Limited)". */
+/** "Hair Craft" or "Hair Craft (House of Jana Ventures Private Limited)". */
 export function sellerName(b: Business = business): string {
   return b.legalName && b.legalName !== b.tradingName
     ? `${b.tradingName} (${b.legalName})`

@@ -11,7 +11,7 @@ const PAGES = [
   },
   { link: "FAQ", path: "/faq", heading: "Frequently asked questions" },
   { link: "Contact us", path: "/contact", heading: "Contact us" },
-  { link: "About HairCraft", path: "/about", heading: "About HairCraft" },
+  { link: "About Hair Craft", path: "/about", heading: "About Hair Craft" },
   { link: "Privacy policy", path: "/privacy", heading: "Privacy policy" },
   { link: "Terms of use", path: "/terms", heading: "Terms of use" },
 ];
@@ -160,7 +160,7 @@ test("the home page links to the full FAQ and the story", async ({ page }) => {
   await expect(page).toHaveURL(OPEN + "/faq");
   await page.goto(OPEN + "/");
   await page.getByRole("link", { name: "Read our story" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("About HairCraft");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("About Hair Craft");
 });
 
 test("the bag, checkout and an order link to the policies", async ({ page, request }) => {

@@ -3,9 +3,9 @@ import { DEFAULT_SHARE_IMAGE } from "@/lib/seo/open-graph";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import ComingSoon from "./coming-soon";
 
-const title = "HairCraft — Premium Hair Extensions | Coming Soon";
+const title = "Hair Craft — Premium Hair Extensions | Coming Soon";
 const description =
-  "HairCraft (Hair Craft) brings premium hair extensions, crafted for length, volume and confidence. Our online store at haircraft.in is launching soon.";
+  "Hair Craft brings premium hair extensions, crafted for length, volume and confidence. Our online store at haircraft.in is launching soon.";
 
 /**
  * The live coming-soon page, unchanged. While the shop is closed the gate in
@@ -14,13 +14,13 @@ const description =
 export const metadata: Metadata = {
   title: { absolute: title },
   description,
-  keywords: ["HairCraft", "Hair Craft", "haircraft.in", "hair extensions", "hair extensions India"],
+  keywords: ["Hair Craft", "HairCraft", "haircraft.in", "hair extensions", "hair extensions India"],
   alternates: { canonical: "/" },
   openGraph: {
     title,
     description,
     url: "/",
-    siteName: "HairCraft",
+    siteName: "Hair Craft",
     locale: "en_IN",
     type: "website",
     images: [DEFAULT_SHARE_IMAGE],

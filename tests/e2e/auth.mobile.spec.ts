@@ -17,7 +17,7 @@ test.describe("sign-in pages on a phone", () => {
     await page.getByRole("button", { name: "Continue", exact: true }).tap();
     await verifyPhoneOnForm(page, request);
     await expect(page).toHaveURL(OPEN + "/account");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome to HairCraft");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome to Hair Craft");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       screen,
     );
