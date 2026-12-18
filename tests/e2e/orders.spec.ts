@@ -80,6 +80,9 @@ test.describe("the orders list", () => {
     await signIn(page, email);
     await page.goto(OPEN + "/account/orders");
     await expect(main(page).getByText("No orders yet")).toBeVisible();
+    await expect(main(page).getByTestId("guest-orders-hint")).toContainText(
+      "Sign in with the email you gave at checkout",
+    );
     await expect(main(page).getByRole("link", { name: "Start shopping" })).toBeVisible();
   });
 });

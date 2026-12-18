@@ -157,7 +157,7 @@ export function phoneAuthMessage(
     case "SIGNUP_TOKEN_INVALID":
       return "That took a little too long. Please enter your number again.";
     case "PHONE_IN_USE":
-      return "This number is already used by another account.";
+      return "This number is already on another Hair Craft account. Sign in to that account with this number, or use a different number.";
     case "EMAIL_ALREADY_REGISTERED":
       return "An account with this email already exists. Sign in with it, or leave the email empty.";
     case "ACCOUNT_SUSPENDED":

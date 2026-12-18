@@ -32,7 +32,9 @@ describe("phone and Google sign-in (owner, 2026-11-04)", () => {
       ),
     ).toBe("Too many codes requested. Please try again in 25 seconds.");
     expect(phoneAuthMessage(503, "SMS_UNAVAILABLE", "x")).toMatch(/couldn't send the code/);
-    expect(phoneAuthMessage(409, "PHONE_IN_USE", "x")).toMatch(/another account/);
+    expect(phoneAuthMessage(409, "PHONE_IN_USE", "x")).toMatch(
+      /already on another Hair Craft account\. Sign in to that account/,
+    );
     expect(phoneAuthMessage(403, "GOOGLE_STAFF_ACCOUNT", "x")).toMatch(/staff member/);
     expect(phoneAuthMessage(0, "API_UNREACHABLE", "x")).toMatch(/can't reach the shop/);
     expect(phoneAuthMessage(400, "SOMETHING_NEW", "x")).toBe(

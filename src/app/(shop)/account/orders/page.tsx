@@ -296,6 +296,14 @@ export default async function OrdersPage({ searchParams }: PageProps<"/account/o
               ? "Nothing with this status. Try another filter."
               : "When you place an order, it appears here with its progress."}
           </p>
+          {query.status ? null : (
+            // Orders paid without signing in join the account with the same
+            // proved email (owner, 2026-12-18).
+            <p data-testid="guest-orders-hint" className="max-w-md text-sm text-muted">
+              Bought without signing in? Sign in with the email you gave at checkout to see those
+              orders here.
+            </p>
+          )}
           <ButtonLink href={query.status ? "/account/orders" : "/shop"}>
             {query.status ? "Show all orders" : "Start shopping"}
           </ButtonLink>
