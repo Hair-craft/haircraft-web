@@ -1,4 +1,4 @@
-import { business } from "@/content/business";
+import { business, endSentence } from "@/content/business";
 import type { Guide } from "@/content/guides/types";
 import { socialName } from "@/lib/info/social";
 
@@ -25,7 +25,7 @@ export function llmsText(input: {
     "",
     [
       `${business.tradingName} is an online shop in India for 100% human hair: extensions, hair toppers, wigs, hair patches and accessories.`,
-      business.legalName ? `It is run by ${business.legalName}.` : "",
+      business.legalName ? endSentence(`It is run by ${business.legalName}`) : "",
       "Prices are in Indian rupees and include GST; delivery is within India.",
     ]
       .filter(Boolean)

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountCard } from "@/components/account/account-parts";
 import { OrderCard, ProgressLine, StatusBadge } from "@/components/account/order-parts";
 import { ApiUnavailable } from "@/components/api-unavailable";
 import { ConsultBanner } from "@/components/layout/consult-banner";
-import { PhotoPlaceholder } from "@/components/product/photo-placeholder";
+import { OrderPhoto } from "@/components/product/order-photo";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { business } from "@/content/business";
 import { returnRules } from "@/content/returns-rules";
@@ -219,17 +218,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/account/o
                   className="flex items-center gap-4 rounded-2xl bg-white p-4 ring-1 ring-line"
                 >
                   <span className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-sand-deep">
-                    {item.imageUrl ? (
-                      <Image
-                        src={item.imageUrl}
-                        alt=""
-                        fill
-                        sizes="96px"
-                        className="object-cover"
-                      />
-                    ) : (
-                      <PhotoPlaceholder size="small" />
-                    )}
+                    <OrderPhoto src={item.imageUrl} sizes="96px" />
                   </span>
                   <span className="flex min-w-0 flex-grow flex-col">
                     <span className="flex items-start justify-between gap-2">

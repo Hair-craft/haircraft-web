@@ -171,7 +171,7 @@ test.describe("address book", () => {
       state: "Karnataka",
       pin: "560001",
     });
-    await page.getByText("Other", { exact: true }).click();
+    await main(page).getByText("Other", { exact: true }).click();
     await page.getByLabel("Your label").fill("Studio");
     await page.getByLabel("Make this my default address").check();
     await page.getByRole("button", { name: "Add address" }).click();
@@ -345,7 +345,7 @@ test("without JavaScript, the profile and address forms work", async ({ browser,
   });
   // The typed label shows when Other is chosen, without a script.
   await expect(page.getByLabel("Your label")).toBeHidden();
-  await page.getByText("Other", { exact: true }).click();
+  await main(page).getByText("Other", { exact: true }).click();
   await expect(page.getByLabel("Your label")).toBeVisible();
   await page.getByLabel("Your label").fill("Parents");
   await page.getByRole("button", { name: "Add address" }).click();

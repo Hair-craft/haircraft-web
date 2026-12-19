@@ -89,6 +89,14 @@ export const business: Business = {
 };
 
 /** "Hair Craft, owned and operated by …": the seller as customers should read it. */
+/**
+ * Ends a sentence after a name with one full stop: "Pvt. Ltd." already ends in one, so it
+ * isn't doubled to "Pvt. Ltd.." (launch audit, 2026-12-19).
+ */
+export function endSentence(text: string): string {
+  return /\.$/.test(text) ? text : `${text}.`;
+}
+
 export function ownedBy(b: Business = business): string {
   return b.legalName && b.legalName !== b.tradingName
     ? `${b.tradingName}, owned and operated by ${b.legalName}`

@@ -25,7 +25,7 @@ export function termsContent(policies: ShopPolicies | null): InfoContent {
         id: "account",
         heading: "Your account",
         blocks: [
-          "You need an account to place an order. Please give accurate details, keep your password to yourself, and tell us if you think someone else has used your account. You must be 18 or over to buy, or use the shop with a parent's or guardian's permission.",
+          "You can order as a guest or with an account. If you create an account, please give accurate details, keep your password to yourself, and tell us if you think someone else has used your account. You must be 18 or over to buy, or use the shop with a parent's or guardian's permission.",
         ],
       },
       {

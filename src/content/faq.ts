@@ -74,7 +74,8 @@ export function faqGroups(policies: ShopPolicies | null): FaqGroup[] {
         {
           question: "Do I need an account to order?",
           answer:
-            "You can fill your bag as a guest, and you sign in or create an account at checkout. Your account keeps your addresses, your orders and their tracking in one place.",
+            // Guest checkout through Razorpay Magic Checkout is live (launch audit, 2026-12-19).
+            "No. You can check out as a guest with your phone number through Razorpay. With an account (sign in with the same email you used at checkout), your orders, addresses and tracking stay in one place.",
         },
       ],
     },

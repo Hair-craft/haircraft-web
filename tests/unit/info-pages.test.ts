@@ -258,3 +258,36 @@ describe("the pages' text", () => {
     expect(text).toMatch(/never have to accept a different product or store credit/);
   });
 });
+
+describe("company name ending in a full stop (launch audit, 2026-12-19)", () => {
+  it("never doubles the full stop after Pvt. Ltd.", async () => {
+    const { endSentence } = await import("@/content/business");
+    expect(endSentence("House of Jana Ventures Pvt. Ltd.")).toBe(
+      "House of Jana Ventures Pvt. Ltd.",
+    );
+    expect(endSentence("Hair Craft")).toBe("Hair Craft.");
+    const { llmsText } = await import("@/lib/seo/llms");
+    const text = llmsText({
+      siteUrl: "https://shop.haircraft.in",
+      description: "Human hair in India.",
+      categories: [],
+      guides: [],
+      infoPages: [],
+    });
+    expect(text).toContain(`It is run by ${business.legalName}`);
+    expect(text).not.toMatch(/Ltd\.\./);
+  });
+});
+
+describe("guest checkout wording (launch audit, 2026-12-19)", () => {
+  it("the FAQ and Terms no longer say an account is needed to order", async () => {
+    const { faqGroups } = await import("@/content/faq");
+    const all = JSON.stringify(faqGroups(null));
+    expect(all).toContain("You can check out as a guest with your phone number through Razorpay");
+    expect(all).not.toContain("you sign in or create an account at checkout");
+    const { termsContent } = await import("@/content/terms");
+    const terms = JSON.stringify(termsContent(null));
+    expect(terms).toContain("You can order as a guest or with an account.");
+    expect(terms).not.toContain("You need an account to place an order");
+  });
+});

@@ -44,7 +44,10 @@ test.describe("shop layout (shop open)", () => {
           .getByRole("link", { name: label, exact: true }),
       ).toBeVisible();
     }
-    await expect(page.getByRole("contentinfo")).toContainText("inclusive of all GST taxes");
+    // Merchant Center wording (2026-12-17); one full stop after "Pvt. Ltd." (2026-12-19).
+    const footer = page.getByRole("contentinfo");
+    await expect(footer).toContainText("All prices in INR, inclusive of applicable GST.");
+    await expect(footer).not.toContainText("Ltd..");
   });
 
   test("a category with sub-categories opens its menu by click and keyboard", async ({ page }) => {

@@ -15,9 +15,9 @@ export type InfoSlug = (typeof INFO_PAGES)[number]["slug"];
 export const LAST_UPDATED: Record<InfoSlug, string> = {
   shipping: "2026-12-17",
   returns: "2026-12-17",
-  faq: "2026-12-17",
+  faq: "2026-12-19",
   contact: "2026-12-17",
   about: "2026-12-17",
   privacy: "2026-12-17",
-  terms: "2026-12-17",
+  terms: "2026-12-19",
 };

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { business } from "@/content/business";
+import { business, endSentence } from "@/content/business";
 import { INFO_PAGES } from "@/content/pages";
 import { SocialLinks } from "./social-links";
 import { getCategories } from "@/lib/api/catalog";
@@ -184,8 +184,8 @@ export async function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-5 text-sm text-muted sm:px-6 md:flex-row">
           <p>
-            © {year} {business.legalName ?? "Hair Craft"}. All prices in INR, inclusive of
-            applicable GST.
+            © {year} {endSentence(business.legalName ?? "Hair Craft")} All prices in INR, inclusive
+            of applicable GST.
           </p>
           <ul className="flex items-center gap-6">
             {legal.map((item) => (

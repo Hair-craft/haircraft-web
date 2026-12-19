@@ -114,7 +114,7 @@ test.describe("without JavaScript", () => {
   });
 });
 
-test("Contact: one tap to email; the grievance officer is listed", async ({ page }) => {
+test("Contact: one tap to email; complaints go to customer support", async ({ page }) => {
   await page.goto(OPEN + "/contact");
   await expect(page.getByRole("link", { name: /^Email/ })).toHaveAttribute("href", /^mailto:.+@.+/);
   // No officer appointed yet (owner, 2026-12-17): complaints go to customer support.
@@ -138,7 +138,7 @@ test("Contact: one tap to email; the grievance officer is listed", async ({ page
   ).toHaveAttribute("href", /^https:\/\/maps\.google\.com\//);
   // Linked from the returns policy.
   await page.goto(OPEN + "/returns");
-  await page.getByRole("link", { name: "Contact", exact: true }).click();
+  await page.locator("main").getByRole("link", { name: "Complaints", exact: true }).click();
   await expect(page).toHaveURL(OPEN + "/contact#grievance");
 });
 

@@ -123,6 +123,33 @@ test.describe("an order's page", () => {
     await expect(page.getByText("Cancel this order")).toHaveCount(0);
   });
 
+  test("a missing order photo shows the placeholder, not a broken image (launch audit, 2026-12-19)", async ({
+    page,
+    request,
+  }) => {
+    const { email, token, addressId } = await shopper(request, "orders");
+    const order = await placeOrderByApi(request, token, addressId, { skipAdd: true });
+    await signIn(page, email);
+    const items = () => main(page).getByRole("list", { name: "Items in your order" });
+
+    // The photo the order was bought with.
+    await page.goto(`${OPEN}/account/orders/${order.orderNumber}`);
+    await expect(items().getByTestId("order-photo")).toHaveCount(1);
+    await expect(items().getByTestId("photo-placeholder")).toHaveCount(0);
+
+    // Its file is gone (the picture store answers 403): the placeholder instead.
+    await page.route(
+      (url) =>
+        url.pathname === "/_next/image" &&
+        decodeURIComponent(url.searchParams.get("url") ?? "").includes("/products/"),
+      (route) => route.fulfill({ status: 403, body: "" }),
+    );
+    await page.reload();
+    await expect(items().getByTestId("photo-placeholder")).toHaveCount(1);
+    await expect(items().getByTestId("order-photo")).toHaveCount(0);
+    await expect(main(page)).toContainText("Classic Straight Clip-in Set");
+  });
+
   test("a paid order, cancelled, says its refund has started", async ({ page, request }) => {
     const { email, token, addressId } = await shopper(request, "orders");
     const order = await placeOrderByApi(request, token, addressId, {

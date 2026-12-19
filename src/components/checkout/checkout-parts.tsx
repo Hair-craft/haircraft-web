@@ -1,5 +1,4 @@
-import Image from "next/image";
-import { PhotoPlaceholder } from "@/components/product/photo-placeholder";
+import { OrderPhoto } from "@/components/product/order-photo";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
@@ -25,11 +24,7 @@ export function SummaryLines({ lines }: { lines: SummaryLine[] }) {
       {lines.map((line) => (
         <li key={line.key} className="flex gap-3.5 rounded-xl bg-sand/60 p-3">
           <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-white shadow-sm">
-            {line.image ? (
-              <Image src={line.image} alt="" fill sizes="64px" className="object-cover" />
-            ) : (
-              <PhotoPlaceholder size="small" />
-            )}
+            <OrderPhoto src={line.image} sizes="64px" />
             <span className="absolute -top-0 -right-0 flex min-w-5 items-center justify-center rounded-bl-xl bg-deep px-1 text-[0.7rem] leading-5 font-semibold text-white">
               <span className="sr-only">Quantity </span>
               {line.quantity}
