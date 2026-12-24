@@ -104,16 +104,19 @@ describe("Tags stay off the website (plan 2026-12-16)", () => {
     expect(types).not.toMatch(/\btags\??:/);
   });
 
-  it("the product page and its structured data never mention tags or meta keywords", () => {
+  it("the product page and its structured data never mention tags or make keywords from them", () => {
     for (const file of [
       "src/app/(shop)/product/[slug]/page.tsx",
       "src/lib/product/structured-data.ts",
       "src/lib/seo/titles.ts",
-    ]) {
-      const source = read(file);
-      expect(source).not.toMatch(/\.tags\b/);
-      expect(source).not.toMatch(/keywords/i);
-    }
+      "src/lib/seo/product-seo.ts",
+    ])
+      expect(read(file)).not.toMatch(/\.tags\b/);
+    for (const file of ["src/lib/product/structured-data.ts", "src/lib/seo/titles.ts"])
+      expect(read(file)).not.toMatch(/keywords/i);
+    // Meta keywords come only from the separate META keywords field set in the admin
+    // (owner, 2026-12-24), never from the search tags.
+    expect(read("src/lib/seo/product-seo.ts")).toMatch(/product\.metaKeywords/);
   });
 
   it("there are no tag pages", () => {

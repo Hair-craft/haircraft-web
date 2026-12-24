@@ -7,12 +7,7 @@ import { ProductCard } from "@/components/product/product-card";
 import { ProductView } from "@/components/product-page/product-view";
 import { descriptionHtml } from "@/lib/product/description-html";
 import { Reviews } from "@/components/product-page/reviews";
-import {
-  getCategories,
-  getProduct,
-  getReviewPage,
-  getReviewSummary,
-} from "@/lib/api/catalog";
+import { getCategories, getProduct, getReviewPage, getReviewSummary } from "@/lib/api/catalog";
 import { isApiError } from "@/lib/api/errors";
 import type { PublicProduct } from "@/lib/api/types";
 import { settings } from "@/lib/env";
@@ -24,6 +19,7 @@ import { jsonLdScript } from "@/lib/seo/json-ld";
 import { openGraph } from "@/lib/seo/open-graph";
 import { isAccessoryProduct } from "@/lib/seo/hair-claim";
 import { productDescription, productTitle } from "@/lib/seo/titles";
+import { productSeo } from "@/lib/seo/product-seo";
 import { GuideCard } from "@/components/guides/guide-card";
 import { categoryGuide } from "@/content/categories";
 import { findGuide } from "@/content/guides";
@@ -64,16 +60,20 @@ export async function generateMetadata({
   // Combs, wig caps and other accessories are never called human hair (2026-12-05).
   const tree = await getCategories().catch(() => null);
   const hair = !isAccessoryProduct(product.categories, tree);
-  const title = productTitle(product, { hair });
-  const description = productDescription(product, await getShopPolicies(), { hair });
+  // The META fields set in the admin win; empty ones are written here (owner, 2026-12-24).
+  const { title, socialTitle, description, keywords } = productSeo(product, {
+    title: productTitle(product, { hair }),
+    description: productDescription(product, await getShopPolicies(), { hair }),
+  });
   const photo = galleryFor(product.images, undefined)[0];
   return {
     title,
     description,
+    keywords,
     // Every option (`?variant=`) shares the product's own address.
     alternates: { canonical: productPath(slug) },
     openGraph: openGraph({
-      title: `${title} | Hair Craft`,
+      title: socialTitle,
       description,
       url: productPath(slug),
       images: photo ? [{ url: photo.urls.large, alt: photo.altText ?? product.name }] : undefined,

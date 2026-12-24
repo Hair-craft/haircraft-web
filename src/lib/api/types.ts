@@ -204,6 +204,14 @@ export interface PublicProduct {
    * 2026-11-05). Missing (an older API) counts as shown.
    */
   showDetails?: boolean;
+  /**
+   * Search-engine text set in the admin (owner, 2026-12-24); null or missing
+   * (an older API): the shop writes its own. See lib/seo/product-seo.ts.
+   */
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  /** Comma-separated. */
+  metaKeywords?: string | null;
   /** Short videos, shown after the photos (owner, 2026-11-06); missing from an older API. */
   videos?: ProductVideo[];
   /** Swatch photos uploaded in the admin, by colour name (owner, 2026-11-06). */
