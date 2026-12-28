@@ -33,7 +33,8 @@ export function deliveryLine(policies: ShopPolicies | null): string {
 export function deliveryShort(policies: ShopPolicies | null): string {
   if (!policies) return "Delivery charge shown at checkout";
   if (alwaysFree(policies)) return "Free delivery on every order";
-  return `Free delivery over ${formatPrice(policies.freeShippingThreshold)}`;
+  // "₹599 and above": the order total qualifies at exactly ₹599 (management, 2026-12-28).
+  return `Free delivery on ${formatPrice(policies.freeShippingThreshold)} and above`;
 }
 
 /** Cash on delivery, when the shop offers it. */

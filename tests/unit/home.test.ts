@@ -71,7 +71,7 @@ describe("brand promises", () => {
   it("mentions the free-shipping amount only when it is configured", () => {
     expect(shippingPromise("1999")).toMatchObject({
       title: "Free shipping",
-      text: "On orders above ₹1,999, anywhere in India.",
+      text: "On orders of ₹1,999 and above, anywhere in India.",
     });
     expect(shippingPromise("0").text).toBe("On every order, anywhere in India.");
     expect(shippingPromise(null)).toMatchObject({ title: "Tracked delivery" });

@@ -9,7 +9,7 @@ export interface BrandPromise {
   short: string;
 }
 
-/** "Free shipping above ₹599", or no amount when the setting is empty (0 = always free). */
+/** "Free shipping on ₹599 and above", or no amount when the setting is empty (0 = always free). */
 export function shippingPromise(threshold: string | null): BrandPromise {
   if (threshold === null) {
     return {
@@ -30,7 +30,7 @@ export function shippingPromise(threshold: string | null): BrandPromise {
   return {
     icon: "truck",
     title: "Free shipping",
-    text: `On orders above ${formatPrice(threshold)}, anywhere in India.`,
+    text: `On orders of ${formatPrice(threshold)} and above, anywhere in India.`,
     short: `On orders ${formatPrice(threshold)}+`,
   };
 }

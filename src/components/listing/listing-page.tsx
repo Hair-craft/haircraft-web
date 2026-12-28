@@ -28,7 +28,7 @@ import { ActiveFilterChips, Breadcrumbs, NoResults, Pagination, type Crumb } fro
 import { FilterPanel } from "./filter-panel";
 import { itemListJsonLd } from "@/lib/seo/item-list";
 import { openGraph } from "@/lib/seo/open-graph";
-import { isRefinedView } from "@/lib/seo/params";
+import { isRefinedView, keepTracking, withoutTracking } from "@/lib/seo/params";
 import {
   categoryDescription,
   categoryTitle,
@@ -173,7 +173,10 @@ export async function ListingPage({
   /** The search results page: `q` is searched, sorted by relevance by default. */
   search?: boolean;
 }) {
-  const params = await searchParams;
+  // Ad and campaign tags (utm_*, gclid, fbclid…) don't change the view: they are left out
+  // when the address is tidied, and kept on any redirect.
+  const asked = await searchParams;
+  const params = withoutTracking(asked);
   const { productsPerPage, siteUrl } = settings();
   const { tree, found } = await resolveCategory(categorySlug);
   const base = search
@@ -305,7 +308,7 @@ export async function ListingPage({
 
   if (search && q === null) {
     // `/search?q=` and the like: the empty search page, at its one address.
-    if (Object.keys(params).length > 0) redirect(routes.search);
+    if (Object.keys(params).length > 0) redirect(keepTracking(routes.search, asked));
     return shell(<EmptySearch tree={tree} />);
   }
   if (found === undefined) return shell(<ApiUnavailable retryHref={base} />);
@@ -324,11 +327,11 @@ export async function ListingPage({
   const { total, totalPages } = result.meta;
   // A page past the end (e.g. after filters shrank the list) shows the last page instead.
   if (totalPages > 0 && state.page > totalPages)
-    redirect(listingHref(base, { ...state, page: totalPages }));
+    redirect(keepTracking(listingHref(base, { ...state, page: totalPages }), asked));
   // Any other spelling of this view (`?page=1`, the plain form's `length=18&length=20&min=`,
   // unknown values) is sent to its tidy address, so each view has exactly one.
   const tidy = listingHref(base, state);
-  if (tidy !== addressOf(base, params)) redirect(tidy);
+  if (tidy !== addressOf(base, params)) redirect(keepTracking(tidy, asked));
 
   // A search that finds nothing on its own: just the help, full width (no empty filters or sort).
   if (state.q !== null && total === 0 && !hasFilters(state))

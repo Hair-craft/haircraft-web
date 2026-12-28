@@ -47,7 +47,7 @@ test("Shipping and the FAQ show the API's delivery charge and cash on delivery",
   await page.goto(OPEN + "/shipping");
   await expect(page.getByText(line)).toBeVisible();
   await expect(page.getByRole("list", { name: "In short" })).toContainText(
-    `Free delivery over ${rupees(rules.freeShippingThreshold)}`,
+    `Free delivery on ${rupees(rules.freeShippingThreshold)} and above`,
   );
   // The test API has cash on delivery on, up to ₹10,000.
   await expect(

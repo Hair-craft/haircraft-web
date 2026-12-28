@@ -90,7 +90,7 @@ describe("descriptions", () => {
   it("give the product's own words, its price and the delivery promise, within 160 characters", () => {
     const text = productDescription(product(), policies);
     expect(text).toBe(
-      "A full, sleek ponytail in seconds. 100% human hair, from ₹4,999. Free delivery across India over ₹1,999.",
+      "A full, sleek ponytail in seconds. 100% human hair, from ₹4,999. Free delivery across India on ₹1,999 and above.",
     );
     expect(text.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
   });

@@ -99,7 +99,8 @@ export function priceFrom(product: Pick<PublicProduct, "priceRange">): string {
 function servicePromise(policies: ShopPolicies | null): string {
   if (!policies) return "Tracked delivery across India.";
   if (alwaysFree(policies)) return "Free delivery across India.";
-  return `Free delivery across India over ${formatPrice(policies.freeShippingThreshold)}.`;
+  // "₹599 and above": the order total qualifies at exactly ₹599 (management, 2026-12-28).
+  return `Free delivery across India on ${formatPrice(policies.freeShippingThreshold)} and above.`;
 }
 
 /**

@@ -25,6 +25,7 @@ import { categoryGuide } from "@/content/categories";
 import { findGuide } from "@/content/guides";
 import { myReview, reviewEligibility } from "@/lib/reviews/api";
 import { getSession } from "@/lib/session/session";
+import { isTrackingParam, keepTracking } from "@/lib/seo/params";
 
 /** The product, `null` when the API can't be reached, or the 404 page when there is no such product. */
 async function loadProduct(slug: string): Promise<PublicProduct | null> {
@@ -107,9 +108,16 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
     askedVariant !== undefined &&
     (askedVariant.id === variant?.id || variant?.parentVariantId === askedVariant.id);
   const tidy = known && variant ? `?variant=${variant.sku}` : "";
-  const extra = Object.keys(query).some((key) => key !== "variant");
+  // Ad and campaign tags (utm_*, gclid, fbclid…) stay on the address and on any redirect,
+  // so GA4 and Meta can read them (management review, 2026-12-28).
+  const extra = Object.keys(query).some((key) => key !== "variant" && !isTrackingParam(key));
   if (extra || (asked !== undefined && `?variant=${asked}` !== tidy))
-    redirect(`${productPath(slug)}${tidy ? `?variant=${encodeURIComponent(variant!.sku)}` : ""}`);
+    redirect(
+      keepTracking(
+        `${productPath(slug)}${tidy ? `?variant=${encodeURIComponent(variant!.sku)}` : ""}`,
+        query,
+      ),
+    );
 
   const { accessToken } = await getSession();
   const [summary, firstReviews, related, mine, policies] = await Promise.all([

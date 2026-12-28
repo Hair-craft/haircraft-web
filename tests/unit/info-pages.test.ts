@@ -42,7 +42,7 @@ describe("policy wording from the API's settings", () => {
     expect(deliveryLine(policies())).toBe(
       "Delivery is free on orders of ₹1,999 or more; below that it costs ₹99.",
     );
-    expect(deliveryShort(policies())).toBe("Free delivery over ₹1,999");
+    expect(deliveryShort(policies())).toBe("Free delivery on ₹1,999 and above");
   });
 
   it("says delivery is always free when the charge or the minimum is 0", () => {
