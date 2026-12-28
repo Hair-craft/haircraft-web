@@ -75,9 +75,10 @@ export async function Footer() {
           </p>
           <address className="flex flex-col gap-1 text-sm text-muted not-italic">
             {business.legalName ? (
+              // The company name on a line of its own (owner, 2026-12-28).
               <span>
                 A brand owned and operated by{" "}
-                <span className="font-semibold text-deep">{business.legalName}</span>
+                <span className="block font-semibold text-deep">{business.legalName}</span>
               </span>
             ) : null}
             {business.cin ? <span>CIN: {business.cin}</span> : null}

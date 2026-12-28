@@ -1,3 +1,4 @@
+import { withSavedSeo } from "@/lib/api/seo";
 import type { Metadata } from "next";
 import { ContactCards } from "@/components/info/contact-cards";
 import { InfoPage } from "@/components/info/info-page";
@@ -7,12 +8,15 @@ import { RichText } from "@/components/info/rich-text";
 import { business, ownedBy } from "@/content/business";
 import { displayPhone, telHref } from "@/lib/info/contact";
 
-export const metadata: Metadata = {
-  title: "Contact us",
-  description:
-    "Email, call or WhatsApp Hair Craft, send a request with photos, and find the seller's business details and how to make a complaint.",
-  alternates: { canonical: "/contact" },
-};
+// The SEO Manager's text for this page wins (owner, 2026-12-28).
+export function generateMetadata(): Promise<Metadata> {
+  return withSavedSeo("page:contact", {
+    title: "Contact us",
+    description:
+      "Email, call or WhatsApp Hair Craft, send a request with photos, and find the seller's business details and how to make a complaint.",
+    alternates: { canonical: "/contact" },
+  });
+}
 
 const linkClass =
   "font-medium underline decoration-gold/60 underline-offset-2 hover:decoration-deep";

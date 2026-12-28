@@ -30,13 +30,38 @@ describe("cache refresh from the API", () => {
       "categories",
       "reviews",
       "home",
+      "seo",
     ]);
-    expect(requestedTags(null)).toEqual(["products", "categories", "reviews", "home"]);
+    expect(requestedTags(null)).toEqual(["products", "categories", "reviews", "home", "seo"]);
+    expect(requestedTags({ tags: ["seo"] })).toEqual(["seo"]);
   });
 });
 
 describe("free delivery", () => {
   it("is announced from ₹599", () => {
     expect(announcementItems("599")[0]).toBe("Free shipping above ₹599");
+  });
+});
+
+describe("every cached API call can be refreshed by the API (2026-12-28)", () => {
+  it("uses only tags the refresh endpoint accepts", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { REVALIDATE_TAGS } = await import("@/lib/revalidate");
+    const dir = "src/lib/api";
+    const used = new Set<string>();
+    for (const name of readdirSync(dir).filter((n) => n.endsWith(".ts"))) {
+      const text = readFileSync(join(dir, name), "utf8");
+      for (const m of text.matchAll(/tags:\s*\[([^\]]*)\]/g))
+        for (const t of m[1].matchAll(/"([^"]+)"/g)) used.add(t[1]);
+    }
+    // Shop policies (delivery charge, COD…) come from the API's settings, not the admin,
+    // and refresh on their own timer; noted in the SEO Manager report (2026-12-28).
+    used.delete("shop-policies");
+    expect(used.size).toBeGreaterThan(0);
+    expect(used.has("seo")).toBe(true);
+    expect(
+      [...used].filter((tag) => !(REVALIDATE_TAGS as readonly string[]).includes(tag)),
+    ).toEqual([]);
   });
 });

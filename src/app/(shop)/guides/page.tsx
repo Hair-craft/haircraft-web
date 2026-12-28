@@ -1,3 +1,4 @@
+import { withSavedSeo } from "@/lib/api/seo";
 import type { Metadata } from "next";
 import { GuideCard } from "@/components/guides/guide-card";
 import { routes } from "@/components/layout/nav";
@@ -13,12 +14,15 @@ const title = "Hair Guides: Choosing and Caring for Human Hair";
 const description =
   "Expert guides to human hair extensions, toppers and wigs: how to choose length and shade, clip-in vs tape-in vs topper, care, and wedding hair.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/guides" },
-  openGraph: openGraph({ title: `${title} | Hair Craft`, description, url: "/guides" }),
-};
+// The SEO Manager's text for this page wins (owner, 2026-12-28).
+export function generateMetadata(): Promise<Metadata> {
+  return withSavedSeo("page:guides", {
+    title,
+    description,
+    alternates: { canonical: "/guides" },
+    openGraph: openGraph({ title: `${title} | Hair Craft`, description, url: "/guides" }),
+  });
+}
 
 /** `/guides`: every hair guide. */
 export default function GuidesPage() {

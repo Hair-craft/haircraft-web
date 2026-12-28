@@ -1,3 +1,4 @@
+import { withSavedSeo } from "@/lib/api/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,7 +22,8 @@ export async function generateMetadata({ params }: PageProps<"/guides/[slug]">):
   if (!guide) return { title: "Hair guide" };
   const path = `/guides/${guide.slug}`;
   const description = guide.searchDescription ?? guide.summary;
-  return {
+  // The SEO Manager's text for this guide wins (owner, 2026-12-28).
+  return withSavedSeo(`guide:${guide.slug}`, {
     // Long headlines are shortened for the results page; the page shows them whole.
     title: { absolute: `${clip(guide.title, TITLE_MAX - 12)} | Hair Craft` },
     description,
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/guides/[slug]">):
       ...openGraph({ title: guide.title, description, url: path, image: false }),
       type: "article",
     },
-  };
+  });
 }
 
 /** `/guides/<slug>`: one hair guide. */

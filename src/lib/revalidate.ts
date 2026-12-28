@@ -7,9 +7,10 @@ import { timingSafeEqual } from "node:crypto";
 
 /**
  * The cache tags the API may refresh: product lists, pages and filters; the category menu;
- * reviews (owner, 2026-11-23: the home page's chosen reviews change from the admin).
+ * reviews (owner, 2026-11-23: the home page's chosen reviews change from the admin);
+ * every page's SEO saved in the SEO Manager (2026-12-28).
  */
-export const REVALIDATE_TAGS = ["products", "categories", "reviews", "home"] as const;
+export const REVALIDATE_TAGS = ["products", "categories", "reviews", "home", "seo"] as const;
 export type RevalidateTag = (typeof REVALIDATE_TAGS)[number];
 
 /** The secret must be at least this long, or refreshing stays switched off. */

@@ -206,12 +206,16 @@ export interface PublicProduct {
   showDetails?: boolean;
   /**
    * Search-engine text set in the admin (owner, 2026-12-24); null or missing
-   * (an older API): the shop writes its own. See lib/seo/product-seo.ts.
+   * (an older API): the shop writes its own. See lib/seo/page-seo.ts.
    */
   metaTitle?: string | null;
   metaDescription?: string | null;
   /** Comma-separated. */
   metaKeywords?: string | null;
+  /** Shared-link text and picture (SEO Manager, 2026-12-28); null: the META text, then the shop's own. */
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  ogImage?: { urls: ImageUrls; alt: string | null } | null;
   /** Short videos, shown after the photos (owner, 2026-11-06); missing from an older API. */
   videos?: ProductVideo[];
   /** Swatch photos uploaded in the admin, by colour name (owner, 2026-11-06). */

@@ -1,3 +1,4 @@
+import { withSavedSeo } from "@/lib/api/seo";
 import type { Metadata } from "next";
 import { faqJsonLd } from "@/components/home/content";
 import { FaqList } from "@/components/info/faq-list";
@@ -5,12 +6,15 @@ import { InfoPage } from "@/components/info/info-page";
 import { RichText } from "@/components/info/rich-text";
 import { getFaqs } from "@/lib/api/faqs";
 
-export const metadata: Metadata = {
-  title: "Frequently asked questions",
-  description:
-    "Answers about ordering, payment, delivery, returns and caring for human hair extensions.",
-  alternates: { canonical: "/faq" },
-};
+// The SEO Manager's text for this page wins (owner, 2026-12-28).
+export function generateMetadata(): Promise<Metadata> {
+  return withSavedSeo("page:faq", {
+    title: "Frequently asked questions",
+    description:
+      "Answers about ordering, payment, delivery, returns and caring for human hair extensions.",
+    alternates: { canonical: "/faq" },
+  });
+}
 
 /**
  * `/faq`: every question, grouped, with search engines' FAQ data. The

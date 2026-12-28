@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { openGraph } from "@/lib/seo/open-graph";
 import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/seo/titles";
+import { withSavedSeo } from "@/lib/api/seo";
 import { Suspense } from "react";
 import { Hero, HeroShutterPanel } from "@/components/home/hero";
 import {
@@ -16,16 +17,19 @@ import {
   TestimonialsSection,
 } from "@/components/home/sections";
 
-export const metadata: Metadata = {
-  title: { absolute: HOME_TITLE },
-  description: HOME_DESCRIPTION,
-  alternates: { canonical: "/" },
-  openGraph: openGraph({
-    title: HOME_TITLE,
+// The SEO Manager's text for the home page wins (owner, 2026-12-28).
+export function generateMetadata(): Promise<Metadata> {
+  return withSavedSeo("page:home", {
+    title: { absolute: HOME_TITLE },
     description: HOME_DESCRIPTION,
-    url: "/",
-  }),
-};
+    alternates: { canonical: "/" },
+    openGraph: openGraph({
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
+      url: "/",
+    }),
+  });
+}
 
 /**
  * The home page, after the owner's design (2026-10-31, updated 2026-11-03):

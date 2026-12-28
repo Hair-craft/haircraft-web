@@ -19,7 +19,7 @@ import { jsonLdScript } from "@/lib/seo/json-ld";
 import { openGraph } from "@/lib/seo/open-graph";
 import { isAccessoryProduct } from "@/lib/seo/hair-claim";
 import { productDescription, productTitle } from "@/lib/seo/titles";
-import { productSeo } from "@/lib/seo/product-seo";
+import { applySeo } from "@/lib/seo/page-seo";
 import { GuideCard } from "@/components/guides/guide-card";
 import { categoryGuide } from "@/content/categories";
 import { findGuide } from "@/content/guides";
@@ -60,25 +60,26 @@ export async function generateMetadata({
   // Combs, wig caps and other accessories are never called human hair (2026-12-05).
   const tree = await getCategories().catch(() => null);
   const hair = !isAccessoryProduct(product.categories, tree);
-  // The META fields set in the admin win; empty ones are written here (owner, 2026-12-24).
-  const { title, socialTitle, description, keywords } = productSeo(product, {
-    title: productTitle(product, { hair }),
-    description: productDescription(product, await getShopPolicies(), { hair }),
-  });
+  const title = productTitle(product, { hair });
+  const description = productDescription(product, await getShopPolicies(), { hair });
   const photo = galleryFor(product.images, undefined)[0];
-  return {
-    title,
-    description,
-    keywords,
-    // Every option (`?variant=`) shares the product's own address.
-    alternates: { canonical: productPath(slug) },
-    openGraph: openGraph({
-      title: socialTitle,
+  // The SEO saved in the admin (product editor or SEO Manager: the same fields) wins;
+  // empty fields keep the text written here (owner, 2026-12-24 and 2026-12-28).
+  return applySeo(
+    {
+      title,
       description,
-      url: productPath(slug),
-      images: photo ? [{ url: photo.urls.large, alt: photo.altText ?? product.name }] : undefined,
-    }),
-  };
+      // Every option (`?variant=`) shares the product's own address.
+      alternates: { canonical: productPath(slug) },
+      openGraph: openGraph({
+        title: `${title} | Hair Craft`,
+        description,
+        url: productPath(slug),
+        images: photo ? [{ url: photo.urls.large, alt: photo.altText ?? product.name }] : undefined,
+      }),
+    },
+    product,
+  );
 }
 
 export default async function ProductPage({ params, searchParams }: PageProps<"/product/[slug]">) {

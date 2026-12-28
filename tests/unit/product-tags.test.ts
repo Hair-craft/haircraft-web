@@ -109,14 +109,14 @@ describe("Tags stay off the website (plan 2026-12-16)", () => {
       "src/app/(shop)/product/[slug]/page.tsx",
       "src/lib/product/structured-data.ts",
       "src/lib/seo/titles.ts",
-      "src/lib/seo/product-seo.ts",
+      "src/lib/seo/page-seo.ts",
     ])
       expect(read(file)).not.toMatch(/\.tags\b/);
     for (const file of ["src/lib/product/structured-data.ts", "src/lib/seo/titles.ts"])
       expect(read(file)).not.toMatch(/keywords/i);
     // Meta keywords come only from the separate META keywords field set in the admin
     // (owner, 2026-12-24), never from the search tags.
-    expect(read("src/lib/seo/product-seo.ts")).toMatch(/product\.metaKeywords/);
+    expect(read("src/lib/seo/page-seo.ts")).toMatch(/saved\.metaKeywords/);
   });
 
   it("there are no tag pages", () => {

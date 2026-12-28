@@ -70,9 +70,12 @@ function Description({
     return () => observer.disconnect();
   }, [text]);
   return (
-    // Always three lines tall (1.5 × 3), however short the text, or none.
-    <div className="max-w-md text-sm leading-6 text-muted sm:text-base sm:leading-6">
-      <p ref={ref} className={open ? "" : "line-clamp-3 min-h-[4.5rem]"}>
+    // From sm up: always three lines tall (1.5 × 3), however short the text, or none, so
+    // every product lines up. Phones keep no empty room (owner, 2026-12-28).
+    <div
+      className={`max-w-md text-sm leading-6 text-muted sm:block sm:text-base sm:leading-6 ${text ? "" : "hidden"}`}
+    >
+      <p ref={ref} className={open ? "" : "line-clamp-3 sm:min-h-[4.5rem]"}>
         {text ?? ""}
       </p>
       {text && (cut || open) ? (
@@ -85,8 +88,8 @@ function Description({
           {open ? "Read less" : "Read more"}
         </button>
       ) : (
-        // Keeps the button's room, so every product lines up.
-        <span aria-hidden className="mt-1 block h-5" />
+        // Keeps the button's room from sm up, so every product lines up.
+        <span aria-hidden className="mt-1 hidden h-5 sm:block" />
       )}
     </div>
   );
@@ -228,8 +231,8 @@ export function PhotoDeck({ label, products }: { label: string; products: Produc
               {[
                 <h3
                   key="name"
-                  // Two lines of room (longer names end in …), so every product lines up.
-                  className="line-clamp-2 min-h-[2.5em] font-display text-2xl leading-tight font-semibold sm:text-3xl"
+                  // Two lines of room from sm up (longer names end in …), so every product lines up.
+                  className="line-clamp-2 font-display text-2xl leading-tight font-semibold sm:min-h-[2.5em] sm:text-3xl"
                 >
                   {current.name}
                 </h3>,

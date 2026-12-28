@@ -1,3 +1,4 @@
+import { withSavedSeo } from "@/lib/api/seo";
 import type { Metadata } from "next";
 import { isAccessoryCategory } from "@/lib/seo/hair-claim";
 import Link from "next/link";
@@ -100,7 +101,7 @@ export async function concernMetadata(
     concern.categories.map((c) => c.name),
     policies,
   );
-  return {
+  const metadata: Metadata = {
     title,
     description,
     alternates: { canonical },
@@ -109,6 +110,8 @@ export async function concernMetadata(
     // robots, which drops the site-wide noindex when ALLOW_INDEXING=false.
     ...(refined ? { robots: { index: false, follow: true } } : {}),
   };
+  // The SEO Manager's text is for the first page (later pages keep "— Page N"; 2026-12-28).
+  return page > 1 ? metadata : withSavedSeo(`concern:${concern.id}`, metadata);
 }
 
 export async function listingMetadata(
@@ -133,7 +136,7 @@ export async function listingMetadata(
   const description = name
     ? categoryDescription(name, found?.category.description ?? null, policies, { hair })
     : SHOP_DESCRIPTION;
-  return {
+  const metadata: Metadata = {
     title,
     description,
     alternates: { canonical },
@@ -148,6 +151,9 @@ export async function listingMetadata(
     // robots, which drops the site-wide noindex when ALLOW_INDEXING=false.
     ...(refined ? { robots: { index: false, follow: true } } : {}),
   };
+  // The SEO Manager's text is for the first page (later pages keep "— Page N"; 2026-12-28).
+  if (page > 1 || found === undefined) return metadata;
+  return withSavedSeo(found ? `category:${found.category.id}` : "page:shop", metadata);
 }
 
 /**
