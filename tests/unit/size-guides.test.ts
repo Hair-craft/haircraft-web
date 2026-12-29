@@ -82,6 +82,12 @@ describe("where they appear", () => {
     expect(page.indexOf("<SizeGuides />")).toBeGreaterThan(page.indexOf("<FaqList"));
   });
 
+  it("FAQ page: the pictures are shown in full, not in opening and closing items", () => {
+    const block = read("src/components/info/size-guides.tsx");
+    expect(block).not.toMatch(/<details|<summary/);
+    expect(block).toContain("SIZE_GUIDES.map");
+  });
+
   it("not on the home page", () => {
     const home = read("src/app/(shop)/(home)/page.tsx");
     expect(home).not.toMatch(/SizeGuide/);

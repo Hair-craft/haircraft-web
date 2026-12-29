@@ -40,3 +40,7 @@ Plan: [plan/2026-12-29-size-and-fit-guides.md](../plan/2026-12-29-size-and-fit-g
 ## Update (29 Dec, later): new topper picture
 
 The owner supplied a new design of the topper coverage guide (same content, green headings): `public/images/guides/topper-coverage-guide-v2.webp`, 107 KB. The old file was removed. The new name makes browsers and the image cache fetch it fresh. The alt text is unchanged because the words are the same. The FAQ page uses the same picture, so it shows the new one too. Size guide tests 9/9.
+
+## Update (29 Dec, later): FAQ pictures shown in full
+
+Owner: on `/faq` the two guides should not open and close. They now show in full, one under the other, under the "Size & fit" heading (`src/components/info/size-guides.tsx`). Each picture has its own title, so its heading (the question) is for screen readers only. The product pages are unchanged: Size & fit stays closed above Description. Tests 10/10; built and checked in the test copy (screenshot `faq-size-and-fit-shown-in-full.jpg`).
