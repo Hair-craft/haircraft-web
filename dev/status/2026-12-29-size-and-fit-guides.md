@@ -36,3 +36,7 @@ Plan: [plan/2026-12-29-size-and-fit-guides.md](../plan/2026-12-29-size-and-fit-g
 - **Image delivery:** the image server sends AVIF, 35 KB for the wig guide at 828 px.
 - **Screenshots:** `status/screenshots-2026-12-29-size-guides/`.
 - **Clean-up:** the test copy was restored afterwards (settings and files back to 6219bad), and the server on 3102 was stopped.
+
+## Update (29 Dec, later): new topper picture
+
+The owner supplied a new design of the topper coverage guide (same content, green headings): `public/images/guides/topper-coverage-guide-v2.webp`, 107 KB. The old file was removed. The new name makes browsers and the image cache fetch it fresh. The alt text is unchanged because the words are the same. The FAQ page uses the same picture, so it shows the new one too. Size guide tests 9/9.

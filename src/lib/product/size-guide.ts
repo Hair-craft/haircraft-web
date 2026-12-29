@@ -18,7 +18,8 @@ export type SizeGuide = {
 export const TOPPER_GUIDE: SizeGuide = {
   kind: "topper",
   question: "How do I choose the right topper coverage?",
-  src: "/images/guides/topper-coverage-guide.webp",
+  // v2 (owner, 2026-12-29): new design; a new name so browsers and the image cache fetch it fresh.
+  src: "/images/guides/topper-coverage-guide-v2.webp",
   width: 1536,
   height: 1024,
   alt:
