@@ -6,12 +6,19 @@ import { RichText } from "./rich-text";
  * a click, the keyboard (Enter or Space) and without JavaScript, and the
  * browser's find (Ctrl+F) opens the one it matches.
  */
-export function FaqList({ groups }: { groups: FaqGroup[] }) {
+export function FaqList({
+  groups,
+  more = [],
+}: {
+  groups: FaqGroup[];
+  /** Further sections on the page, linked from the same row (the size guides, 2026-12-29). */
+  more?: { id: string; heading: string }[];
+}) {
   return (
     <>
       <nav aria-label="Questions about" className="mt-8 print:hidden">
         <ul className="flex flex-wrap gap-2 text-sm">
-          {groups.map((group) => (
+          {[...groups, ...more].map((group) => (
             <li key={group.id}>
               <a
                 href={`#${group.id}`}

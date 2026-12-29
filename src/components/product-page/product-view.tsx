@@ -31,6 +31,8 @@ import {
   valueOf,
 } from "@/lib/product/variants";
 import { isAccessoryProduct } from "@/lib/seo/hair-claim";
+import { sizeGuideFor } from "@/lib/product/size-guide";
+import { SizeGuideFigure } from "./size-guide-figure";
 import { deliveryPoints, productPromises } from "./content";
 import { Gallery } from "./gallery";
 import { lengthKey, lengthLabel } from "@/lib/product/length";
@@ -64,6 +66,7 @@ export function ProductView({
 }) {
   const { addedToBag } = useWishlist();
   const { freeShippingThreshold } = useCart();
+  const sizeGuide = sizeGuideFor(product.categories);
   const [variant, setVariant] = useState(
     () => product.variants.find((v) => v.sku === initialSku) ?? defaultVariant(product.variants),
   );
@@ -285,6 +288,22 @@ export function ProductView({
               tab (owner, 2026-11-06). */}
           <InfoSections
             sections={[
+              // Above Description, closed (owner, 2026-12-29): the topper coverage guide on
+              // topper pages, the head-measurement guide on wig pages; nothing on the others.
+              ...(sizeGuide
+                ? [
+                    {
+                      title: "Size & fit",
+                      closed: true,
+                      body: (
+                        <SizeGuideFigure
+                          guide={sizeGuide}
+                          sizes="(min-width: 1024px) 36rem, (min-width: 640px) 80vw, 100vw"
+                        />
+                      ),
+                    },
+                  ]
+                : []),
               ...(descriptionHtml
                 ? [
                     {
@@ -416,12 +435,18 @@ function OptionRow({
  * without JavaScript, and with the browser's find. The first starts open.
  * Every section's text is in the page, so search engines read it all.
  */
-function InfoSections({ sections }: { sections: { title: string; body: ReactNode }[] }) {
+function InfoSections({
+  sections,
+}: {
+  /** `closed`: never the one that starts open (the size guide, owner 2026-12-29). */
+  sections: { title: string; body: ReactNode; closed?: boolean }[];
+}) {
   if (sections.length === 0) return null;
+  const opened = sections.findIndex((s) => !s.closed);
   return (
     <div className="mt-5 divide-y divide-line border-y border-line">
       {sections.map((section, i) => (
-        <details key={section.title} open={i === 0} className="group">
+        <details key={section.title} open={i === opened} className="group">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3 text-sm font-bold text-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep [&::-webkit-details-marker]:hidden">
             {section.title}
             <span

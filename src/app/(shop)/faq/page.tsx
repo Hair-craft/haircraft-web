@@ -4,6 +4,7 @@ import { faqJsonLd } from "@/components/home/content";
 import { FaqList } from "@/components/info/faq-list";
 import { InfoPage } from "@/components/info/info-page";
 import { RichText } from "@/components/info/rich-text";
+import { SIZE_GUIDES_SECTION, SizeGuides } from "@/components/info/size-guides";
 import { getFaqs } from "@/lib/api/faqs";
 
 // The SEO Manager's text for this page wins (owner, 2026-12-28).
@@ -34,7 +35,9 @@ export default async function FaqPage() {
       <p className="mt-6 text-lg leading-relaxed text-muted">
         <RichText text="Can't find your answer? Our [hair guides](/guides) go into more detail, or [contact us](/contact) and we'll help." />
       </p>
-      <FaqList groups={groups} />
+      <FaqList groups={groups} more={[SIZE_GUIDES_SECTION]} />
+      {/* After the questions (owner, 2026-12-29). */}
+      <SizeGuides />
     </InfoPage>
   );
 }
