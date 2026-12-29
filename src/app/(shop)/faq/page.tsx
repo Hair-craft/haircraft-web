@@ -35,9 +35,10 @@ export default async function FaqPage() {
       <p className="mt-6 text-lg leading-relaxed text-muted">
         <RichText text="Can't find your answer? Our [hair guides](/guides) go into more detail, or [contact us](/contact) and we'll help." />
       </p>
-      <FaqList groups={groups} more={[SIZE_GUIDES_SECTION]} />
-      {/* After the questions (owner, 2026-12-29). */}
-      <SizeGuides />
+      {/* Size & fit first, above "Ordering and payment" (owner, 2026-12-29). */}
+      <FaqList groups={groups} lead={SIZE_GUIDES_SECTION}>
+        <SizeGuides />
+      </FaqList>
     </InfoPage>
   );
 }

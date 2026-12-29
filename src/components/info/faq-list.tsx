@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { FaqGroup } from "@/content/faq";
 import { RichText } from "./rich-text";
 
@@ -8,17 +9,22 @@ import { RichText } from "./rich-text";
  */
 export function FaqList({
   groups,
-  more = [],
+  lead,
+  children,
 }: {
   groups: FaqGroup[];
-  /** Further sections on the page, linked from the same row (the size guides, 2026-12-29). */
-  more?: { id: string; heading: string }[];
+  /**
+   * A section shown before the questions and linked first in the row (the size guides,
+   * above "Ordering and payment": owner, 2026-12-29); `children` is that section.
+   */
+  lead?: { id: string; heading: string };
+  children?: ReactNode;
 }) {
   return (
     <>
       <nav aria-label="Questions about" className="mt-8 print:hidden">
         <ul className="flex flex-wrap gap-2 text-sm">
-          {[...groups, ...more].map((group) => (
+          {[...(lead ? [lead] : []), ...groups].map((group) => (
             <li key={group.id}>
               <a
                 href={`#${group.id}`}
@@ -30,6 +36,7 @@ export function FaqList({
           ))}
         </ul>
       </nav>
+      {children}
       {groups.map((group) => (
         <section key={group.id} aria-labelledby={group.id} className="mt-10">
           <h2 id={group.id} className="scroll-mt-28 font-display text-2xl md:text-3xl">

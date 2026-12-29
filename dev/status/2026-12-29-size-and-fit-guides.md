@@ -44,3 +44,7 @@ The owner supplied a new design of the topper coverage guide (same content, gree
 ## Update (29 Dec, later): FAQ pictures shown in full
 
 Owner: on `/faq` the two guides should not open and close. They now show in full, one under the other, under the "Size & fit" heading (`src/components/info/size-guides.tsx`). Each picture has its own title, so its heading (the question) is for screen readers only. The product pages are unchanged: Size & fit stays closed above Description. Tests 10/10; built and checked in the test copy (screenshot `faq-size-and-fit-shown-in-full.jpg`).
+
+## Update (29 Dec, later): Size & fit first on the FAQ page
+
+Owner: the Size & fit section goes above "Ordering and payment". `FaqList` now takes a `lead` section, linked first in the row and shown after the row, before the first group. The size guides are passed in as that section. Order now: Size & fit, Ordering and payment, Delivery, Cancellations and exchanges, Choosing and caring for your hair (checked on the test copy). Screenshot `faq-size-and-fit-first.jpg`. Tests 34/34 (size guides and info pages).

@@ -76,10 +76,15 @@ describe("where they appear", () => {
     expect(view).toContain("open={i === opened}");
   });
 
-  it("FAQ page: both guides after the questions, linked from the top row", () => {
+  it("FAQ page: both guides first, above the questions, and first in the top row", () => {
     const page = read("src/app/(shop)/faq/page.tsx");
-    expect(page).toContain("more={[SIZE_GUIDES_SECTION]}");
+    expect(page).toContain("lead={SIZE_GUIDES_SECTION}");
     expect(page.indexOf("<SizeGuides />")).toBeGreaterThan(page.indexOf("<FaqList"));
+    const list = read("src/components/info/faq-list.tsx");
+    expect(list).toContain("[...(lead ? [lead] : []), ...groups]");
+    // The lead section comes after the row of links and before the first group.
+    expect(list.indexOf("{children}")).toBeGreaterThan(list.indexOf("</nav>"));
+    expect(list.indexOf("{children}")).toBeLessThan(list.indexOf("{groups.map("));
   });
 
   it("FAQ page: the pictures are shown in full, not in opening and closing items", () => {
