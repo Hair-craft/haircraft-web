@@ -58,7 +58,7 @@ test("FAQs come from the admin: the home page's ticked questions and every shown
       await expect(section.getByRole("button", { name: question })).toBeVisible({ timeout: 1000 });
     }).toPass({ timeout: 60_000 });
     await page.goto(OPEN + "/faq");
-    const group = page.getByRole("region", { name: "Choosing and caring for your hair" });
+    const group = page.getByRole("region", { name: "Choosing your hair" });
     await group.getByText(question).click();
     await expect(group.getByText("online only")).toBeVisible();
   } finally {

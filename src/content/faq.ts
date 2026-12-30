@@ -81,7 +81,7 @@ export function faqGroups(policies: ShopPolicies | null): FaqGroup[] {
     },
     {
       id: "delivery",
-      heading: "Delivery",
+      heading: "Delivery and tracking",
       faqs: [
         {
           question: "How much does delivery cost?",
@@ -99,7 +99,7 @@ export function faqGroups(policies: ShopPolicies | null): FaqGroup[] {
     },
     {
       id: "returns",
-      heading: "Cancellations, returns and refunds",
+      heading: "Returns, exchanges and cancellations",
       faqs: [
         {
           question: "Can I cancel my order?",
@@ -120,7 +120,7 @@ export function faqGroups(policies: ShopPolicies | null): FaqGroup[] {
         },
       ],
     },
-    { id: "hair", heading: "Choosing and caring for your hair", faqs: care },
+    { id: "hair", heading: "Choosing your hair", faqs: care },
   ];
 }
 

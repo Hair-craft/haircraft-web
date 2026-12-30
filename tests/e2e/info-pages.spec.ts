@@ -74,10 +74,11 @@ test("FAQ: answers open with the mouse and the keyboard, one at a time per group
   await page.goto(OPEN + "/faq");
   const groups = page.getByRole("navigation", { name: "Questions about" });
   await expect(groups.getByRole("link")).toHaveText([
+    "Size & fit",
     "Ordering and payment",
-    "Delivery",
-    "Cancellations and exchanges",
-    "Choosing and caring for your hair",
+    "Delivery and tracking",
+    "Returns, exchanges and cancellations",
+    "Choosing your hair",
   ]);
 
   const cancel = page.locator("details", { hasText: "Can I cancel my order?" });
