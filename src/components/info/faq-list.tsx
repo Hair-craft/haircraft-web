@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import type { FaqGroup } from "@/content/faq";
-import { RichText } from "./rich-text";
 
 /**
  * Every question, grouped. Each is a native `<details>`, so answers open with
@@ -56,9 +55,11 @@ export function FaqList({
                       <span className="absolute top-0 left-1/2 h-4 w-px bg-current" />
                     </span>
                   </summary>
-                  <p className="pr-8 pb-5 leading-relaxed text-muted">
-                    <RichText text={faq.answer} />
-                  </p>
+                  {/* Safe HTML from getFaqs (the admin's formatting box). */}
+                  <div
+                    className="rich-text pr-8 pb-5 leading-relaxed text-muted"
+                    dangerouslySetInnerHTML={{ __html: faq.answer }}
+                  />
                 </details>
               </li>
             ))}

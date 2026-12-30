@@ -3,7 +3,6 @@
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { LazyMotionProvider } from "@/components/motion/lazy";
 import { useId, useState } from "react";
-import { RichText } from "@/components/info/rich-text";
 import { cx } from "@/lib/cx";
 import type { Faq } from "./content";
 
@@ -58,9 +57,11 @@ export function FaqAccordion({ faqs }: { faqs: Faq[] }) {
                     transition={{ duration: reduced ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
                     className="overflow-hidden"
                   >
-                    <p className="pr-10 pb-5 leading-relaxed text-muted">
-                      <RichText text={faq.answer} />
-                    </p>
+                    {/* Safe HTML from getFaqs (the admin's formatting box). */}
+                    <div
+                      className="rich-text pr-10 pb-5 leading-relaxed text-muted"
+                      dangerouslySetInnerHTML={{ __html: faq.answer }}
+                    />
                   </m.div>
                 ) : null}
               </AnimatePresence>

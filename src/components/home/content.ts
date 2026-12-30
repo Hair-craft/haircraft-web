@@ -1,4 +1,5 @@
 import type { Faq } from "@/content/faq";
+import { htmlText } from "@/lib/info/html-text";
 import { plainText } from "@/lib/info/rich-text";
 
 /**
@@ -18,7 +19,11 @@ export function faqJsonLd(items: Faq[]) {
     mainEntity: items.map((faq) => ({
       "@type": "Question",
       name: faq.question,
-      acceptedAnswer: { "@type": "Answer", text: plainText(faq.answer) },
+      // Plain words: answers are HTML from getFaqs (older ones may still use marks).
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: /<[a-z][^>]*>/i.test(faq.answer) ? htmlText(faq.answer) : plainText(faq.answer),
+      },
     })),
   };
 }

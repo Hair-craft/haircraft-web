@@ -1,5 +1,6 @@
 import "server-only";
 import { type Faq, type FaqGroup, faqGroups, homeFaqs } from "@/content/faq";
+import { faqAnswerHtml } from "@/lib/info/faq-answer-html";
 import { apiFetch } from "./client";
 import { CATEGORY_REVALIDATE_SECONDS } from "./catalog";
 import { isApiError } from "./errors";
@@ -16,6 +17,9 @@ export interface FaqsResponse {
   home: (Faq & { id: string })[];
 }
 
+/** Answers as safe HTML (the admin's formatting box; the shop's own use marks). */
+const asHtml = ({ question, answer }: Faq): Faq => ({ question, answer: faqAnswerHtml(answer) });
+
 export interface ShopFaqs {
   groups: FaqGroup[];
   home: Faq[];
@@ -25,7 +29,7 @@ export interface ShopFaqs {
 
 /**
  * The FAQ page's groups and the home page's questions, as edited in the
- * admin. Refreshed with the catalogue (an admin change refreshes it at
+ * admin, with every answer as safe HTML. Refreshed with the catalogue (an admin change refreshes it at
  * once). When the API can't be reached, or no question is shown, the shop's
  * own questions are used, so neither page is ever empty.
  */
@@ -40,17 +44,20 @@ export async function getFaqs(): Promise<ShopFaqs> {
         groups: data.groups.map((group) => ({
           id: group.id,
           heading: group.heading,
-          faqs: group.faqs.map(({ question, answer }) => ({ question, answer })),
+          faqs: group.faqs.map(asHtml),
         })),
-        home: data.home.map(({ question, answer }) => ({ question, answer })),
+        home: data.home.map(asHtml),
         builtIn: false,
       };
   } catch (error) {
     if (!isApiError(error)) throw error;
   }
   return {
-    groups: faqGroups(await getShopPolicies()),
-    home: homeFaqs.slice(0, HOME_FAQ_COUNT),
+    groups: faqGroups(await getShopPolicies()).map((group) => ({
+      ...group,
+      faqs: group.faqs.map(asHtml),
+    })),
+    home: homeFaqs.slice(0, HOME_FAQ_COUNT).map(asHtml),
     builtIn: true,
   };
 }
